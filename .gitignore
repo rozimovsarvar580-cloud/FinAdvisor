@@ -1,18 +1,7 @@
+
+# --- loop kit ---
+.loop/
+apps/api/ai.config.json
 .env
 .env.*
 !.env.example
-node_modules/
-.next/
-coverage/
-playwright-report/
-test-results/
-dist/
-build/
-*.egg-info/
-.venv/
-__pycache__/
-.pytest_cache/
-.ruff_cache/
-*.py[cod]
-*.db
-*.log
