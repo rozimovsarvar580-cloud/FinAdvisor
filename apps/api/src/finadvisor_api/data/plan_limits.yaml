@@ -1,5 +1,5 @@
-source: specs/DECISIONS.md#D2
-marker: TODO(DECISION D2)
+source: specs/DECISIONS.md#D2,D16
+marker: TODO(DECISION D2); TODO(DECISION D16)
 tiers:
   free:
     saved_plans: 1
@@ -12,6 +12,9 @@ tiers:
     agent_synergy: false
     team_seats: 1
     marketplace_listings: 0
+    advisor_reports: 2
+    market_research_briefs: 0
+    feedback_items_analyzed_per_month: 0
   pro:
     saved_plans: 10
     ai_requests_per_day: 100
@@ -22,6 +25,9 @@ tiers:
     agent_synergy: false
     team_seats: 1
     marketplace_listings: 1
+    advisor_reports: 10
+    market_research_briefs: 3
+    feedback_items_analyzed_per_month: 500
   business:
     saved_plans: 50
     ai_requests_per_day: 300
@@ -32,3 +38,6 @@ tiers:
     agent_synergy: true
     team_seats: 3
     marketplace_listings: 5
+    advisor_reports: 30
+    market_research_briefs: 10
+    feedback_items_analyzed_per_month: 5000

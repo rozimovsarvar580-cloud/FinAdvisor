@@ -527,6 +527,84 @@ class PlanAnalysisUsageDaily(Base):
     uploads: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
 
+class AdvisorReport(Base):
+    __tablename__ = "advisor_reports"
+    __table_args__ = (
+        Index("ix_advisor_reports_user_created", "user_id", "created_at"),
+        Index("ix_advisor_reports_user_plan", "user_id", "plan_id"),
+    )
+
+    id: Mapped[str] = mapped_column(
+        String(36), primary_key=True, default=lambda: str(uuid.uuid4())
+    )
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    plan_id: Mapped[str | None] = mapped_column(
+        String(64),
+        ForeignKey("saved_business_plans.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    type: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    input: Mapped[dict[str, object]] = mapped_column(
+        JSON,
+        nullable=False,
+        default=dict,
+        server_default=text("'{}'"),
+    )
+    output: Mapped[dict[str, object]] = mapped_column(
+        JSON,
+        nullable=False,
+        default=dict,
+        server_default=text("'{}'"),
+    )
+    sources: Mapped[list[object]] = mapped_column(
+        JSON,
+        nullable=False,
+        default=list,
+        server_default=text("'[]'"),
+    )
+    assumptions: Mapped[list[object]] = mapped_column(
+        JSON,
+        nullable=False,
+        default=list,
+        server_default=text("'[]'"),
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        index=True,
+    )
+
+
+class AdvisorSession(Base):
+    __tablename__ = "advisor_sessions"
+    __table_args__ = (
+        Index("ix_advisor_sessions_user_updated", "user_id", "updated_at"),
+    )
+
+    id: Mapped[str] = mapped_column(
+        String(36), primary_key=True, default=lambda: str(uuid.uuid4())
+    )
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    plan_id: Mapped[str | None] = mapped_column(
+        String(64),
+        ForeignKey("saved_business_plans.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    title: Mapped[str] = mapped_column(String(200), nullable=False, default="Advisor")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
 class Subscription(Base):
     __tablename__ = "subscriptions"
     __table_args__ = (

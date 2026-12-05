@@ -523,7 +523,7 @@ engine = `packages/finance-engine`.
   - done: listings carry a sector; investors filter and search by sector; tests
 
 ## Stage 15 - AI advisors (finance, market, competitors, customers, growth)
-- [ ] 15.1 Advisor data model and API skeleton
+- [x] 15.1 Advisor data model and API skeleton
   - done: tables advisor_reports (user, plan, type, input, output JSON, sources JSON, assumptions JSON, created_at) and advisor_sessions with migrations; endpoints to create, list and read reports; owner-scoped (no IDOR); counted by the AI usage limits (4.12) with advisor limits from DECISIONS D16
   - exists: apps/api/tests/test_advisor_api.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_advisor_api.py -q

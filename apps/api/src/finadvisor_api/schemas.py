@@ -104,6 +104,45 @@ class OAuthTokenResponse(TokenResponse):
     is_new: bool
 
 
+class AdvisorReportCreateRequest(StrictInput):
+    plan_id: str | None = Field(default=None, min_length=1, max_length=64)
+    type: str = Field(min_length=1, max_length=64)
+    input: object = Field(default_factory=dict)
+    output: object = Field(default_factory=dict)
+    sources: list[object] = Field(default_factory=list)
+    assumptions: list[object] = Field(default_factory=list)
+
+
+class AdvisorReportResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    user_id: str
+    plan_id: str | None
+    type: str
+    input: object
+    output: object
+    sources: list[object]
+    assumptions: list[object]
+    created_at: datetime
+
+
+class AdvisorSessionCreateRequest(StrictInput):
+    plan_id: str | None = Field(default=None, min_length=1, max_length=64)
+    title: str = Field(default="Advisor", min_length=1, max_length=200)
+
+
+class AdvisorSessionResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    user_id: str
+    plan_id: str | None
+    title: str
+    created_at: datetime
+    updated_at: datetime
+
+
 class AgentDeviceRegisterRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
