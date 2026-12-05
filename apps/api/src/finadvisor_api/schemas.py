@@ -104,6 +104,45 @@ class OAuthTokenResponse(TokenResponse):
     is_new: bool
 
 
+class AdvisorFinding(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    title: str = Field(min_length=1, max_length=200)
+    detail: str = Field(min_length=1, max_length=5000)
+
+
+class AdvisorRecommendation(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    title: str = Field(min_length=1, max_length=200)
+    why: str = Field(min_length=1, max_length=5000)
+    priority: str = Field(min_length=1, max_length=32)
+    expected_impact: str = Field(min_length=1, max_length=5000)
+    effort: str = Field(min_length=1, max_length=32)
+    concrete_steps: list[str] = Field(default_factory=list)
+    metric_to_track: str = Field(min_length=1, max_length=500)
+
+
+class AdvisorSource(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    url: str = Field(min_length=1, max_length=2048)
+    title: str = Field(min_length=1, max_length=500)
+    retrieved_at: datetime
+
+
+class AdvisorReport(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    summary: str = Field(min_length=1, max_length=10000)
+    findings: list[str | AdvisorFinding] = Field(default_factory=list)
+    recommendations: list[AdvisorRecommendation] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
+    sources: list[AdvisorSource] = Field(default_factory=list)
+    confidence: Annotated[float, Field(ge=0.0, le=1.0)] | Literal["low", "medium", "high"]
+    disclaimers: list[str] = Field(default_factory=list)
+
+
 class AdvisorReportCreateRequest(StrictInput):
     plan_id: str | None = Field(default=None, min_length=1, max_length=64)
     type: str = Field(min_length=1, max_length=64)

@@ -1,20 +1,29 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import Response
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from finadvisor_api.advisor_report import (
+    render_advisor_report_markdown,
+    render_advisor_report_pdf,
+)
 from finadvisor_api.ai_metering import reserve_advisor_report, reserve_ai_request
 from finadvisor_api.auth import get_current_user
 from finadvisor_api.database import get_db
 from finadvisor_api.models import (
-    AdvisorReport,
+    AdvisorReport as AdvisorReportRecord,
+)
+from finadvisor_api.models import (
     AdvisorSession,
     SavedBusinessPlan,
     User,
 )
 from finadvisor_api.schemas import (
+    AdvisorReport,
     AdvisorReportCreateRequest,
     AdvisorReportResponse,
     AdvisorSessionCreateRequest,
@@ -54,13 +63,13 @@ def create_advisor_report(
     payload: AdvisorReportCreateRequest,
     user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
-) -> AdvisorReport:
+) -> AdvisorReportRecord:
     _require_owner(user)
     _owned_plan(db, user, payload.plan_id)
     reserve_advisor_report(db, user)
     reserve_ai_request(db, user)
 
-    report = AdvisorReport(
+    report = AdvisorReportRecord(
         user_id=user.id,
         plan_id=payload.plan_id,
         type=payload.type,
@@ -89,15 +98,15 @@ def list_advisor_reports(
     plan_id: str | None = Query(default=None, max_length=64),
     type: str | None = Query(default=None, max_length=64),
     report_type: str | None = Query(default=None, max_length=64),
-) -> dict[str, list[AdvisorReport]]:
+) -> dict[str, list[AdvisorReportRecord]]:
     _require_owner(user)
-    statement = select(AdvisorReport).where(AdvisorReport.user_id == user.id)
+    statement = select(AdvisorReportRecord).where(AdvisorReportRecord.user_id == user.id)
     if plan_id is not None:
-        statement = statement.where(AdvisorReport.plan_id == plan_id)
+        statement = statement.where(AdvisorReportRecord.plan_id == plan_id)
     selected_type = type or report_type
     if selected_type is not None:
-        statement = statement.where(AdvisorReport.type == selected_type)
-    reports = db.scalars(statement.order_by(AdvisorReport.created_at.desc())).all()
+        statement = statement.where(AdvisorReportRecord.type == selected_type)
+    reports = db.scalars(statement.order_by(AdvisorReportRecord.created_at.desc())).all()
     return {"items": list(reports)}
 
 
@@ -106,12 +115,12 @@ def read_advisor_report(
     report_id: str,
     user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
-) -> AdvisorReport:
+) -> AdvisorReportRecord:
     _require_owner(user)
     report = db.scalar(
-        select(AdvisorReport).where(
-            AdvisorReport.id == report_id,
-            AdvisorReport.user_id == user.id,
+        select(AdvisorReportRecord).where(
+            AdvisorReportRecord.id == report_id,
+            AdvisorReportRecord.user_id == user.id,
         )
     )
     if report is None:
@@ -120,6 +129,68 @@ def read_advisor_report(
             detail="advisor.report_not_found",
         )
     return report
+
+
+def _owned_renderable_report(
+    report_id: str,
+    locale: Literal["uz", "ru", "en"],
+    user: User,
+    db: Session,
+) -> tuple[AdvisorReport, str]:
+    _require_owner(user)
+    report = db.scalar(
+        select(AdvisorReportRecord).where(
+            AdvisorReportRecord.id == report_id,
+            AdvisorReportRecord.user_id == user.id,
+        )
+    )
+    if report is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="advisor.report_not_found",
+        )
+    try:
+        rendered = AdvisorReport.model_validate(report.output)
+    except ValidationError as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="advisor.report_output_invalid",
+        ) from error
+    return rendered, locale
+
+
+@router.get("/reports/{report_id}/markdown")
+@router.get("/reports/{report_id}/export/markdown")
+def export_advisor_report_markdown(
+    report_id: str,
+    user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+    locale: Literal["uz", "ru", "en"] = "uz",
+) -> Response:
+    report, selected_locale = _owned_renderable_report(report_id, locale, user, db)
+    markdown = render_advisor_report_markdown(report, selected_locale)
+    return Response(
+        content=markdown,
+        media_type="text/markdown",
+        headers={"Content-Disposition": 'inline; filename="advisor-report.md"', "Cache-Control": "no-store"},
+    )
+
+
+@router.get("/reports/{report_id}/pdf")
+@router.get("/reports/{report_id}/export/pdf")
+def export_advisor_report_pdf(
+    report_id: str,
+    user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+    locale: Literal["uz", "ru", "en"] = "uz",
+) -> Response:
+    report, selected_locale = _owned_renderable_report(report_id, locale, user, db)
+    pdf = render_advisor_report_pdf(report, selected_locale)
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'inline; filename="advisor-report.pdf"', "Cache-Control": "no-store"},
+    )
 
 
 @router.post("/sessions", response_model=AdvisorSessionResponse, status_code=status.HTTP_201_CREATED)

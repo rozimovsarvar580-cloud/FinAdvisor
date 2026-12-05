@@ -527,7 +527,7 @@ engine = `packages/finance-engine`.
   - done: tables advisor_reports (user, plan, type, input, output JSON, sources JSON, assumptions JSON, created_at) and advisor_sessions with migrations; endpoints to create, list and read reports; owner-scoped (no IDOR); counted by the AI usage limits (4.12) with advisor limits from DECISIONS D16
   - exists: apps/api/tests/test_advisor_api.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_advisor_api.py -q
-- [ ] 15.2 Advisor report schema and renderer
+- [x] 15.2 Advisor report schema and renderer
   - done: Pydantic `AdvisorReport` with summary, findings, recommendations (title, why, priority, expected impact, effort, concrete steps, metric to track), assumptions, sources (url, title, retrieved_at), confidence and disclaimers; markdown and PDF renderers in uz/ru/en; tests
   - exists: apps/api/tests/test_advisor_schema.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_advisor_schema.py -q
