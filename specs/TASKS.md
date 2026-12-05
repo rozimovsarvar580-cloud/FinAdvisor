@@ -531,7 +531,7 @@ engine = `packages/finance-engine`.
   - done: Pydantic `AdvisorReport` with summary, findings, recommendations (title, why, priority, expected impact, effort, concrete steps, metric to track), assumptions, sources (url, title, retrieved_at), confidence and disclaimers; markdown and PDF renderers in uz/ru/en; tests
   - exists: apps/api/tests/test_advisor_schema.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_advisor_schema.py -q
-- [ ] 15.3 Business context builder
+- [x] 15.3 Business context builder
   - done: assembles a compact, size-limited JSON context for prompts from the plan, sector definition, user inputs and accounting data when available; flags missing data explicitly so the advisor asks instead of guessing; strips PII; tests
   - exists: apps/api/tests/test_advisor_context.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_advisor_context.py -q
