@@ -1,6 +1,9 @@
+from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from finance_engine.health_check import HealthCheckInput as EngineHealthCheckInput
+from finance_engine.health_check import calculate_health_check
 from finance_engine.loans import (
     LoanSchedule,
     annuity_schedule,
@@ -30,6 +33,7 @@ from finance_engine.startup_cost import StartupCostItem, estimate_startup_cost
 from finance_engine.tax import compare_tax_regimes, tax_rule_provenance
 from pydantic import BaseModel, ValidationError
 
+from finadvisor_api.ai_client import AIClientError, generate
 from finadvisor_api.auth import get_current_user
 from finadvisor_api.calc_schemas import (
     AnnuityResponse,
@@ -42,6 +46,8 @@ from finadvisor_api.calc_schemas import (
     DscrInput,
     DscrResponse,
     ExplanationResponse,
+    HealthCheckInput,
+    HealthCheckResponse,
     LoanAffordabilityInput,
     LoanAffordabilityResponse,
     LoanInput,
@@ -85,6 +91,7 @@ def tax_rules() -> TaxRulesResponse:
         ],
     )
 
+
 INPUT_MODELS: dict[str, type[BaseModel]] = {
     "annuity": LoanInput,
     "differential": LoanInput,
@@ -98,12 +105,11 @@ INPUT_MODELS: dict[str, type[BaseModel]] = {
     "payback": PaybackInput,
     "dscr": DscrInput,
     "reverse-revenue": ReverseRevenueInput,
+    "health-check": HealthCheckInput,
 }
 
 
-def _validate_payload(
-    calculation_type: str, payload: dict[str, object]
-) -> BaseModel:
+def _validate_payload(calculation_type: str, payload: dict[str, object]) -> BaseModel:
     model = INPUT_MODELS.get(calculation_type)
     if model is None:
         raise HTTPException(
@@ -148,6 +154,127 @@ def _loan_response(schedule: LoanSchedule) -> LoanResultResponse:
     )
 
 
+def _health_check_response(
+    validated: HealthCheckInput,
+) -> HealthCheckResponse:
+    gross_profit = validated.gross_profit
+    if gross_profit is None:
+        gross_profit = max(validated.monthly_revenue - validated.cost_of_goods_sold, Decimal(0))
+
+    result = calculate_health_check(
+        EngineHealthCheckInput(
+            sector_id=validated.sector_id,
+            cash_balance=validated.cash_balance,
+            monthly_burn=validated.monthly_burn,
+            monthly_revenue=validated.monthly_revenue,
+            gross_profit=gross_profit,
+            monthly_fixed_costs=validated.monthly_fixed_costs,
+            annual_operating_cash_flow=validated.annual_operating_cash_flow,
+            annual_debt_service=validated.annual_debt_service,
+            monthly_payroll=validated.monthly_payroll,
+            monthly_rent=validated.monthly_rent,
+            break_even_revenue=validated.break_even_revenue,
+        )
+    )
+    result_payload = {
+        "sector_id": result.sector_id,
+        "overall_score": format(result.overall_score, "f"),
+        "status": result.status,
+        "liquidity_runway_months": format(result.liquidity_runway_months, "f"),
+        "gross_margin_percent": format(result.gross_margin_percent, "f"),
+        "break_even_buffer_percent": format(result.break_even_buffer_percent, "f"),
+        "dscr": format(result.dscr, "f"),
+        "payroll_ratio_percent": format(result.payroll_ratio_percent, "f"),
+        "rent_ratio_percent": format(result.rent_ratio_percent, "f"),
+        "metrics": [
+            {
+                "key": metric.key,
+                "value": format(metric.value, "f"),
+                "unit": metric.unit,
+                "score": format(metric.score, "f"),
+                "status": metric.status,
+                "benchmark_low": (
+                    format(metric.benchmark_low, "f") if metric.benchmark_low is not None else None
+                ),
+                "benchmark_high": (
+                    format(metric.benchmark_high, "f")
+                    if metric.benchmark_high is not None
+                    else None
+                ),
+                "verified": metric.verified,
+            }
+            for metric in result.metrics
+        ],
+        "benchmark_source": result.benchmark_source,
+        "benchmark_verified": result.benchmark_verified,
+    }
+    ai_explanation = (
+        "Moliyaviy holat ko‘rsatkichi hisobotdagi raqamlar asosida "
+        "hisoblandi. Sektor mezonlari hali tasdiqlanmagan."
+        if validated.locale == "uz"
+        else (
+            "Показатель финансового здоровья рассчитан только по указанным "
+            "данным. Отраслевые ориентиры пока не подтверждены."
+            if validated.locale == "ru"
+            else "The financial health score was calculated only from the supplied "
+            "figures. Sector benchmarks are placeholders and not verified."
+        )
+    )
+
+    return HealthCheckResponse(
+        calculation_type="health-check",
+        result=result_payload,
+        ai_explanation=ai_explanation,
+        explanation=ExplanationResponse(
+            formula=(
+                "overall_score = average of liquidity, gross margin, break-even, "
+                "DSCR, payroll and rent scores"
+            ),
+            inputs={
+                "sector_id": result.sector_id,
+                "overall_score": format(result.overall_score, "f"),
+                "cash_balance": format(validated.cash_balance, "f"),
+                "monthly_burn": format(validated.monthly_burn, "f"),
+                "monthly_revenue": format(validated.monthly_revenue, "f"),
+                "gross_profit": format(gross_profit, "f"),
+                "monthly_fixed_costs": format(validated.monthly_fixed_costs, "f"),
+                "annual_operating_cash_flow": format(validated.annual_operating_cash_flow, "f"),
+                "annual_debt_service": format(validated.annual_debt_service, "f"),
+                "monthly_payroll": format(validated.monthly_payroll, "f"),
+                "monthly_rent": format(validated.monthly_rent, "f"),
+            },
+        ),
+    )
+
+
+@router.post("/health-check", response_model=HealthCheckResponse)
+async def health_check(
+    payload: dict[str, object],
+    user: Annotated[User, Depends(get_current_user)],
+) -> HealthCheckResponse:
+    require_calculator(user, "health-check")
+    validated = _validate_payload("health-check", payload)
+    if not isinstance(validated, HealthCheckInput):
+        raise TypeError("Calculation input dispatch is inconsistent")
+    response = _health_check_response(validated)
+    context = {
+        "locale": validated.locale,
+        "sector_id": validated.sector_id,
+        "health_check": response.result.model_dump(mode="json"),
+    }
+    prompt = (
+        "Explain this finance-engine health check in plain language. "
+        "Use only the supplied metrics and scores. Do not calculate, invent, "
+        "or promise an outcome. Clearly say that sector benchmarks are placeholders "
+        "and not verified. Respond in the requested locale."
+    )
+    try:
+        response.ai_explanation = await generate(prompt, context)
+    except AIClientError:
+        pass
+    return response
+
+
 @router.post("/{calculation_type}", response_model=CalculationResponse)
 def calculate(
     calculation_type: str,
@@ -158,6 +285,11 @@ def calculate(
     validated = _validate_payload(calculation_type, payload)
 
     try:
+        if calculation_type == "health-check":
+            if not isinstance(validated, HealthCheckInput):
+                raise RuntimeError("Calculation input dispatch is inconsistent")
+            return _health_check_response(validated)
+
         if calculation_type in {"annuity", "differential"}:
             if not isinstance(validated, LoanInput):
                 raise RuntimeError("Calculation input dispatch is inconsistent")
@@ -184,10 +316,7 @@ def calculate(
                 raise RuntimeError("Calculation input dispatch is inconsistent")
             capex_input = validated
             result = estimate_capex(
-                [
-                    CapexItem(item.name, item.quantity, item.unit_cost)
-                    for item in capex_input.items
-                ]
+                [CapexItem(item.name, item.quantity, item.unit_cost) for item in capex_input.items]
             )
             return CapexResponse(
                 calculation_type="capex",
@@ -321,31 +450,21 @@ def calculate(
             if not isinstance(validated, LoanAffordabilityInput):
                 raise RuntimeError("Calculation input dispatch is inconsistent")
             schedule_calculator = (
-                annuity_schedule
-                if validated.method == "annuity"
-                else differential_schedule
+                annuity_schedule if validated.method == "annuity" else differential_schedule
             )
             schedule = schedule_calculator(
                 validated.principal,
                 validated.annual_interest_rate_percent,
                 validated.term_months,
             )
-            result = check_loan_affordability(
-                validated.monthly_available_cash, schedule
-            )
+            result = check_loan_affordability(validated.monthly_available_cash, schedule)
             return LoanAffordabilityResponse(
                 calculation_type="loan-affordability",
                 result={
                     "affordable": result.affordable,
-                    "monthly_available_cash": format(
-                        result.monthly_available_cash, "f"
-                    ),
-                    "maximum_monthly_payment": format(
-                        result.maximum_monthly_payment, "f"
-                    ),
-                    "minimum_monthly_surplus": format(
-                        result.minimum_monthly_surplus, "f"
-                    ),
+                    "monthly_available_cash": format(result.monthly_available_cash, "f"),
+                    "maximum_monthly_payment": format(result.maximum_monthly_payment, "f"),
+                    "minimum_monthly_surplus": format(result.minimum_monthly_surplus, "f"),
                     "schedule": _loan_response(schedule),
                 },
                 explanation=_explanation(result.formula, result.inputs),
@@ -388,17 +507,11 @@ def calculate(
                     "weekly": period_response(result.weekly),
                     "monthly": period_response(result.monthly),
                     "yearly": period_response(result.yearly),
-                    "break_even_revenue_monthly": format(
-                        result.break_even.break_even_revenue, "f"
-                    ),
-                    "target_revenue_monthly": format(
-                        result.target_revenue.required_revenue, "f"
-                    ),
+                    "break_even_revenue_monthly": format(result.break_even.break_even_revenue, "f"),
+                    "target_revenue_monthly": format(result.target_revenue.required_revenue, "f"),
                     "sensitivity": [
                         {
-                            "revenue_change_percent": format(
-                                scenario.revenue_change_percent, "f"
-                            ),
+                            "revenue_change_percent": format(scenario.revenue_change_percent, "f"),
                             "variable_cost_change_points": format(
                                 scenario.variable_cost_change_points, "f"
                             ),
@@ -416,9 +529,7 @@ def calculate(
             if not isinstance(validated, TaxComparisonInput):
                 raise RuntimeError("Calculation input dispatch is inconsistent")
             tax_input = validated
-            result = compare_tax_regimes(
-                tax_input.annual_revenue, tax_input.annual_expenses
-            )
+            result = compare_tax_regimes(tax_input.annual_revenue, tax_input.annual_expenses)
             return TaxResponse(
                 calculation_type="tax-comparison",
                 result={
@@ -459,9 +570,7 @@ def calculate(
                 calculation_type="break-even",
                 result={
                     "break_even_revenue": format(result.break_even_revenue, "f"),
-                    "contribution_margin_ratio": format(
-                        result.contribution_margin_ratio, "f"
-                    ),
+                    "contribution_margin_ratio": format(result.contribution_margin_ratio, "f"),
                 },
                 explanation=_explanation(result.formula, result.inputs),
             )
@@ -511,9 +620,7 @@ def calculate(
             calculation_type="reverse-revenue",
             result={
                 "required_revenue": format(result.required_revenue, "f"),
-                "contribution_margin_ratio": format(
-                    result.contribution_margin_ratio, "f"
-                ),
+                "contribution_margin_ratio": format(result.contribution_margin_ratio, "f"),
             },
             explanation=_explanation(result.formula, result.inputs),
         )

@@ -5,6 +5,13 @@ from decimal import Decimal
 from typing import Literal
 
 from .capex import CapexInput, CapexItem, CapexResult, calculate_capex
+from .health_check import (
+    HealthCheckInput,
+    HealthCheckResult,
+    HealthMetric,
+    calculate_health_check,
+    load_health_benchmarks,
+)
 from .metrics import (
     BreakEvenInput,
     BreakEvenResult,
@@ -133,6 +140,9 @@ __all__ = [
     "CommissionTier",
     "CostOfGoods",
     "HeadcountCost",
+    "HealthCheckInput",
+    "HealthCheckResult",
+    "HealthMetric",
     "HourlyServiceRevenue",
     "LoanRequest",
     "MonthlyCashFlow",
@@ -159,6 +169,7 @@ __all__ = [
     "UnitSalesRevenue",
     "calculate_break_even",
     "calculate_capex",
+    "calculate_health_check",
     "calculate_multi_sector_model",
     "calculate_payback",
     "calculate_progressive_commission",
@@ -166,6 +177,7 @@ __all__ = [
     "calculate_revenue_projection",
     "decimal_to_minor_units",
     "estimate_startup_cost",
+    "load_health_benchmarks",
     "load_sectors",
     "usd_price_to_minor_units",
 ]
