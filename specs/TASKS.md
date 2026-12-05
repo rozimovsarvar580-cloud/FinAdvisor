@@ -540,7 +540,7 @@ engine = `packages/finance-engine`.
   - max_fails: 6
   - exists: apps/api/tests/test_financial_advisor.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_financial_advisor.py -q
-- [ ] 15.5 Financial health check
+- [x] 15.5 Financial health check
   - done: finance-engine scores liquidity runway, gross margin, break-even buffer, debt service coverage, payroll ratio and rent ratio with Decimal math; sector benchmark ranges are placeholders marked `TODO(VERIFY)` and `verified: false`; API endpoint; AI explanation in plain language; golden tests
   - exists: packages/finance-engine/tests/test_health_check.py
   - cmd: {{PY}} -m pytest packages/finance-engine/tests/test_health_check.py -q
