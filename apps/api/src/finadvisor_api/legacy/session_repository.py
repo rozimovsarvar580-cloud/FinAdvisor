@@ -2,6 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
+from .db import Base
 from .models import AuthSession
 
 
@@ -12,6 +13,8 @@ def create_session(
     role: str = "entrepreneur",
     ttl_hours: int = 24,
 ) -> AuthSession:
+    if db.bind is not None:
+        Base.metadata.create_all(bind=db.bind)
     existing = db.get(AuthSession, token)
     if existing is not None:
         existing.user_email = user_email

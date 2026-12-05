@@ -519,7 +519,7 @@ engine = `packages/finance-engine`.
   - done: a parametrized test runs wizard inputs -> engine -> fake AI plan -> PDF/Excel for EVERY sector in the registry and fails if any sector breaks; a Playwright e2e covers 3 sectors
   - exists: apps/api/tests/test_sector_matrix.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_sector_matrix.py -q
-- [ ] 14.12 Marketplace by sector
+- [x] 14.12 Marketplace by sector
   - done: listings carry a sector; investors filter and search by sector; tests
 
 ## Stage 15 - AI advisors (finance, market, competitors, customers, growth)
