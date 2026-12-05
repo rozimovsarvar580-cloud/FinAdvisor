@@ -535,7 +535,7 @@ engine = `packages/finance-engine`.
   - done: assembles a compact, size-limited JSON context for prompts from the plan, sector definition, user inputs and accounting data when available; flags missing data explicitly so the advisor asks instead of guessing; strips PII; tests
   - exists: apps/api/tests/test_advisor_context.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_advisor_context.py -q
-- [ ] 15.4 AI financial advisor (chat and what-if)
+- [x] 15.4 AI financial advisor (chat and what-if)
   - done: the advisor answers questions about the user's own numbers (cash flow, margins, pricing, debt, taxes, hiring); the LLM may request what-if scenarios but ONLY finance-engine computes them and the results are shown with their inputs; it lists assumptions, asks for missing data, never invents figures, never promises outcomes; streaming; tests with the fake provider
   - max_fails: 6
   - exists: apps/api/tests/test_financial_advisor.py
