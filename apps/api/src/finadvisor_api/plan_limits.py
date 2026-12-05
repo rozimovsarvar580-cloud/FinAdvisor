@@ -27,6 +27,9 @@ class PlanLimits:
     saved_plans: int
     ai_requests_per_day: int
     plan_analysis_uploads_per_day: int
+    advisor_reports: int
+    market_research_briefs: int
+    feedback_items_analyzed_per_month: int
     calculators: frozenset[str] | None
     exports: bool
     desktop_agent: bool
@@ -79,6 +82,16 @@ def load_plan_limits() -> dict[str, PlanLimits]:
             plan_analysis_uploads_per_day=_non_negative_integer(
                 raw.get("plan_analysis_uploads_per_day"),
                 f"{tier}.plan_analysis_uploads_per_day",
+            ),
+            advisor_reports=_non_negative_integer(
+                raw.get("advisor_reports"), f"{tier}.advisor_reports"
+            ),
+            market_research_briefs=_non_negative_integer(
+                raw.get("market_research_briefs"), f"{tier}.market_research_briefs"
+            ),
+            feedback_items_analyzed_per_month=_non_negative_integer(
+                raw.get("feedback_items_analyzed_per_month"),
+                f"{tier}.feedback_items_analyzed_per_month",
             ),
             calculators=calculators,
             exports=_boolean(raw.get("exports"), f"{tier}.exports"),
