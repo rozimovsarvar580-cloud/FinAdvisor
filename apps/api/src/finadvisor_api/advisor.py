@@ -1,10 +1,12 @@
 import json
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import Response, StreamingResponse
+from finance_engine.financial_advice import calculate_financial_management_advice
 from finance_engine.projections import (
     RevenueProjectionInput as EngineRevenueProjectionInput,
 )
@@ -39,6 +41,8 @@ from finadvisor_api.models import (
     User,
 )
 from finadvisor_api.schemas import (
+    AdvisorFinding,
+    AdvisorRecommendation,
     AdvisorReport,
     AdvisorReportCreateRequest,
     AdvisorReportResponse,
@@ -441,6 +445,127 @@ def run_financial_advisor_what_if(
         ],
     }
     return result
+
+
+def _financial_advice_section(payload: dict[str, object], *names: str) -> dict[str, object] | None:
+    for name in names:
+        section = payload.get(name)
+        if isinstance(section, dict):
+            nested = section.get("result")
+            return nested if isinstance(nested, dict) else section
+    return None
+
+
+@router.post(
+    "/financial-management",
+    response_model=AdvisorReportResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+@router.post(
+    "/financial-management-advice",
+    response_model=AdvisorReportResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+@router.post(
+    "/reports/financial-management",
+    response_model=AdvisorReportResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_financial_management_advice(
+    payload: dict[str, object],
+    user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> AdvisorReportRecord:
+    _require_owner(user)
+    plan_id = payload.get("plan_id")
+    selected_plan_id = plan_id if isinstance(plan_id, str) and plan_id else None
+    _owned_plan(db, user, selected_plan_id)
+
+    health = _financial_advice_section(payload, "health_check", "health")
+    budget = _financial_advice_section(payload, "budget_vs_actual", "budget")
+    forecast = _financial_advice_section(payload, "forecast", "cashflow_forecast", "cash_flow")
+    pricing = _financial_advice_section(payload, "pricing", "pricing_margin", "pricing_analysis")
+
+    forecast_section = forecast
+    if forecast_section is not None:
+        embedded_budget = forecast_section.get("budget_vs_actual")
+        if budget is None and isinstance(embedded_budget, dict):
+            budget = embedded_budget
+    if budget is None:
+        forecast_budget = payload.get("budget_vs_actual")
+        if isinstance(forecast_budget, dict):
+            budget = forecast_budget
+
+    result = calculate_financial_management_advice(
+        {
+            "health_check": health,
+            "budget_vs_actual": budget,
+            "forecast": forecast,
+            "pricing": pricing,
+        }
+    )
+    findings = [
+        AdvisorFinding(title=title, detail=detail)
+        for title, detail in result.findings
+    ]
+    recommendations = [
+        AdvisorRecommendation(
+            title=action.title,
+            why=action.why,
+            priority=action.priority,
+            expected_impact=action.expected_impact,
+            effort=action.effort,
+            concrete_steps=list(action.concrete_steps),
+            metric_to_track=action.metric_to_track,
+        )
+        for action in result.recommendations
+    ]
+    tax_sources: list[dict[str, object]] = []
+    retrieved_at = datetime.now(UTC)
+    for reminder in result.tax_reminders:
+        url = reminder.get("source_url", "TODO(VERIFY)")
+        tax_sources.append(
+            {
+                "url": url,
+                "title": reminder.get("title", "Tax calendar source"),
+                "retrieved_at": retrieved_at.isoformat(),
+            }
+        )
+
+    advisor_report = AdvisorReport(
+        summary=result.summary,
+        findings=findings,
+        recommendations=recommendations,
+        assumptions=list(result.assumptions),
+        sources=[],
+        confidence="medium",
+        disclaimers=[
+            "This report is decision support, not financial, tax or legal advice.",
+        ],
+    )
+    reserve_advisor_report(db, user)
+    reserve_ai_request(db, user)
+
+    report = AdvisorReportRecord(
+        user_id=user.id,
+        plan_id=selected_plan_id,
+        type="financial_management",
+        input=payload,
+        output=advisor_report.model_dump(mode="json"),
+        sources=tax_sources,
+        assumptions=list(result.assumptions),
+    )
+    db.add(report)
+    try:
+        db.commit()
+        db.refresh(report)
+    except SQLAlchemyError as error:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="advisor.report_create_failed",
+        ) from error
+    return report
 
 
 @router.post("/reports", response_model=AdvisorReportResponse, status_code=status.HTTP_201_CREATED)
