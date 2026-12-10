@@ -22,6 +22,16 @@ from finance_engine.operations import (
     estimate_capex,
     estimate_payroll,
 )
+from finance_engine.pricing_margin import (
+    BreakEvenVolumeInput,
+    MinimumViablePriceInput,
+    PriceChangeWhatIfInput,
+    ProductMarginInput,
+    calculate_break_even_volume,
+    calculate_minimum_viable_price,
+    calculate_price_change_what_if,
+    calculate_product_margin,
+)
 from finance_engine.profitability import (
     break_even,
     debt_service_coverage_ratio,
@@ -65,6 +75,8 @@ from finadvisor_api.calc_schemas import (
     PaybackResponse,
     PayrollInput,
     PayrollResponse,
+    PricingMarginInput,
+    PricingMarginResponse,
     RevenueProjectionInput,
     RevenueProjectionResponse,
     ReverseRevenueInput,
@@ -120,6 +132,7 @@ INPUT_MODELS: dict[str, type[BaseModel]] = {
     "dscr": DscrInput,
     "reverse-revenue": ReverseRevenueInput,
     "health-check": HealthCheckInput,
+    "pricing-margin": PricingMarginInput,
 }
 
 
@@ -259,6 +272,131 @@ def _health_check_response(
             },
         ),
     )
+
+
+def _pricing_margin_response(validated: PricingMarginInput) -> PricingMarginResponse:
+    margin = calculate_product_margin(
+        ProductMarginInput(
+            selling_price=validated.selling_price,
+            variable_cost_per_unit=validated.variable_cost_per_unit,
+        )
+    )
+    proposed_price = (
+        validated.proposed_price
+        if validated.proposed_price is not None
+        else validated.selling_price
+    )
+    price_change = calculate_price_change_what_if(
+        PriceChangeWhatIfInput(
+            current_price=validated.selling_price,
+            proposed_price=proposed_price,
+            variable_cost_per_unit=validated.variable_cost_per_unit,
+            fixed_costs=validated.fixed_costs,
+            units=validated.units,
+        )
+    )
+    break_even = calculate_break_even_volume(
+        BreakEvenVolumeInput(
+            fixed_costs=validated.fixed_costs,
+            selling_price=validated.selling_price,
+            variable_cost_per_unit=validated.variable_cost_per_unit,
+        )
+    )
+    expected_units = (
+        validated.units
+        if validated.units > Decimal(0)
+        else Decimal(1)
+    )
+    minimum_price = calculate_minimum_viable_price(
+        MinimumViablePriceInput(
+            variable_cost_per_unit=validated.variable_cost_per_unit,
+            fixed_costs=validated.fixed_costs,
+            expected_units=expected_units,
+            target_profit=validated.target_profit,
+        )
+    )
+
+    return PricingMarginResponse(
+        calculation_type="pricing-margin",
+        result={
+            "product_margin": {
+                "selling_price": format(margin.selling_price, "f"),
+                "variable_cost_per_unit": format(margin.variable_cost_per_unit, "f"),
+                "contribution_margin": format(margin.contribution_margin, "f"),
+                "margin_percent": format(margin.margin_percent, "f"),
+                "markup_percent": format(margin.markup_percent, "f"),
+            },
+            "price_change": {
+                "current_price": format(price_change.current_price, "f"),
+                "proposed_price": format(price_change.proposed_price, "f"),
+                "variable_cost_per_unit": format(
+                    price_change.variable_cost_per_unit, "f"
+                ),
+                "fixed_costs": format(price_change.fixed_costs, "f"),
+                "units": format(price_change.units, "f"),
+                "current_profit": format(price_change.current_profit, "f"),
+                "proposed_profit": format(price_change.proposed_profit, "f"),
+                "profit_change": format(price_change.profit_change, "f"),
+            },
+            "break_even_volume": {
+                "break_even_units": format(break_even.break_even_units, "f"),
+                "break_even_revenue": format(break_even.break_even_revenue, "f"),
+                "contribution_margin_per_unit": format(
+                    break_even.contribution_margin_per_unit, "f"
+                ),
+            },
+            "minimum_viable_price": {
+                "minimum_viable_price": format(
+                    minimum_price.minimum_viable_price, "f"
+                ),
+                "variable_cost_per_unit": format(
+                    minimum_price.variable_cost_per_unit, "f"
+                ),
+                "fixed_cost_per_unit": format(
+                    minimum_price.fixed_cost_per_unit, "f"
+                ),
+                "target_profit_per_unit": format(
+                    minimum_price.target_profit_per_unit, "f"
+                ),
+            },
+        },
+        explanation=ExplanationResponse(
+            formula=(
+                "margin = price - variable_cost; "
+                "break_even_units = ceil(fixed_costs / margin); "
+                "minimum_viable_price = variable_cost "
+                "+ (fixed_costs + target_profit) / expected_units"
+            ),
+            inputs={
+                "selling_price": format(validated.selling_price, "f"),
+                "variable_cost_per_unit": format(
+                    validated.variable_cost_per_unit, "f"
+                ),
+                "fixed_costs": format(validated.fixed_costs, "f"),
+                "units": format(validated.units, "f"),
+                "proposed_price": format(proposed_price, "f"),
+                "target_profit": format(validated.target_profit, "f"),
+            },
+        ),
+    )
+
+
+@router.post("/pricing-margin", response_model=PricingMarginResponse)
+def pricing_margin(
+    payload: dict[str, object],
+    user: Annotated[User, Depends(get_current_user)],
+) -> PricingMarginResponse:
+    require_calculator(user, "pricing-margin")
+    validated = _validate_payload("pricing-margin", payload)
+    if not isinstance(validated, PricingMarginInput):
+        raise TypeError("Calculation input dispatch is inconsistent")
+    try:
+        return _pricing_margin_response(validated)
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={"code": "calc.invalid_input", "message": str(error)},
+        ) from error
 
 
 @router.post("/health-check", response_model=HealthCheckResponse)
@@ -567,6 +705,17 @@ def calculate(
             if not isinstance(validated, HealthCheckInput):
                 raise RuntimeError("Calculation input dispatch is inconsistent")
             return _health_check_response(validated)
+
+        if calculation_type == "pricing-margin":
+            if not isinstance(validated, PricingMarginInput):
+                raise RuntimeError("Calculation input dispatch is inconsistent")
+            try:
+                return _pricing_margin_response(validated)
+            except ValueError as error:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                    detail={"code": "calc.invalid_input", "message": str(error)},
+                ) from error
 
         if calculation_type in {"annuity", "differential"}:
             if not isinstance(validated, LoanInput):

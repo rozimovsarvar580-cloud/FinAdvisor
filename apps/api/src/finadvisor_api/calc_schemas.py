@@ -436,6 +436,71 @@ class HealthCheckResponse(BaseModel):
     ai_explanation: str
 
 
+class PricingMarginInput(StrictInput):
+    selling_price: NonNegativeDecimal = Field(
+        validation_alias=AliasChoices("selling_price", "price", "current_price")
+    )
+    variable_cost_per_unit: NonNegativeDecimal = Field(
+        validation_alias=AliasChoices(
+            "variable_cost_per_unit",
+            "variable_cost",
+            "unit_cost",
+        )
+    )
+    fixed_costs: NonNegativeDecimal = Field(default=0)
+    units: NonNegativeDecimal = Field(
+        default=0,
+        validation_alias=AliasChoices("units", "units_sold", "expected_units"),
+    )
+    proposed_price: NonNegativeDecimal | None = Field(default=None)
+    target_profit: SignedDecimal = Field(default=0)
+
+
+class ProductMarginResultResponse(BaseModel):
+    selling_price: str
+    variable_cost_per_unit: str
+    contribution_margin: str
+    margin_percent: str
+    markup_percent: str
+
+
+class PriceChangeWhatIfResultResponse(BaseModel):
+    current_price: str
+    proposed_price: str
+    variable_cost_per_unit: str
+    fixed_costs: str
+    units: str
+    current_profit: str
+    proposed_profit: str
+    profit_change: str
+
+
+class BreakEvenVolumeResultResponse(BaseModel):
+    break_even_units: str
+    break_even_revenue: str
+    contribution_margin_per_unit: str
+
+
+class MinimumViablePriceResultResponse(BaseModel):
+    minimum_viable_price: str
+    variable_cost_per_unit: str
+    fixed_cost_per_unit: str
+    target_profit_per_unit: str
+
+
+class PricingMarginResultResponse(BaseModel):
+    product_margin: ProductMarginResultResponse
+    price_change: PriceChangeWhatIfResultResponse
+    break_even_volume: BreakEvenVolumeResultResponse
+    minimum_viable_price: MinimumViablePriceResultResponse
+
+
+class PricingMarginResponse(BaseModel):
+    calculation_type: Literal["pricing-margin"]
+    result: PricingMarginResultResponse
+    explanation: ExplanationResponse
+
+
 CalculationResponse: TypeAlias = Annotated[
     AnnuityResponse
     | DifferentialResponse
@@ -449,6 +514,7 @@ CalculationResponse: TypeAlias = Annotated[
     | StartupCostResponse
     | LoanAffordabilityResponse
     | RevenueProjectionResponse
-    | HealthCheckResponse,
+    | HealthCheckResponse
+    | PricingMarginResponse,
     Field(discriminator="calculation_type"),
 ]
