@@ -548,7 +548,7 @@ engine = `packages/finance-engine`.
   - done: engine and API compare planned and real numbers (from accounting data, falling back to plan assumptions) and forecast 13 weeks of cash with best, expected and worst cases; golden tests
   - exists: packages/finance-engine/tests/test_cashflow_forecast.py
   - cmd: {{PY}} -m pytest packages/finance-engine/tests/test_cashflow_forecast.py -q
-- [ ] 15.7 Pricing and margin analysis
+- [x] 15.7 Pricing and margin analysis
   - done: per product or service margin, price-change what-if, break-even volume and a minimum viable price; engine, API and tests
   - exists: packages/finance-engine/tests/test_pricing_margin.py
   - cmd: {{PY}} -m pytest packages/finance-engine/tests/test_pricing_margin.py -q
