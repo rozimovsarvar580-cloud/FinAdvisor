@@ -21,7 +21,7 @@ def test_migrations_form_one_chain_and_upgrade_fresh_sqlite(
 
     assert sum(revision.down_revision is None for revision in revisions) == 1
     assert all(not isinstance(revision.down_revision, tuple) for revision in revisions)
-    assert script.get_heads() == ["20261210_29"]
+    assert script.get_heads() == ["20261210_31"]
 
     engine = create_engine(f"sqlite:///{database_path.as_posix()}")
     try:
@@ -109,6 +109,41 @@ def test_migrations_form_one_chain_and_upgrade_fresh_sqlite(
                 column["name"]
                 for column in inspect(connection).get_columns("accounting_preferences")
             }
+            survey_columns = {
+                column["name"]
+                for column in inspect(connection).get_columns("customer_surveys")
+            }
+            survey_indexes = {
+                index["name"] for index in inspect(connection).get_indexes("customer_surveys")
+            }
+            survey_response_columns = {
+                column["name"]
+                for column in inspect(connection).get_columns(
+                    "customer_survey_responses"
+                )
+            }
+            survey_response_indexes = {
+                index["name"]
+                for index in inspect(connection).get_indexes(
+                    "customer_survey_responses"
+                )
+            }
+            feedback_import_columns = {
+                column["name"]
+                for column in inspect(connection).get_columns("feedback_imports")
+            }
+            feedback_import_indexes = {
+                index["name"]
+                for index in inspect(connection).get_indexes("feedback_imports")
+            }
+            feedback_item_columns = {
+                column["name"]
+                for column in inspect(connection).get_columns("feedback_items")
+            }
+            feedback_item_indexes = {
+                index["name"]
+                for index in inspect(connection).get_indexes("feedback_items")
+            }
             investor_lead_indexes = {
                 index["name"]
                 for index in inspect(connection).get_indexes("investor_brief_leads")
@@ -164,5 +199,41 @@ def test_migrations_form_one_chain_and_upgrade_fresh_sqlite(
                 "tracks_inventory",
             } <= accounting_columns
             assert {"owner_id", "business_type"} <= accounting_preferences
+            assert {
+                "owner_id",
+                "public_id",
+                "locale",
+                "title",
+                "questions",
+            } <= survey_columns
+            assert {
+                "ix_customer_surveys_owner_id",
+                "ix_customer_surveys_owner_created",
+            } <= survey_indexes
+            assert {"survey_id", "answers", "submitted_at"} <= survey_response_columns
+            assert {
+                "ix_customer_survey_responses_survey_id",
+                "ix_customer_survey_responses_survey_submitted",
+            } <= survey_response_indexes
+            assert {
+                "owner_id",
+                "source_format",
+                "original_content",
+            } <= feedback_import_columns
+            assert {
+                "ix_feedback_imports_owner_id",
+                "ix_feedback_imports_owner_created",
+            } <= feedback_import_indexes
+            assert {
+                "import_id",
+                "owner_id",
+                "sanitized_text",
+                "redacted_types",
+            } <= feedback_item_columns
+            assert {
+                "ix_feedback_items_import_id",
+                "ix_feedback_items_owner_id",
+                "ix_feedback_items_import_created",
+            } <= feedback_item_indexes
     finally:
         engine.dispose()

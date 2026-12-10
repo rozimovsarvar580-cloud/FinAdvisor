@@ -575,11 +575,11 @@ engine = `packages/finance-engine`.
   - done: comparison matrix of the user's business vs competitors (price, quality, service, location, channels, features) built from user-entered or sourced data; gap analysis and differentiation advice; a prioritized improvement backlog for the product or service (impact, effort, metric); claims about competitors are cited or marked as user-provided; tests
   - exists: apps/api/tests/test_competitor_advice.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_competitor_advice.py -q
-- [ ] 15.14 Marketing and go-to-market advisor
+- [x] 15.14 Marketing and go-to-market advisor
   - done: positioning and value proposition, target segments, channel suggestions, marketing budget split computed by finance-engine from user-supplied assumptions (CAC, conversion), 30/60/90-day plan, KPIs; ideas for winning market share are framed as hypotheses to test with a cheap pilot; never promises results; tests including a check that outputs contain no guarantee language
   - exists: apps/api/tests/test_marketing_advisor.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_marketing_advisor.py -q
-- [ ] 15.15 Customer feedback collector
+- [x] 15.15 Customer feedback collector
   - done: the owner creates a short survey (AI drafts questions, owner edits) in uz/ru/en and shares a public link and QR code; anonymous responses with a privacy notice, spam protection and rate limits; response dashboard; tests
   - exists: apps/api/tests/test_surveys.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_surveys.py -q

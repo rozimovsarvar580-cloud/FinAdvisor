@@ -15,6 +15,9 @@
     "channelAssumptions": "Channel CAC and conversion rates are assumptions supplied by you.",
     "budgetMethod": "Budget shares are weighted by your conversion rate divided by CAC. These are assumption-based allocations, not forecasts of results."
   },
+  "customerSurvey": {
+    "privacyNotice": "Your response is not linked to an account. Network address may be processed temporarily to limit spam and is not stored with your response. Do not include names or sensitive personal information."
+  },
   "firstRun": {
     "title": "Your first steps",
     "description": "Use this checklist and short tour to get started with FinAdvisor.",

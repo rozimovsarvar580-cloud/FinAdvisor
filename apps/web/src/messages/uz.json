@@ -15,6 +15,9 @@
     "channelAssumptions": "Kanallar bo‘yicha CAC va konversiya ko‘rsatkichlari siz kiritgan taxminlardir.",
     "budgetMethod": "Byudjet ulushlari konversiya ko‘rsatkichining CAC ga nisbatiga qarab belgilanadi. Bu natija prognozi emas, taxminlarga asoslangan taqsimotdir."
   },
+  "customerSurvey": {
+    "privacyNotice": "Javobingiz hisob qaydnomasiga bog‘lanmaydi. Spamning oldini olish uchun tarmoq manzili vaqtincha qayta ishlanishi mumkin, ammo javob bilan birga saqlanmaydi. Ism yoki maxfiy shaxsiy ma’lumotlarni kiritmang."
+  },
   "firstRun": {
     "title": "Birinchi qadamlar",
     "description": "FinAdvisor’dan foydalanishni boshlash uchun ushbu ro‘yxat va qisqa yo‘riqnomadan foydalaning.",
