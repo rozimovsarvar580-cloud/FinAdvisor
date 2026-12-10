@@ -23,6 +23,13 @@ from .health_check import (
     calculate_health_check,
     load_health_benchmarks,
 )
+from .financial_advice import (
+    FinancialAdviceAction,
+    FinancialManagementAdviceInput,
+    FinancialManagementAdviceResult,
+    calculate_financial_management_advice,
+    load_tax_calendar,
+)
 from .metrics import (
     BreakEvenInput,
     BreakEvenResult,
@@ -172,6 +179,9 @@ __all__ = [
     "CommissionResult",
     "CommissionTier",
     "CostOfGoods",
+    "FinancialAdviceAction",
+    "FinancialManagementAdviceInput",
+    "FinancialManagementAdviceResult",
     "HeadcountCost",
     "HealthCheckInput",
     "HealthCheckResult",
@@ -213,6 +223,7 @@ __all__ = [
     "calculate_capex",
     "calculate_cashflow_forecast",
     "calculate_health_check",
+    "calculate_financial_management_advice",
     "calculate_minimum_viable_price",
     "calculate_multi_sector_model",
     "calculate_payback",
@@ -224,6 +235,7 @@ __all__ = [
     "decimal_to_minor_units",
     "estimate_startup_cost",
     "load_health_benchmarks",
+    "load_tax_calendar",
     "load_sectors",
     "usd_price_to_minor_units",
 ]

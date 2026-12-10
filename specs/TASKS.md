@@ -552,7 +552,7 @@ engine = `packages/finance-engine`.
   - done: per product or service margin, price-change what-if, break-even volume and a minimum viable price; engine, API and tests
   - exists: packages/finance-engine/tests/test_pricing_margin.py
   - cmd: {{PY}} -m pytest packages/finance-engine/tests/test_pricing_margin.py -q
-- [ ] 15.8 Financial management advice
+- [x] 15.8 Financial management advice
   - done: combines health check, budget vs actual, forecast and pricing results into a prioritized action list (cut or renegotiate costs, adjust prices, build a cash reserve, loan strategy, tax calendar reminders read from the sourced tax YAML) as an `AdvisorReport`; every recommendation cites the number that triggered it; tests
   - exists: apps/api/tests/test_financial_management_advice.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_financial_management_advice.py -q
