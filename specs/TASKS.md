@@ -556,7 +556,7 @@ engine = `packages/finance-engine`.
   - done: combines health check, budget vs actual, forecast and pricing results into a prioritized action list (cut or renegotiate costs, adjust prices, build a cash reserve, loan strategy, tax calendar reminders read from the sourced tax YAML) as an `AdvisorReport`; every recommendation cites the number that triggered it; tests
   - exists: apps/api/tests/test_financial_management_advice.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_financial_management_advice.py -q
-- [x] 15.9 Finance tab UI
+- [ ] 15.9 Finance tab UI
   - done: health score card, cash-flow chart with scenarios, budget vs actual table, pricing tool and the advisor chat in one tab; example questions; loading, empty and error states; uz/ru/en; light and dark; mobile
 - [ ] 15.10 ResearchProvider (web research, pluggable)
   - done: `ResearchProvider` interface (search, fetch_page) with a fake for tests; a real implementation selected by a `research` section in `apps/api/ai.config.json` ({provider, api_key}); results cached, rate-limited and stored with url and retrieved_at; uses official search/APIs only (no scraping of sites that forbid it); `GET /admin/research-status` returns only connected yes/no; the key is never logged or exposed; tests
