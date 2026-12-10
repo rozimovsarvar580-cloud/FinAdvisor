@@ -1097,6 +1097,7 @@
       "whatIf": "What-if scenario",
       "analyzer": "Plan analyzer",
       "chat": "AI chat",
+      "finance": "Finance",
       "reports": "Reports",
       "investorMarketplace": "Investor marketplace",
       "desktopAgent": "Desktop agent"
@@ -1276,6 +1277,67 @@
         "collateral": "Collateral",
         "team": "Team",
         "legal": "Legal and permits"
+      }
+    },
+    "finance": {
+      "eyebrow": "Financial management",
+      "title": "Finance dashboard",
+      "health": {
+        "overall": "Health score",
+        "runway": "Cash runway",
+        "grossMargin": "Gross margin",
+        "breakEvenBuffer": "Break-even buffer",
+        "dscr": "DSCR",
+        "cashBalance": "Cash balance (UZS)",
+        "monthlyRevenue": "Monthly revenue (UZS)",
+        "monthlyFixedCosts": "Monthly fixed costs (UZS)",
+        "annualCashFlow": "Annual operating cash flow (UZS)",
+        "annualDebtService": "Annual debt service (UZS)",
+        "monthlyPayroll": "Monthly payroll (UZS)",
+        "monthlyRent": "Monthly rent (UZS)",
+        "calculate": "Calculate health",
+        "loading": "Calculating...",
+        "empty": "Enter the current figures to calculate a financial health score.",
+        "estimate": "Sector benchmarks are placeholders and are not verified."
+      },
+      "cashFlow": {
+        "title": "13-week cash-flow forecast",
+        "week": "Week",
+        "empty": "No forecast is available yet.",
+        "source": {
+          "accounting": "Based on recorded accounting data.",
+          "plan": "Based on saved plan assumptions."
+        },
+        "scenarios": {
+          "best": "Best case",
+          "expected": "Expected",
+          "worst": "Worst case"
+        }
+      },
+      "budget": {
+        "metric": "Metric",
+        "planned": "Budget",
+        "actual": "Actual",
+        "variance": "Variance",
+        "revenue": "Revenue",
+        "expenses": "Expenses",
+        "profit": "Profit"
+      },
+      "pricing": {
+        "title": "Pricing and margin",
+        "empty": "Enter assumptions to calculate a pricing analysis.",
+        "margin": "Margin",
+        "profitChange": "Profit change",
+        "breakEvenUnits": "Break-even units",
+        "minimumPrice": "Minimum viable price",
+        "sellingPrice": "Selling price (UZS)",
+        "variableCost": "Variable cost per unit (UZS)",
+        "fixedCosts": "Fixed costs (UZS)",
+        "units": "Expected units",
+        "proposedPrice": "Proposed price (UZS)",
+        "targetProfit": "Target profit (UZS)",
+        "calculate": "Calculate pricing",
+        "loading": "Calculating..."
       }
     },
     "chat": {

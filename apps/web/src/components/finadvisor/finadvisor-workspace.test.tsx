@@ -32,4 +32,17 @@ describe("FinAdvisor workspace", () => {
       )
     ).toBeDefined();
   });
+
+  it("includes the Finance tab", () => {
+    render(
+      <NextIntlClientProvider
+        locale="en"
+        messages={enMessages as unknown as AbstractIntlMessages}
+      >
+        <FinAdvisorWorkspace />
+      </NextIntlClientProvider>
+    );
+
+    expect(screen.getByRole("tab", { name: "Finance" })).toBeDefined();
+  });
 });
