@@ -34,6 +34,10 @@ const ReportsPanel = dynamic(
   () => import("./reports-panel").then((module) => module.ReportsPanel),
   { loading: () => <PanelLoadingSkeleton /> }
 );
+const FinancePanel = dynamic(
+  () => import("./finance-panel").then((module) => module.FinancePanel),
+  { loading: () => <PanelLoadingSkeleton /> }
+);
 const InvestorMarketplaceSection = dynamic(
   () =>
     import("@/components/investor-marketplace-section").then(
@@ -55,6 +59,7 @@ const tabKeys = [
   "whatIf",
   "analyzer",
   "chat",
+  "finance",
   "reports",
   "investorMarketplace",
   "desktopAgent"
@@ -172,6 +177,9 @@ export function FinAdvisorWorkspace() {
           {activeTab === "analyzer" ? <PlanAnalyzer /> : null}
           {activeTab === "chat" ? (
             <AIChatPanel calculations={planResult?.calculations} />
+          ) : null}
+          {activeTab === "finance" ? (
+            <FinancePanel calculations={planResult?.calculations} />
           ) : null}
           {activeTab === "reports" ? (
             <ReportsPanel

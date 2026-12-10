@@ -1097,6 +1097,7 @@
       "whatIf": "What-if ssenariysi",
       "analyzer": "Reja tahlilchisi",
       "chat": "AI bilan suhbat",
+      "finance": "Moliya",
       "reports": "Hisobotlar",
       "investorMarketplace": "Investorlar bozori",
       "desktopAgent": "Kompyuter agenti"
@@ -1276,6 +1277,67 @@
         "collateral": "Garov",
         "team": "Jamoa",
         "legal": "Huquqiy masalalar va ruxsatnomalar"
+      }
+    },
+    "finance": {
+      "eyebrow": "Moliyaviy boshqaruv",
+      "title": "Moliya paneli",
+      "health": {
+        "overall": "Sog‘lomlik ko‘rsatkichi",
+        "runway": "Naqd pul zaxira muddati",
+        "grossMargin": "Yalpi marja",
+        "breakEvenBuffer": "Zarar ko‘rmaydigan chegara zahirasi",
+        "dscr": "Qarzni qoplash nisbati",
+        "cashBalance": "Naqd pul qoldig‘i (UZS)",
+        "monthlyRevenue": "Oylik daromad (UZS)",
+        "monthlyFixedCosts": "Oylik doimiy xarajatlar (UZS)",
+        "annualCashFlow": "Yillik operatsion pul oqimi (UZS)",
+        "annualDebtService": "Yillik qarz to‘lovi (UZS)",
+        "monthlyPayroll": "Oylik ish haqi (UZS)",
+        "monthlyRent": "Oylik ijara (UZS)",
+        "calculate": "Sog‘lomlikni hisoblash",
+        "loading": "Hisoblanmoqda...",
+        "empty": "Moliyaviy sog‘lomlik ko‘rsatkichini hisoblash uchun joriy raqamlarni kiriting.",
+        "estimate": "Sektor mezonlari taxminiy bo‘lib, tasdiqlanmagan."
+      },
+      "cashFlow": {
+        "title": "13 haftalik pul oqimi prognozi",
+        "week": "Hafta",
+        "empty": "Prognoz hali mavjud emas.",
+        "source": {
+          "accounting": "Buxgalteriya hisobidagi ma’lumotlar asosida.",
+          "plan": "Saqlangan biznes-reja taxminlari asosida."
+        },
+        "scenarios": {
+          "best": "Eng yaxshi holat",
+          "expected": "Kutilgan holat",
+          "worst": "Eng yomon holat"
+        }
+      },
+      "budget": {
+        "metric": "Ko‘rsatkich",
+        "planned": "Reja",
+        "actual": "Haqiqat",
+        "variance": "Farq",
+        "revenue": "Daromad",
+        "expenses": "Xarajatlar",
+        "profit": "Foyda"
+      },
+      "pricing": {
+        "title": "Narxlash va marja",
+        "empty": "Narxlash tahlilini hisoblash uchun taxminlarni kiriting.",
+        "margin": "Marja",
+        "profitChange": "Foyda o‘zgarishi",
+        "breakEvenUnits": "Zarar ko‘rmaydigan hajm",
+        "minimumPrice": "Eng kam jozibador narx",
+        "sellingPrice": "Sotish narxi (UZS)",
+        "variableCost": "Birlik uchun o‘zgaruvchan xarajat (UZS)",
+        "fixedCosts": "Doimiy xarajatlar (UZS)",
+        "units": "Kutilgan birliklar",
+        "proposedPrice": "Taklif etiladigan narx (UZS)",
+        "targetProfit": "Maqsadli foyda (UZS)",
+        "calculate": "Narxlashni hisoblash",
+        "loading": "Hisoblanmoqda..."
       }
     },
     "chat": {
