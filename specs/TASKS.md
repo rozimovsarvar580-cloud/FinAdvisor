@@ -558,20 +558,20 @@ engine = `packages/finance-engine`.
   - cmd: {{PY}} -m pytest apps/api/tests/test_financial_management_advice.py -q
 - [x] 15.9 Finance tab UI
   - done: health score card, cash-flow chart with scenarios, budget vs actual table, pricing tool and the advisor chat in one tab; example questions; loading, empty and error states; uz/ru/en; light and dark; mobile
-- [ ] 15.10 ResearchProvider (web research, pluggable)
+- [x] 15.10 ResearchProvider (web research, pluggable)
   - done: `ResearchProvider` interface (search, fetch_page) with a fake for tests; a real implementation selected by a `research` section in `apps/api/ai.config.json` ({provider, api_key}); results cached, rate-limited and stored with url and retrieved_at; uses official search/APIs only (no scraping of sites that forbid it); `GET /admin/research-status` returns only connected yes/no; the key is never logged or exposed; tests
   - exists: apps/api/tests/test_research_provider.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_research_provider.py -q
-- [ ] 15.11 Market research brief (entering or growing in a market)
+- [x] 15.11 Market research brief (entering or growing in a market)
   - done: input = sector, location, target customer, offer; output = market overview, demand drivers, customer segments, channels, price ranges seen, regulations to check, risks, opportunities; every external fact or number carries a source (url, retrieved_at) or is labeled as an assumption by a post-processor that enforces this; without a research provider it works from user-provided data and says so; tests
   - max_fails: 6
   - exists: apps/api/tests/test_market_brief.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_market_brief.py -q
-- [ ] 15.12 Competitors: data model and discovery
+- [x] 15.12 Competitors: data model and discovery
   - done: competitors table and CRUD (name, url, location, offer, price points, strengths, weaknesses, notes, source refs); "suggest competitors" uses the ResearchProvider and the user confirms before anything is saved; tests
   - exists: apps/api/tests/test_competitors_api.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_competitors_api.py -q
-- [ ] 15.13 Competitor comparison and "build something better" advice
+- [x] 15.13 Competitor comparison and "build something better" advice
   - done: comparison matrix of the user's business vs competitors (price, quality, service, location, channels, features) built from user-entered or sourced data; gap analysis and differentiation advice; a prioritized improvement backlog for the product or service (impact, effort, metric); claims about competitors are cited or marked as user-provided; tests
   - exists: apps/api/tests/test_competitor_advice.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_competitor_advice.py -q

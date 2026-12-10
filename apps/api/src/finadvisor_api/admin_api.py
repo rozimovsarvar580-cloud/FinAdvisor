@@ -37,6 +37,7 @@ from finadvisor_api.models import (
     Subscription,
     User,
 )
+from finadvisor_api.research import research_provider_connected
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -149,6 +150,10 @@ class AIStatusResponse(BaseModel):
     connected: bool
     provider: Literal["openai"]
     model: str
+
+
+class ResearchStatusResponse(BaseModel):
+    connected: bool
 
 
 class AIUsageResponse(BaseModel):
@@ -574,6 +579,14 @@ def get_admin_ai_status(
         provider="openai",
         model=provider_status.model,
     )
+
+
+@router.get("/research-status", response_model=ResearchStatusResponse)
+def get_admin_research_status(
+    user: Annotated[User, Depends(get_current_user)],
+) -> ResearchStatusResponse:
+    _require_admin(user)
+    return ResearchStatusResponse(connected=research_provider_connected())
 
 
 @router.get("/ai-usage", response_model=list[AIUsageResponse])

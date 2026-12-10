@@ -109,6 +109,21 @@ type Forecast = z.infer<typeof forecastSchema>;
 type Health = z.infer<typeof healthSchema>;
 type Pricing = z.infer<typeof pricingSchema>;
 
+function chartPoints(weeks: Forecast["forecast"]["expected"]["weeks"]): string {
+  const values = weeks.slice(0, 13).map((week) => Number(week.closing_cash));
+  if (!values.length || values.some((value) => !Number.isFinite(value))) return "";
+
+  const minimum = Math.min(...values);
+  const range = Math.max(...values) - minimum || 1;
+  return values
+    .map((value, index) => {
+      const x = values.length === 1 ? 65 : 2 + (index * 126) / (values.length - 1);
+      const y = 36 - ((value - minimum) / range) * 32;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
+}
+
 export function FinancePanel({
   calculations
 }: {
@@ -126,21 +141,21 @@ export function FinancePanel({
   const [isLoadingPricing, setIsLoadingPricing] = useState(false);
   const [errorKey, setErrorKey] = useState<string>();
   const [healthPayload, setHealthPayload] = useState({
-    cash_balance: "1000000",
-    monthly_revenue: "5000000",
-    monthly_fixed_costs: "3000000",
-    annual_operating_cash_flow: "24000000",
-    annual_debt_service: "12000000",
-    monthly_payroll: "1500000",
-    monthly_rent: "1000000"
+    cash_balance: "",
+    monthly_revenue: "",
+    monthly_fixed_costs: "",
+    annual_operating_cash_flow: "",
+    annual_debt_service: "",
+    monthly_payroll: "",
+    monthly_rent: ""
   });
   const [pricingPayload, setPricingPayload] = useState({
-    selling_price: "100000",
-    variable_cost_per_unit: "60000",
-    fixed_costs: "5000000",
-    units: "100",
-    proposed_price: "110000",
-    target_profit: "5000000"
+    selling_price: "",
+    variable_cost_per_unit: "",
+    fixed_costs: "",
+    units: "",
+    proposed_price: "",
+    target_profit: ""
   });
 
   useEffect(() => {
@@ -240,7 +255,7 @@ export function FinancePanel({
       <Card className="p-5 sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">{t("eyebrow")}</p>
         <h2 className="mt-2 text-2xl font-semibold">{t("title")}</h2>
-        {errorKey ? <p className="mt-4 text-sm text-red-600" role="alert">{errors(errorKey)}</p> : null}
+        {errorKey ? <p className="mt-4 text-sm text-destructive" role="alert">{errors(errorKey)}</p> : null}
 
         {health ? (
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -321,7 +336,7 @@ export function FinancePanel({
                     <svg aria-label={t(`cashFlow.scenarios.${key}`)} className="mt-4 h-16 w-full" role="img" viewBox="0 0 130 40">
                       <polyline
                         fill="none"
-                        points="0,28 10,26 20,24 30,27 40,21 50,23 60,18 70,20 80,16 90,18 100,13 110,15 120,10 130,12"
+                        points={chartPoints(scenario.weeks)}
                         stroke="currentColor"
                         strokeWidth="2"
                         vectorEffect="non-scaling-stroke"
