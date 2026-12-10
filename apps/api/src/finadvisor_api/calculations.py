@@ -1,7 +1,13 @@
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from finance_engine.cashflow_forecast import (
+    BudgetVsActualInput,
+    CashFlowForecastInput,
+    calculate_budget_vs_actual,
+    calculate_cashflow_forecast,
+)
 from finance_engine.health_check import HealthCheckInput as EngineHealthCheckInput
 from finance_engine.health_check import calculate_health_check
 from finance_engine.loans import (
@@ -32,6 +38,8 @@ from finance_engine.projections import (
 from finance_engine.startup_cost import StartupCostItem, estimate_startup_cost
 from finance_engine.tax import compare_tax_regimes, tax_rule_provenance
 from pydantic import BaseModel, ValidationError
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from finadvisor_api.ai_client import AIClientError, generate
 from finadvisor_api.auth import get_current_user
@@ -67,7 +75,13 @@ from finadvisor_api.calc_schemas import (
     TaxResponse,
     TaxRulesResponse,
 )
-from finadvisor_api.models import User
+from finadvisor_api.database import get_db
+from finadvisor_api.models import (
+    AccountingRecord,
+    LedgerEntry,
+    SavedBusinessPlan,
+    User,
+)
 from finadvisor_api.plan_limits import require_calculator
 
 router = APIRouter(prefix="/calc", tags=["calculations"])
@@ -273,6 +287,270 @@ async def health_check(
     except AIClientError:
         pass
     return response
+
+
+def _decimal_payload(payload: dict[str, object], *keys: str, default: Decimal = Decimal(0)) -> Decimal:
+    for key in keys:
+        if key not in payload or payload[key] is None:
+            continue
+        try:
+            value = Decimal(str(payload[key]))
+        except (ValueError, ArithmeticError):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="calc.invalid_decimal",
+            ) from None
+        if not value.is_finite():
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="calc.invalid_decimal",
+            )
+        return value
+    return default
+
+
+def _plan_assumptions(
+    plan: SavedBusinessPlan | None,
+) -> tuple[Decimal, Decimal, Decimal]:
+    if plan is None:
+        return Decimal(0), Decimal(0), Decimal(0)
+
+    calculations = plan.generated_plan.get("calculations")
+    if not isinstance(calculations, dict):
+        calculations = {}
+
+    def decimal_value(data: dict[str, object], key: str) -> Decimal:
+        raw = data.get(key)
+        if raw is None:
+            return Decimal(0)
+        try:
+            value = Decimal(str(raw))
+            return value if value.is_finite() else Decimal(0)
+        except (ValueError, ArithmeticError):
+            return Decimal(0)
+
+    monthly_revenue = decimal_value(calculations, "monthly_revenue")
+    monthly_expenses = sum(
+        (
+            decimal_value(calculations, "monthly_fixed_costs"),
+            decimal_value(calculations, "monthly_variable_cost"),
+            decimal_value(calculations, "monthly_payroll"),
+        ),
+        start=Decimal(0),
+    )
+    opening_cash = decimal_value(calculations, "cash_balance")
+    if opening_cash == 0:
+        opening_cash = decimal_value(calculations, "startup_capex")
+        opening_cash = -opening_cash
+    return monthly_revenue, monthly_expenses, opening_cash
+
+
+def _accounting_actuals(
+    db: Session,
+    user: User,
+) -> tuple[Decimal, Decimal, bool]:
+    ledger_entries = db.scalars(
+        select(LedgerEntry).where(LedgerEntry.owner_id == user.id)
+    ).all()
+    sales: list[Decimal] = []
+    expenses: list[Decimal] = []
+    for entry in ledger_entries:
+        category = entry.category.lower()
+        amount = entry.amount if entry.amount.is_finite() else Decimal(0)
+        if "expense" in category or "cost" in category:
+            expenses.append(max(amount, Decimal(0)))
+        else:
+            sales.append(max(amount, Decimal(0)))
+
+    records = db.scalars(
+        select(AccountingRecord).where(
+            AccountingRecord.owner_id == user.id,
+            AccountingRecord.resource.in_(("sales", "expenses")),
+        )
+    ).all()
+
+    def record_amount(data: dict[str, object], *keys: str) -> Decimal:
+        for key in keys:
+            raw = data.get(key)
+            if raw is None:
+                continue
+            try:
+                value = Decimal(str(raw))
+                if value.is_finite():
+                    return max(value, Decimal(0))
+            except (ValueError, ArithmeticError):
+                continue
+        return Decimal(0)
+
+    for record in records:
+        amount = record_amount(record.data, "amount", "total", "revenue", "expense")
+        if record.resource == "expenses":
+            expenses.append(amount)
+        else:
+            sales.append(amount)
+
+    actual_revenue = sum(sales, start=Decimal(0)).quantize(Decimal("0.01"))
+    actual_expenses = sum(expenses, start=Decimal(0)).quantize(Decimal("0.01"))
+    has_accounting = bool(ledger_entries or records)
+    return actual_revenue, actual_expenses, has_accounting
+
+
+@router.post("/cashflow-forecast")
+def cashflow_forecast(
+    payload: dict[str, object],
+    user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> dict[str, Any]:
+    require_calculator(user, "cashflow-forecast")
+
+    plan: SavedBusinessPlan | None = None
+    plan_id = payload.get("plan_id")
+    if isinstance(plan_id, str) and plan_id:
+        plan = db.scalar(
+            select(SavedBusinessPlan).where(
+                SavedBusinessPlan.id == plan_id,
+                SavedBusinessPlan.owner_id == user.id,
+            )
+        )
+        if plan is None:
+            raise HTTPException(status_code=404, detail="plans.plan_not_found")
+    else:
+        plan = db.scalar(
+            select(SavedBusinessPlan)
+            .where(SavedBusinessPlan.owner_id == user.id)
+            .order_by(SavedBusinessPlan.created_at.desc())
+        )
+
+    monthly_revenue, monthly_expenses, opening_cash_assumption = _plan_assumptions(plan)
+    planned_revenue = _decimal_payload(
+        payload,
+        "planned_revenue",
+        "planned_monthly_revenue",
+        "monthly_revenue",
+        default=monthly_revenue,
+    )
+    planned_expenses = _decimal_payload(
+        payload,
+        "planned_expenses",
+        "planned_monthly_expenses",
+        "monthly_expenses",
+        default=monthly_expenses,
+    )
+
+    actual_revenue, actual_expenses, has_accounting = _accounting_actuals(db, user)
+    actual_revenue = _decimal_payload(
+        payload,
+        "actual_revenue",
+        "actual_monthly_revenue",
+        default=actual_revenue if has_accounting else planned_revenue,
+    )
+    actual_expenses = _decimal_payload(
+        payload,
+        "actual_expenses",
+        "actual_monthly_expenses",
+        default=actual_expenses if has_accounting else planned_expenses,
+    )
+
+    opening_cash = _decimal_payload(
+        payload,
+        "opening_cash",
+        "cash_balance",
+        default=opening_cash_assumption,
+    )
+    weekly_revenue = _decimal_payload(
+        payload,
+        "weekly_revenue",
+        default=actual_revenue / Decimal(4),
+    )
+    weekly_expenses = _decimal_payload(
+        payload,
+        "weekly_expenses",
+        default=actual_expenses / Decimal(4),
+    )
+    revenue_sensitivity = _decimal_payload(
+        payload,
+        "revenue_sensitivity_percent",
+        default=Decimal(10),
+    )
+    expense_sensitivity = _decimal_payload(
+        payload,
+        "expense_sensitivity_percent",
+        default=Decimal(10),
+    )
+
+    budget = calculate_budget_vs_actual(
+        BudgetVsActualInput(
+            planned_revenue=planned_revenue,
+            actual_revenue=actual_revenue,
+            planned_expenses=planned_expenses,
+            actual_expenses=actual_expenses,
+        )
+    )
+    forecast = calculate_cashflow_forecast(
+        CashFlowForecastInput(
+            opening_cash=opening_cash,
+            weekly_revenue=weekly_revenue,
+            weekly_expenses=weekly_expenses,
+            revenue_sensitivity_percent=revenue_sensitivity,
+            expense_sensitivity_percent=expense_sensitivity,
+        )
+    )
+
+    def week_payload(week: object) -> dict[str, str | int]:
+        return {
+            "week": week.week,
+            "opening_cash": format(week.opening_cash, "f"),
+            "revenue": format(week.revenue, "f"),
+            "expenses": format(week.expenses, "f"),
+            "net_cash_flow": format(week.net_cash_flow, "f"),
+            "closing_cash": format(week.closing_cash, "f"),
+        }
+
+    def scenario_payload(scenario: object) -> dict[str, object]:
+        return {
+            "name": scenario.name,
+            "closing_cash": format(scenario.closing_cash, "f"),
+            "weeks": [week_payload(week) for week in scenario.weeks],
+        }
+
+    return {
+        "calculation_type": "cashflow-forecast",
+        "source": "accounting" if has_accounting else "plan",
+        "budget_vs_actual": {
+            "planned_revenue": format(budget.planned_revenue, "f"),
+            "actual_revenue": format(budget.actual_revenue, "f"),
+            "revenue_variance": format(budget.revenue_variance, "f"),
+            "revenue_variance_percent": format(budget.revenue_variance_percent, "f"),
+            "planned_expenses": format(budget.planned_expenses, "f"),
+            "actual_expenses": format(budget.actual_expenses, "f"),
+            "expense_variance": format(budget.expense_variance, "f"),
+            "expense_variance_percent": format(budget.expense_variance_percent, "f"),
+            "planned_profit": format(budget.planned_profit, "f"),
+            "actual_profit": format(budget.actual_profit, "f"),
+            "profit_variance": format(budget.profit_variance, "f"),
+            "revenue_favorable": budget.revenue_favorable,
+            "expenses_favorable": budget.expenses_favorable,
+        },
+        "forecast": {
+            "best": scenario_payload(forecast.best),
+            "expected": scenario_payload(forecast.expected),
+            "worst": scenario_payload(forecast.worst),
+        },
+    }
+
+
+@router.post("/budget-vs-actual")
+def budget_vs_actual(
+    payload: dict[str, object],
+    user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> dict[str, object]:
+    forecast_payload = cashflow_forecast(payload, user, db)
+    return {
+        "calculation_type": "budget-vs-actual",
+        "source": forecast_payload["source"],
+        "budget_vs_actual": forecast_payload["budget_vs_actual"],
+    }
 
 
 @router.post("/{calculation_type}", response_model=CalculationResponse)

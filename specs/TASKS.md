@@ -544,7 +544,7 @@ engine = `packages/finance-engine`.
   - done: finance-engine scores liquidity runway, gross margin, break-even buffer, debt service coverage, payroll ratio and rent ratio with Decimal math; sector benchmark ranges are placeholders marked `TODO(VERIFY)` and `verified: false`; API endpoint; AI explanation in plain language; golden tests
   - exists: packages/finance-engine/tests/test_health_check.py
   - cmd: {{PY}} -m pytest packages/finance-engine/tests/test_health_check.py -q
-- [ ] 15.6 Budget vs actual and 13-week cash-flow forecast
+- [x] 15.6 Budget vs actual and 13-week cash-flow forecast
   - done: engine and API compare planned and real numbers (from accounting data, falling back to plan assumptions) and forecast 13 weeks of cash with best, expected and worst cases; golden tests
   - exists: packages/finance-engine/tests/test_cashflow_forecast.py
   - cmd: {{PY}} -m pytest packages/finance-engine/tests/test_cashflow_forecast.py -q
