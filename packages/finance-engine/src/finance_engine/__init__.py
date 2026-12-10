@@ -30,6 +30,12 @@ from .health_check import (
     calculate_health_check,
     load_health_benchmarks,
 )
+from .marketing_budget import (
+    MarketingBudgetSplit,
+    MarketingChannelAllocation,
+    MarketingChannelInput,
+    calculate_marketing_budget_split,
+)
 from .metrics import (
     BreakEvenInput,
     BreakEvenResult,
@@ -188,6 +194,9 @@ __all__ = [
     "HealthMetric",
     "HourlyServiceRevenue",
     "LoanRequest",
+    "MarketingBudgetSplit",
+    "MarketingChannelAllocation",
+    "MarketingChannelInput",
     "MinimumViablePriceInput",
     "MinimumViablePriceResult",
     "MonthlyCashFlow",
@@ -224,6 +233,7 @@ __all__ = [
     "calculate_cashflow_forecast",
     "calculate_financial_management_advice",
     "calculate_health_check",
+    "calculate_marketing_budget_split",
     "calculate_minimum_viable_price",
     "calculate_multi_sector_model",
     "calculate_payback",

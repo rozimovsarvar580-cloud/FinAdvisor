@@ -32,6 +32,8 @@ from finadvisor_api.billing import router as billing_router
 from finadvisor_api.calculations import router as calculations_router
 from finadvisor_api.chat import router as chat_router
 from finadvisor_api.commission import router as commission_router
+from finadvisor_api.competitor_advice import router as competitor_advice_router
+from finadvisor_api.competitors import router as competitors_router
 from finadvisor_api.config import settings
 from finadvisor_api.database import engine
 from finadvisor_api.documents import router as documents_router
@@ -54,9 +56,12 @@ from finadvisor_api.legacy.routers.me import router as me_router
 from finadvisor_api.legacy.routers.plans import router as legacy_plans_router
 from finadvisor_api.legacy.routers.protected import router as protected_router
 from finadvisor_api.legacy.routers.wizard import router as wizard_router
+from finadvisor_api.market_brief import router as market_brief_router
+from finadvisor_api.marketing_advisor import router as marketing_advisor_router
 from finadvisor_api.marketplace import router as marketplace_router
 from finadvisor_api.plans import router as plans_router
 from finadvisor_api.pricing import router as pricing_router
+from finadvisor_api.research import router as research_router
 from finadvisor_api.sectors import router as sectors_router
 from finadvisor_api.support import router as support_router
 
@@ -122,15 +127,20 @@ app.include_router(agent_router)
 app.include_router(analysis_router)
 app.include_router(chat_router)
 app.include_router(commission_router)
+app.include_router(competitors_router)
+app.include_router(competitor_advice_router)
 app.include_router(documents_router)
 app.include_router(marketplace_router)
 app.include_router(investor_verification_router)
 app.include_router(investor_brief_router)
 app.include_router(lead_magnet_router)
+app.include_router(market_brief_router)
+app.include_router(marketing_advisor_router)
 app.include_router(support_router)
 app.include_router(calculations_router)
 app.include_router(plans_router)
 app.include_router(pricing_router)
+app.include_router(research_router)
 app.include_router(sectors_router)
 for router in (
     accounting_router,

@@ -20,3 +20,9 @@ sources. Revenue projections accept the operator's daily revenue, operating
 days, fixed costs, variable-cost ratio, profit target, and sensitivity changes
 as explicit Decimal assumptions, and return daily, weekly, monthly, and yearly
 results without supplying hidden defaults.
+
+Marketing budget splits use each channel's user-supplied conversion rate divided
+by its customer acquisition cost as an efficiency weight. The engine returns the
+Decimal allocation shares and amounts and reconciles the final channel so the
+allocations sum exactly to the supplied total; this is an assumption-based
+allocation, not a forecast of results.
