@@ -5,6 +5,17 @@ from decimal import Decimal
 from typing import Literal
 
 from .capex import CapexInput, CapexItem, CapexResult, calculate_capex
+from .cashflow_forecast import (
+    BudgetVsActualInput,
+    BudgetVsActualResult,
+    CashFlowForecastInput,
+    CashFlowForecastResult,
+    CashFlowScenario,
+    CashFlowWeek,
+    calculate_13_week_cashflow_forecast,
+    calculate_budget_vs_actual,
+    calculate_cashflow_forecast,
+)
 from .health_check import (
     HealthCheckInput,
     HealthCheckResult,
@@ -130,11 +141,17 @@ __all__ = [
     "BreakEvenAnalysis",
     "BreakEvenInput",
     "BreakEvenResult",
+    "BudgetVsActualInput",
+    "BudgetVsActualResult",
     "CapacityUtilizationRevenue",
     "CapexInput",
     "CapexItem",
     "CapexResult",
     "CapitalExpense",
+    "CashFlowForecastInput",
+    "CashFlowForecastResult",
+    "CashFlowScenario",
+    "CashFlowWeek",
     "CommissionBand",
     "CommissionResult",
     "CommissionTier",
@@ -167,8 +184,11 @@ __all__ = [
     "StartupCostItem",
     "StartupCostLine",
     "UnitSalesRevenue",
+    "calculate_13_week_cashflow_forecast",
     "calculate_break_even",
+    "calculate_budget_vs_actual",
     "calculate_capex",
+    "calculate_cashflow_forecast",
     "calculate_health_check",
     "calculate_multi_sector_model",
     "calculate_payback",
