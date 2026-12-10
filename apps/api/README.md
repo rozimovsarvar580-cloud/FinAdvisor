@@ -232,3 +232,23 @@ listing with `POST /marketplace/listings`, view their own listings at
 `PATCH /marketplace/listings/{id}/visibility`. Funding targets are exact UZS
 decimal strings supplied by the owner; the API does not calculate or claim
 returns, raised amounts, risk ratings, or independent verification.
+
+Owners can request editable survey-question suggestions at
+`POST /advisor/surveys/draft`, then publish their reviewed questions with
+`POST /surveys`. The response contains a public API link and an SVG QR code;
+respondents read the survey at `GET /surveys/public/{public_id}` and submit
+anonymous answers at `POST /surveys/public/{public_id}/responses`. The owner
+dashboard uses `GET /surveys` and `GET /surveys/{survey_id}/responses`.
+Responses are not linked to an account or stored with a network address; the
+address is used temporarily by the per-survey spam limiter, limited to three
+submissions per hour. Public survey payloads include the localized
+`customerSurvey.privacyNotice` key.
+
+Owners can import pasted review text or CSV with `POST /feedback/import`
+(`source_format` and `content`). The importer stores original input in the
+owner-scoped `feedback_imports` table and stores only scrubbed review text in
+the separate `feedback_items` table. Email addresses, phone numbers, social
+handles, CSV identity columns, labeled names, and common proper-name patterns
+are scrubbed locally; imported text is not sent to an AI provider. Owners can
+retrieve their original at `GET /feedback/imports/{import_id}/original` and
+the sanitized analysis-ready items at `GET /feedback/imports/{import_id}/items`.

@@ -37,6 +37,7 @@ from finadvisor_api.competitors import router as competitors_router
 from finadvisor_api.config import settings
 from finadvisor_api.database import engine
 from finadvisor_api.documents import router as documents_router
+from finadvisor_api.feedback_import import router as feedback_import_router
 from finadvisor_api.investor_brief import router as investor_brief_router
 from finadvisor_api.investor_verification import router as investor_verification_router
 from finadvisor_api.lead_magnet import router as lead_magnet_router
@@ -64,6 +65,8 @@ from finadvisor_api.pricing import router as pricing_router
 from finadvisor_api.research import router as research_router
 from finadvisor_api.sectors import router as sectors_router
 from finadvisor_api.support import router as support_router
+from finadvisor_api.surveys import advisor_router as survey_advisor_router
+from finadvisor_api.surveys import router as surveys_router
 
 if settings.sentry_dsn:
     import sentry_sdk
@@ -130,6 +133,7 @@ app.include_router(commission_router)
 app.include_router(competitors_router)
 app.include_router(competitor_advice_router)
 app.include_router(documents_router)
+app.include_router(feedback_import_router)
 app.include_router(marketplace_router)
 app.include_router(investor_verification_router)
 app.include_router(investor_brief_router)
@@ -137,6 +141,8 @@ app.include_router(lead_magnet_router)
 app.include_router(market_brief_router)
 app.include_router(marketing_advisor_router)
 app.include_router(support_router)
+app.include_router(survey_advisor_router)
+app.include_router(surveys_router)
 app.include_router(calculations_router)
 app.include_router(plans_router)
 app.include_router(pricing_router)
