@@ -37,7 +37,10 @@ from finadvisor_api.competitors import router as competitors_router
 from finadvisor_api.config import settings
 from finadvisor_api.database import engine
 from finadvisor_api.documents import router as documents_router
+from finadvisor_api.feedback_advice import router as feedback_advice_router
+from finadvisor_api.feedback_analysis import router as feedback_analysis_router
 from finadvisor_api.feedback_import import router as feedback_import_router
+from finadvisor_api.growth_plan import router as growth_plan_router
 from finadvisor_api.investor_brief import router as investor_brief_router
 from finadvisor_api.investor_verification import router as investor_verification_router
 from finadvisor_api.lead_magnet import router as lead_magnet_router
@@ -62,11 +65,15 @@ from finadvisor_api.marketing_advisor import router as marketing_advisor_router
 from finadvisor_api.marketplace import router as marketplace_router
 from finadvisor_api.plans import router as plans_router
 from finadvisor_api.pricing import router as pricing_router
+from finadvisor_api.referrals import router as referrals_router
 from finadvisor_api.research import router as research_router
 from finadvisor_api.sectors import router as sectors_router
 from finadvisor_api.support import router as support_router
 from finadvisor_api.surveys import advisor_router as survey_advisor_router
 from finadvisor_api.surveys import router as surveys_router
+from finadvisor_api.team import router as team_router
+from finadvisor_api.telegram import router as telegram_router
+from finadvisor_api.weekly_digest import router as weekly_digest_router
 
 if settings.sentry_dsn:
     import sentry_sdk
@@ -125,6 +132,9 @@ app.include_router(billing_router)
 app.include_router(admin_api_router)
 app.include_router(analytics_router)
 app.include_router(accounting_api_router)
+app.include_router(team_router)
+app.include_router(weekly_digest_router)
+app.include_router(telegram_router)
 app.include_router(reports_router)
 app.include_router(agent_router)
 app.include_router(analysis_router)
@@ -134,6 +144,9 @@ app.include_router(competitors_router)
 app.include_router(competitor_advice_router)
 app.include_router(documents_router)
 app.include_router(feedback_import_router)
+app.include_router(feedback_analysis_router)
+app.include_router(feedback_advice_router)
+app.include_router(growth_plan_router)
 app.include_router(marketplace_router)
 app.include_router(investor_verification_router)
 app.include_router(investor_brief_router)
@@ -147,6 +160,7 @@ app.include_router(calculations_router)
 app.include_router(plans_router)
 app.include_router(pricing_router)
 app.include_router(research_router)
+app.include_router(referrals_router)
 app.include_router(sectors_router)
 for router in (
     accounting_router,

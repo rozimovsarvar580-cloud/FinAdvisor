@@ -192,6 +192,31 @@ app.addEventListener("click", async (event) => {
     return;
   }
 
+  const advisorCommand = event.target.closest("[data-advisor-command]");
+  if (advisorCommand) {
+    try {
+      state.busy = true;
+      render();
+      const command = await invoke("run_advisor_command", {
+        name: advisorCommand.dataset.advisorCommand,
+        locale: state.locale
+      });
+      state.dashboard = await invoke("load_dashboard");
+      state.busy = false;
+      render();
+      setStatus(
+        getMessages(state.locale)[
+          command.status === "completed" ? "advisorCommandComplete" : "advisorCommandFailed"
+        ]
+      );
+    } catch (error) {
+      state.busy = false;
+      render();
+      setStatus(errorMessage(error));
+    }
+    return;
+  }
+
   const syncButton = event.target.closest("[data-sync]");
   if (syncButton) {
     try {

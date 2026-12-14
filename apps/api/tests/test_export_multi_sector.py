@@ -14,6 +14,7 @@ from finadvisor_api.documents import (
     render_plan_pdf,
     render_synergy_pdf,
 )
+from finadvisor_api.formatting import format_number
 from finadvisor_api.sectors import find_sector
 
 SECTORS = ("retail_shop", "it_services", "beauty_salon")
@@ -77,7 +78,8 @@ def test_sector_pdf_excel_and_bank_pack_exports_use_sector_and_plan_data(
     )
     assert sector_name in plan_text
     assert "Demand and competitors are assessed." in plan_text
-    assert "15,000,000.00 UZS" in plan_text
+    expected_revenue = format_number("15000000", locale).replace("\u00a0", " ")
+    assert expected_revenue in plan_text
     assert "restaurant" not in plan_text.casefold()
 
     bank_pack = render_bank_pack_pdf(request)

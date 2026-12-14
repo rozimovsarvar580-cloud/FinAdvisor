@@ -7,11 +7,16 @@ The supported agent capabilities are intentionally narrow:
 - device registration
 - command history
 - statement sync
+- weekly accounting health checks
+- saved competitor-record reviews
+- customer feedback summaries
 
 The web API remains the source of truth. The desktop process must not perform
-financial calculations; it only collects and synchronizes data. Session tokens
-are held in memory while running and stored in the operating system keychain
-for the signed-in session. Signing out removes the keychain entry.
+financial calculations; it only collects and synchronizes data and displays
+owner-scoped advisor command results. Competitor reviews use saved observations
+and do not imply a live web refresh. Session tokens are held in memory while
+running and stored in the operating system keychain for the signed-in session.
+Signing out removes the keychain entry.
 The API URL accepts HTTPS, plus HTTP on loopback for local development.
 The statement action currently queues an API command; it does not read local
 bank files or import statement data.

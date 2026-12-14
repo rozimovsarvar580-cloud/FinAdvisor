@@ -32,10 +32,12 @@ type SignupValues = z.infer<typeof signupSchema>;
 
 export function SignupForm({
   callbackUrl,
-  providersAvailable
+  providersAvailable,
+  initialRole = "tadbirkor"
 }: {
   callbackUrl: string;
   providersAvailable: SocialProviderAvailability;
+  initialRole?: "tadbirkor" | "buxgalter" | "investor";
 }) {
   const router = useRouter();
   const t = useTranslations("auth");
@@ -53,7 +55,7 @@ export function SignupForm({
       name: "",
       email: "",
       password: "",
-      role: "tadbirkor",
+      role: initialRole,
       terms: false
     }
   });

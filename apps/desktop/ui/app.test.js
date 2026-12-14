@@ -10,6 +10,10 @@ test("desktop agent translations cover all supported locales", () => {
     const translated = getMessages(locale);
     assert.ok(translated.appTitle);
     assert.ok(translated.syncStatement);
+    assert.ok(translated.weeklyHealthCheck);
+    assert.ok(translated.competitorUpdate);
+    assert.ok(translated.customerFeedbackSummary);
+    assert.ok(translated.result);
     assert.ok(translated.apiUnreachable);
     assert.ok(translated.invalidInput);
     assert.doesNotMatch(Object.values(translated).join(" "), /Рџ|РЎ|Р°|Рё|Рµ|Рѕ|РЅ|Р»|Рї|СЃ|С‚|вЂ/);
@@ -59,6 +63,38 @@ test("dashboard shows translated offline queue status", () => {
   const html = renderDashboard({ devices: [], commands: [] }, "en", false, { online: false, queued: 2 });
   assert.match(html, /Offline/);
   assert.match(html, /Queued records: 2/);
+});
+
+test("advisor commands are localized and command results are safely displayed", () => {
+  for (const locale of ["uz", "ru", "en"]) {
+    const t = getMessages(locale);
+    const html = renderDashboard(
+      {
+        devices: [],
+        commands: [
+          {
+            id: "command-1",
+            name: "weekly_health_check",
+            status: "completed",
+            device_id: null,
+            created_at: "2026-10-04T08:00:00Z",
+            result: "<script>alert(1)</script>"
+          }
+        ]
+      },
+      locale
+    );
+
+    assert.match(html, /data-advisor-command="weekly_health_check"/);
+    assert.match(html, /data-advisor-command="competitor_update"/);
+    assert.match(html, /data-advisor-command="customer_feedback_summary"/);
+    assert.ok(html.includes(t.weeklyHealthCheck));
+    assert.ok(html.includes(t.competitorUpdate));
+    assert.ok(html.includes(t.customerFeedbackSummary));
+    assert.ok(html.includes(t.completed));
+    assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+    assert.doesNotMatch(html, /<script>alert/);
+  }
 });
 
 test("desktop accounting screens adapt to goods and services businesses", () => {

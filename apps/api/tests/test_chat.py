@@ -74,9 +74,10 @@ def test_chat_stream_includes_retrieved_sources_and_prepared_plan(
 ) -> None:
     captured: dict[str, object] = {}
 
-    def fake_search(db, query: str, top_k: int):
+    def fake_search(db, query: str, top_k: int, locale: str):
         assert query == "How should I handle taxes?"
         assert top_k == 5
+        assert locale == "en"
         return [
             KnowledgeResult(
                 "sample", "https://example.test/rule", "Reference excerpt.", 0.8
@@ -161,7 +162,7 @@ def test_chat_reuses_owner_history_and_exposes_saved_conversation(
     monkeypatch.setattr(
         chat,
         "search_knowledge",
-        lambda db, query, top_k: [],
+        lambda db, query, top_k, locale: [],
     )
 
     async def fake_stream(prompt: str, context: dict[str, object]):
@@ -211,7 +212,7 @@ def test_chat_stream_surfaces_ai_errors_as_sse_event(
     monkeypatch.setattr(
         chat,
         "search_knowledge",
-        lambda db, query, top_k: [],
+        lambda db, query, top_k, locale: [],
     )
 
     async def unavailable(prompt: str, context: dict[str, object]):
@@ -234,7 +235,11 @@ def test_chat_conversation_history_is_owner_scoped(
     monkeypatch: pytest.MonkeyPatch,
     chat_database,
 ) -> None:
-    monkeypatch.setattr(chat, "search_knowledge", lambda db, query, top_k: [])
+    monkeypatch.setattr(
+        chat,
+        "search_knowledge",
+        lambda db, query, top_k, locale: [],
+    )
 
     async def fake_stream(prompt: str, context: dict[str, object]):
         yield "Answer."

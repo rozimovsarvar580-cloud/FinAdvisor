@@ -209,8 +209,16 @@ class AgentSyncStatementRequest(BaseModel):
 
 
 class AgentCommandRequest(BaseModel):
-    name: Literal["generate_growth_plan", "generate_report", "explain_this_month"]
+    name: Literal[
+        "generate_growth_plan",
+        "generate_report",
+        "explain_this_month",
+        "weekly_health_check",
+        "competitor_update",
+        "customer_feedback_summary",
+    ]
     period: Literal["day", "week", "month", "year"] = "month"
+    locale: Literal["uz", "ru", "en"] = "uz"
     device_id: str | None = Field(default=None, min_length=1, max_length=64)
 
 

@@ -83,6 +83,9 @@ def test_cashflow_forecast_uses_plan_fallback(client: TestClient) -> None:
     assert response.status_code == 200
     body = response.json()
     assert body["source"] == "plan"
+    assert body["explanation"]["forecast"]["formula"]
+    assert body["explanation"]["forecast"]["inputs"]["weekly_revenue"] == "100.00"
+    assert body["explanation"]["budget"]["formula"]
     assert body["budget_vs_actual"]["planned_revenue"] == "400.00"
     assert len(body["forecast"]["best"]["weeks"]) == 13
     assert len(body["forecast"]["expected"]["weeks"]) == 13

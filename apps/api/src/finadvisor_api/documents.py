@@ -36,6 +36,13 @@ from reportlab.platypus import (
 
 from finadvisor_api.auth import get_current_user
 from finadvisor_api.calc_schemas import StrictInput
+from finadvisor_api.formatting import (
+    excel_money_number_format,
+    excel_percent_number_format,
+    format_money,
+    format_number,
+    format_percent,
+)
 from finadvisor_api.models import User
 from finadvisor_api.plan_limits import require_plan_feature
 from finadvisor_api.plan_schemas import (
@@ -49,7 +56,7 @@ from finadvisor_api.sectors import find_sector
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 MONTHLY_PROJECTION_MONTHS = 12
-MONEY_NUMBER_FORMAT = "#,##0.00"
+MONEY_NUMBER_FORMAT = excel_money_number_format()
 
 DOCUMENT_MESSAGES = json.loads(
     files("finadvisor_api").joinpath("document_messages.json").read_text(encoding="utf-8")
@@ -297,6 +304,7 @@ def _sector_plan_context(
 def _sector_financial_rows(
     plan: SectorPlanGenerateResponse,
     labels: dict[str, object],
+    locale: str,
 ) -> list[list[str]]:
     metrics = labels["metrics"]
     keys = (
@@ -313,7 +321,7 @@ def _sector_financial_rows(
         value = getattr(plan.calculations, key)
         if value is not None:
             amount = Decimal(value)
-            rows.append([str(metrics[key]), f"{amount:,.2f} {labels['currency']}"])
+            rows.append([str(metrics[key]), format_money(amount, "UZS", locale)])
     return rows
 
 
@@ -343,7 +351,7 @@ def _render_sector_plan_pdf(request: PlanDocumentRequest) -> bytes:
         Paragraph(str(labels["summary"]), styles["FinAdvisorAuxHeading"]),
         Paragraph(escape(plan.summary).replace("\n", "<br/>"), styles["FinAdvisorAuxBody"]),
         Paragraph(str(labels["financials"]), styles["FinAdvisorAuxHeading"]),
-        _pdf_table(_sector_financial_rows(plan, labels), [95 * mm, 65 * mm]),
+        _pdf_table(_sector_financial_rows(plan, labels, request.locale), [95 * mm, 65 * mm]),
         Paragraph(str(labels["plan"]), styles["FinAdvisorAuxHeading"]),
     ]
     for section in plan.sections:
@@ -425,7 +433,7 @@ def _render_sector_bank_pack_pdf(request: PlanDocumentRequest) -> bytes:
         Paragraph(str(labels["summary"]), styles["FinAdvisorAuxHeading"]),
         Paragraph(escape(plan.summary).replace("\n", "<br/>"), styles["FinAdvisorAuxBody"]),
         Paragraph(str(labels["financials"]), styles["FinAdvisorAuxHeading"]),
-        _pdf_table(_sector_financial_rows(plan, labels), [95 * mm, 65 * mm]),
+        _pdf_table(_sector_financial_rows(plan, labels, request.locale), [95 * mm, 65 * mm]),
         Paragraph(str(labels["bank_readiness"]), styles["FinAdvisorAuxHeading"]),
         Paragraph(f"{readiness.score}/100", styles["FinAdvisorAuxTitle"]),
         Paragraph(
@@ -495,7 +503,7 @@ def _render_sector_plan_excel(request: PlanDocumentRequest) -> bytes:
     summary.column_dimensions["A"].width = 28
     summary.column_dimensions["B"].width = 80
 
-    financial_rows = _sector_financial_rows(plan, labels)
+    financial_rows = _sector_financial_rows(plan, labels, request.locale)
     financials.append(financial_rows[0])
     for key in (
         "monthly_revenue",
@@ -593,11 +601,13 @@ def render_bank_pack_pdf(request: PlanDocumentRequest) -> bytes:
                 [str(labels["table_metric"]), str(labels["table_value"])],
                 [
                     str(labels["requested_amount"]),
-                    f"{assumptions.loan_amount:,.2f} {labels['currency']}",
+                    format_money(assumptions.loan_amount, "UZS", request.locale),
                 ],
                 [
                     str(labels["annual_rate"]),
-                    f"{assumptions.annual_interest_rate_percent}%"
+                    format_percent(
+                        assumptions.annual_interest_rate_percent, request.locale
+                    )
                     if assumptions.loan_amount
                     else str(labels["status"]["no_loan"]),
                 ],
@@ -634,10 +644,10 @@ def render_bank_pack_pdf(request: PlanDocumentRequest) -> bytes:
             loan_rows.append(
                 [
                     str(payment.month),
-                    f"{payment.payment:,.2f}",
-                    f"{payment.principal:,.2f}",
-                    f"{payment.interest:,.2f}",
-                    f"{payment.remaining_balance:,.2f}",
+                    format_money(payment.payment, "UZS", request.locale),
+                    format_money(payment.principal, "UZS", request.locale),
+                    format_money(payment.interest, "UZS", request.locale),
+                    format_money(payment.remaining_balance, "UZS", request.locale),
                 ]
             )
         story.append(_pdf_table(loan_rows, [20 * mm, 35 * mm, 35 * mm, 35 * mm, 35 * mm]))
@@ -782,7 +792,7 @@ def render_synergy_pdf(request: PlanDocumentRequest) -> bytes:
         financial_rows.append(
             [
                 str(labels["metrics"][key]),
-                f"{value:,.2f} {labels['currency']}",
+                format_money(value, "UZS", request.locale),
             ]
         )
     story.append(_pdf_table(financial_rows, [85 * mm, 75 * mm]))
@@ -942,7 +952,11 @@ def render_plan_pdf(request: PlanDocumentRequest) -> bytes:
         value = financial_values[key]
         if value is None:
             continue
-        display_value = f"{value:,.2f} {labels['currency']}" if key in CURRENCY_KEYS else str(value)
+        display_value = (
+            format_money(value, "UZS", request.locale)
+            if key in CURRENCY_KEYS
+            else format_number(value, request.locale)
+        )
         financial_rows.append([str(labels["metrics"][key]), display_value])
     story.append(_pdf_table(financial_rows, [105 * mm, 55 * mm]))
 
@@ -1023,21 +1037,38 @@ def render_plan_pdf(request: PlanDocumentRequest) -> bytes:
         (
             "variable_cost_ratio_percent",
             assumptions.variable_cost_ratio_percent,
-            "%",
+            "",
         ),
         ("other_startup_cost", assumptions.other_startup_cost, str(labels["currency"])),
         ("loan_amount", assumptions.loan_amount, str(labels["currency"])),
         (
             "annual_interest_rate_percent",
             assumptions.annual_interest_rate_percent,
-            "%",
+            "",
         ),
         ("loan_term_months", assumptions.loan_term_months, ""),
         ("target_monthly_profit", assumptions.target_monthly_profit, str(labels["currency"])),
     )
     for key, value, unit in appendix_assumptions:
         if isinstance(value, Decimal):
-            rendered_value = f"{value:,.2f}"
+            if key in {
+                "average_check",
+                "monthly_rent",
+                "monthly_utilities",
+                "other_startup_cost",
+                "loan_amount",
+                "target_monthly_profit",
+            }:
+                rendered_value = format_money(value, "UZS", request.locale)
+                unit = ""
+            elif key in {
+                "variable_cost_ratio_percent",
+                "annual_interest_rate_percent",
+            }:
+                rendered_value = format_percent(value, request.locale)
+                unit = ""
+            else:
+                rendered_value = format_number(value, request.locale)
         else:
             rendered_value = escape(str(value))
         assumption_rows.append([str(labels["assumptions"][key]), rendered_value, unit])
@@ -1062,19 +1093,26 @@ def render_plan_pdf(request: PlanDocumentRequest) -> bytes:
             [
                 escape(item.name),
                 str(item.quantity),
-                f"{item.unit_cost:,.2f}",
-                f"{item.total_cost:,.2f}",
+                format_money(item.unit_cost, "UZS", request.locale),
+                format_money(item.total_cost, "UZS", request.locale),
             ]
         )
     startup_rows.append(
         [
             str(labels["assumptions"]["other_startup_cost"]),
             "1",
-            f"{projection.other_startup_cost:,.2f}",
-            f"{projection.other_startup_cost:,.2f}",
+            format_money(projection.other_startup_cost, "UZS", request.locale),
+            format_money(projection.other_startup_cost, "UZS", request.locale),
         ]
     )
-    startup_rows.append([str(labels["total"]), "", "", f"{projection.total_startup_cost:,.2f}"])
+    startup_rows.append(
+        [
+            str(labels["total"]),
+            "",
+            "",
+            format_money(projection.total_startup_cost, "UZS", request.locale),
+        ]
+    )
     story.append(_pdf_table(startup_rows, [65 * mm, 25 * mm, 35 * mm, 35 * mm]))
 
     story.append(
@@ -1096,8 +1134,8 @@ def render_plan_pdf(request: PlanDocumentRequest) -> bytes:
             [
                 escape(position.role),
                 str(position.employee_count),
-                f"{position.monthly_salary:,.2f}",
-                f"{position.monthly_payroll:,.2f}",
+                format_money(position.monthly_salary, "UZS", request.locale),
+                format_money(position.monthly_payroll, "UZS", request.locale),
             ]
         )
     payroll_rows.append(
@@ -1105,7 +1143,9 @@ def render_plan_pdf(request: PlanDocumentRequest) -> bytes:
             str(labels["total"]),
             str(projection.monthly_payroll.employee_count),
             "",
-            f"{projection.monthly_payroll.monthly_payroll:,.2f}",
+            format_money(
+                projection.monthly_payroll.monthly_payroll, "UZS", request.locale
+            ),
         ]
     )
     story.append(_pdf_table(payroll_rows, [45 * mm, 25 * mm, 50 * mm, 40 * mm]))
@@ -1138,10 +1178,10 @@ def render_plan_pdf(request: PlanDocumentRequest) -> bytes:
             loan_rows.append(
                 [
                     str(payment.month),
-                    f"{payment.payment:,.2f}",
-                    f"{payment.principal:,.2f}",
-                    f"{payment.interest:,.2f}",
-                    f"{payment.remaining_balance:,.2f}",
+                    format_money(payment.payment, "UZS", request.locale),
+                    format_money(payment.principal, "UZS", request.locale),
+                    format_money(payment.interest, "UZS", request.locale),
+                    format_money(payment.remaining_balance, "UZS", request.locale),
                 ]
             )
         story.append(_pdf_table(loan_rows, [20 * mm, 35 * mm, 35 * mm, 35 * mm, 35 * mm]))
@@ -1241,14 +1281,14 @@ def render_plan_excel(request: PlanDocumentRequest) -> bytes:
         (
             "variable_cost_ratio_percent",
             assumptions.variable_cost_ratio_percent,
-            "%",
+            "",
         ),
         ("other_startup_cost", assumptions.other_startup_cost, labels["currency"]),
         ("loan_amount", assumptions.loan_amount, labels["currency"]),
         (
             "annual_interest_rate_percent",
             assumptions.annual_interest_rate_percent,
-            "%",
+            "",
         ),
         ("loan_term_months", assumptions.loan_term_months, ""),
         ("target_monthly_profit", assumptions.target_monthly_profit, labels["currency"]),
@@ -1265,6 +1305,13 @@ def render_plan_excel(request: PlanDocumentRequest) -> bytes:
         assumption_sheet_rows[key] = assumption_sheet.max_row
         if unit == labels["currency"]:
             assumption_sheet.cell(assumption_sheet.max_row, 2).number_format = MONEY_NUMBER_FORMAT
+        elif key in {
+            "variable_cost_ratio_percent",
+            "annual_interest_rate_percent",
+        }:
+            assumption_sheet.cell(
+                assumption_sheet.max_row, 2
+            ).number_format = excel_percent_number_format()
     assumption_sheet.freeze_panes = "A2"
     assumption_sheet.column_dimensions["A"].width = 36
     assumption_sheet.column_dimensions["B"].width = 60
@@ -1490,7 +1537,7 @@ def render_plan_excel(request: PlanDocumentRequest) -> bytes:
         [
             labels["assumptions"]["variable_cost_ratio_percent"],
             assumptions.variable_cost_ratio_percent,
-            "%",
+            "",
         ]
     )
     break_even_sheet.append(
@@ -1502,6 +1549,7 @@ def render_plan_excel(request: PlanDocumentRequest) -> bytes:
     )
     break_even_sheet.append([columns["formula"], _excel_text(projection.break_even.formula), ""])
     break_even_sheet["B2"].number_format = MONEY_NUMBER_FORMAT
+    break_even_sheet["B3"].number_format = excel_percent_number_format()
     break_even_sheet["B4"].number_format = MONEY_NUMBER_FORMAT
     break_even_sheet.freeze_panes = "A2"
     break_even_sheet.column_dimensions["A"].width = 40

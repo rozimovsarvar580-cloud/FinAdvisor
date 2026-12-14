@@ -11,12 +11,276 @@
     "primaryNavigation": "Primary navigation",
     "mobileNavigation": "Mobile navigation"
   },
+  "sectorLanding": {
+    "eyebrow": "Business planning guide",
+    "metaTitle": "Business plan for {sector} | FinAdvisor",
+    "metaDescription": "Prepare a business plan for {sector} using your own assumptions and finance-engine calculations. No market averages are assumed.",
+    "title": "Plan a {sector} business with clear assumptions",
+    "description": "Organize the information needed for a {sector} business plan. Enter your own costs, capacity, and revenue assumptions for finance-engine calculations.",
+    "exampleTitle": "Example inputs to prepare",
+    "exampleDescription": "The values below are fictional practice examples, not market averages, forecasts, or recommendations. Replace them with figures you can support for your own business.",
+    "exampleTag": "Illustrative example",
+    "sampleValues": {
+      "capacityUnits": "40 units",
+      "turnsOrOccupancy": "2 per day",
+      "operatingDaysPerMonth": "26 days",
+      "utilizationPercent": "70%",
+      "averageTicket": "UZS 45,000",
+      "unitsPerMonth": "120 units",
+      "pricePerUnit": "UZS 50,000",
+      "staffHoursPerMonth": "160 hours",
+      "hourlyRate": "UZS 100,000",
+      "startingSubscribers": "80 subscribers",
+      "averageRevenuePerUser": "UZS 90,000",
+      "monthlyChurnPercent": "5%",
+      "projectOpportunities": "4 per month",
+      "averageProjectValue": "UZS 2,000,000",
+      "conversionPercent": "25%"
+    },
+    "startPlan": "Start a plan for this business",
+    "backToHome": "Back to FinAdvisor"
+  },
+  "teamInvites": {
+    "title": "Accountant team",
+    "subtitle": "Invite accountants to work with your business records.",
+    "emailLabel": "Accountant email",
+    "invite": "Send invitation",
+    "inviting": "Sending invitation...",
+    "listTitle": "Invitations and members",
+    "noInvitations": "No invitations yet.",
+    "seatCount": "{used} of {limit} seats used",
+    "pending": "Pending",
+    "accepted": "Accepted",
+    "revoked": "Revoked",
+    "expired": "Expired",
+    "revoke": "Revoke access",
+    "revoking": "Revoking...",
+    "invitationSent": "Invitation sent by email.",
+    "loadFailed": "Could not load team details. Try again.",
+    "actionFailed": "The request could not be completed. Try again.",
+    "acceptTitle": "Join a business team",
+    "acceptDescription": "Sign in with the invited accountant email to accept this invitation.",
+    "accept": "Accept invitation",
+    "accepting": "Accepting invitation...",
+    "acceptedNotice": "You joined the business team.",
+    "loginRequired": "Sign in to the invited accountant account to continue.",
+    "login": "Sign in",
+    "signup": "Create an accountant account",
+    "wrongRole": "This invitation can only be accepted by an accountant account.",
+    "missingToken": "The invitation link is incomplete.",
+    "acceptFailed": "The invitation could not be accepted. It may have expired or been revoked.",
+    "acceptNotSignedIn": "Sign in or create an accountant account to accept this invitation.",
+    "ownerOnly": "Only business owners can manage accountant invitations.",
+    "loading": "Loading..."
+  },
+  "weeklyDigest": {
+    "settingsTitle": "Weekly business digest",
+    "settingsDescription": "Choose whether to receive the weekly digest through the configured notification channel.",
+    "optInLabel": "Send me a weekly business digest",
+    "save": "Save digest preference",
+    "saving": "Saving...",
+    "settingsSaved": "Digest preference saved.",
+    "settingsFailed": "Could not update your notification settings. Please try again.",
+    "loading": "Loading notification settings...",
+    "providerLabel": "Delivery channel: {channel}",
+    "provider": {
+      "email": "Email",
+      "telegram": "Telegram",
+      "disabled": "Disabled"
+    },
+    "telegramTitle": "Telegram",
+    "telegramDescription": "Link your private Telegram chat to receive the weekly digest and account alerts when Telegram is the configured channel.",
+    "telegramConnected": "Your Telegram chat is linked.",
+    "telegramUnavailable": "Telegram linking is not configured right now.",
+    "telegramOpenLink": "Open Telegram to finish linking",
+    "telegramLink": "Link Telegram",
+    "telegramUnlink": "Unlink Telegram",
+    "telegramRefresh": "Refresh connection status",
+    "telegramWorking": "Updating...",
+    "unsubscribeTitle": "Weekly digest email preference",
+    "unsubscribeSuccess": "You have been unsubscribed from weekly digest emails.",
+    "unsubscribeError": "This unsubscribe link is invalid or could not be processed."
+  },
   "marketingAdvisor": {
     "channelAssumptions": "Channel CAC and conversion rates are assumptions supplied by you.",
     "budgetMethod": "Budget shares are weighted by your conversion rate divided by CAC. These are assumption-based allocations, not forecasts of results."
   },
   "customerSurvey": {
     "privacyNotice": "Your response is not linked to an account. Network address may be processed temporarily to limit spam and is not stored with your response. Do not include names or sensitive personal information."
+  },
+  "feedbackAnalysis": {
+    "themes": {
+      "food_quality": "Food quality",
+      "service": "Service",
+      "price_value": "Price and value",
+      "menu_variety": "Menu variety",
+      "wait_time": "Wait time",
+      "cleanliness": "Cleanliness",
+      "ambience": "Ambience",
+      "location_access": "Location and access",
+      "ordering_delivery": "Ordering and delivery",
+      "portion_size": "Portion size",
+      "consistency": "Consistency",
+      "other": "Other"
+    },
+    "sentiments": {
+      "positive": "Positive",
+      "neutral": "Neutral",
+      "negative": "Negative",
+      "mixed": "Mixed"
+    },
+    "requestTypes": {
+      "product": "Product",
+      "service": "Service",
+      "price": "Price",
+      "convenience": "Convenience",
+      "accessibility": "Accessibility",
+      "other": "Other",
+      "none": "No request"
+    }
+  },
+  "feedbackAdvice": {
+    "hypothesis": "Hypothesis to test",
+    "categories": {
+      "product": "Product",
+      "service": "Service",
+      "pricing": "Pricing",
+      "marketing": "Marketing"
+    }
+  },
+  "growthPlan": {
+    "aiPlanIsHypothesis": "This plan is a set of hypotheses and actions to review, not a promise of results.",
+    "datesCalculatedFromStartDate": "Action due dates are calculated from the start date you supplied.",
+    "modes": {
+      "start_business": "Start a business",
+      "grow_business": "Grow my business"
+    },
+    "phases": {
+      "validation": "Validation",
+      "launch": "Launch",
+      "growth": "Growth"
+    },
+    "actionStatuses": {
+      "not_started": "Not started",
+      "in_progress": "In progress",
+      "blocked": "Blocked",
+      "completed": "Completed"
+    }
+  },
+  "advisorHub": {
+    "eyebrow": "Business advisors",
+    "title": "Advisor hub",
+    "description": "Use guided workflows to review finances, market signals, competitors, customer feedback, and next steps. Reports use your supplied information and show their sources or assumptions.",
+    "navigationLabel": "Advisor tools",
+    "tabs": {
+      "finance": "Finance",
+      "market": "Market",
+      "competitors": "Competitors",
+      "customers": "Customers",
+      "growth": "Growth plan"
+    },
+    "fields": {
+      "sector": "Business type or sector",
+      "location": "City or area",
+      "target_customer": "Target customers",
+      "offer": "Product or service",
+      "business_name": "Business name",
+      "competitors": "Choose competitors you have added",
+      "feedbackFormat": "Feedback format",
+      "feedbackContent": "Paste feedback text or CSV",
+      "growthMode": "Plan type",
+      "startDate": "Plan start date",
+      "businessContext": "What would you like to achieve or validate?",
+      "reviewWeek": "Week starting Monday",
+      "reviewWins": "Wins this week",
+      "reviewBlockers": "Blockers",
+      "nextWeekFocus": "Focus for next week",
+      "reviewMetric": "Metric name",
+      "reviewMetricValue": "Observed value"
+    },
+    "examples": {
+      "finance": "Example: Check cash flow, debt coverage, or the effect of a price change using prepared finance-engine results.",
+      "market": "Example: A local business in Tashkent serving nearby office workers.",
+      "competitors": "Example: Compare your own service notes with selected competitors; sourced claims remain linked to their evidence.",
+      "customers": "Example: Paste scrubbed customer comments, one per line, to identify recurring themes and low-cost experiments.",
+      "growth": "Example: Validate a new lunch offer before preparing a launch, or select growth actions for an operating business."
+    },
+    "formats": {
+      "text": "Pasted text",
+      "csv": "CSV file"
+    },
+    "feedbackPrivacy": "Names and contact details are scrubbed before analysis. Do not paste sensitive personal information.",
+    "importAnalyze": "Import and analyze feedback",
+    "saveFinanceReport": "Save financial advice report",
+    "customerAdvice": "Customer-driven actions",
+    "noCompetitors": "No competitor records are available yet. Add competitors before comparing them.",
+    "generate": "Generate report",
+    "generating": "Working...",
+    "loading": "Loading advisor data...",
+    "availableSources": "{count} saved reports are available as growth-plan sources.",
+    "upgrade": "View plans and limits",
+    "history": {
+      "title": "Report history",
+      "choose": "Choose a saved report",
+      "report": "Saved report",
+      "savedFeedback": "Saved customer feedback imports",
+      "noSavedFeedback": "Choose a saved import or paste new feedback",
+      "feedbackImport": "{count} items · {format}"
+    },
+    "report": {
+      "sources": "Sources",
+      "assumptions": "Assumptions",
+      "noMetadata": "No additional details supplied.",
+      "feedbackSource": "Sanitized customer feedback import {id}",
+      "feedbackHypothesis": "Improvement actions are hypotheses to test with a low-cost pilot.",
+      "exportPdf": "Export PDF",
+      "exportMarkdown": "Export Markdown"
+    },
+    "reportTypes": {
+      "financial_management": "Financial management",
+      "market_brief": "Market brief",
+      "competitor_advice": "Competitor comparison",
+      "growth_plan": "Growth plan"
+    },
+    "growthModes": {
+      "start_business": "Start a business",
+      "grow_business": "Grow my business"
+    },
+    "growthPlan": {
+      "title": "90-day action plan",
+      "dateRange": "{start} through {end}",
+      "actionMeta": "Due {date} · Owner: {role} · Metric: {metric}",
+      "statusFor": "Status for {title}",
+      "weeklyReviews": "Weekly reviews",
+      "addReview": "Add review",
+      "focus": "Next-week focus",
+      "wins": "Wins",
+      "blockers": "Blockers",
+      "metricObservation": "{metric}: {value}",
+      "statuses": {
+        "not_started": "Not started",
+        "in_progress": "In progress",
+        "blocked": "Blocked",
+        "completed": "Completed"
+      }
+    },
+    "errors": {
+      "session": "Sign in again to use advisor tools.",
+      "invalidResponse": "The advisor returned a response that could not be displayed.",
+      "unavailable": "The advisor service is temporarily unavailable. Try again.",
+      "loadFailed": "Could not load advisor reports or competitor records.",
+      "requestFailed": "The request could not be completed. Review the inputs and try again.",
+      "planLimit": "This feature is not available on your current plan or usage limit.",
+      "weeklyReviewMonday": "Choose a Monday for the weekly review.",
+      "reviewOutsidePlan": "The review date must be within the 90-day plan.",
+      "metricObservationIncomplete": "Enter both a metric name and its observed value.",
+      "feedbackRequired": "Paste customer feedback or choose a saved import."
+    },
+    "notices": {
+      "created": "Your report is ready for review.",
+      "updated": "Your changes were saved.",
+      "exported": "Your report download has started."
+    }
   },
   "firstRun": {
     "title": "Your first steps",
@@ -32,6 +296,54 @@
     "markComplete": "Mark checklist complete",
     "reopen": "Reopen your checklist",
     "storageError": "Your progress could not be saved in this browser.",
+    "goalPromptTitle": "What would you like to do first?",
+    "goalPromptDescription": "Choose a goal to tailor your dashboard and first checklist step. You can change it later.",
+    "saveGoal": "Continue with this goal",
+    "skipGoal": "Skip for now",
+    "changeGoal": "Change goal",
+    "selectedGoal": "Your selected goal",
+    "goals": {
+      "start_business": {
+        "label": "Start a business",
+        "dashboardTitle": "Plan your business launch",
+        "dashboardDescription": "Start with a draft plan and review its assumptions and calculated results.",
+        "checklistTitle": "First steps for starting a business",
+        "checklistDescription": "Your first action is tailored to getting a new business started.",
+        "firstStepTitle": "Draft your first business plan",
+        "firstStepDescription": "Enter your business assumptions and review the calculated results.",
+        "action": "Open the plan builder"
+      },
+      "grow_business": {
+        "label": "Grow my business",
+        "dashboardTitle": "Grow an existing business",
+        "dashboardDescription": "Review your business activity and use recorded information to decide what to improve.",
+        "checklistTitle": "First steps for business growth",
+        "checklistDescription": "Start by reviewing the activity recorded for your business.",
+        "firstStepTitle": "Review daily business activity",
+        "firstStepDescription": "Open daily accounting to review recorded revenue and expenses.",
+        "action": "Open daily accounting"
+      },
+      "get_loan": {
+        "label": "Get a business loan",
+        "dashboardTitle": "Prepare to discuss a business loan",
+        "dashboardDescription": "Estimate affordability with your own inputs. Bank requirements and decisions vary.",
+        "checklistTitle": "First steps for loan preparation",
+        "checklistDescription": "Start with an estimate based on your own loan inputs.",
+        "firstStepTitle": "Estimate loan affordability",
+        "firstStepDescription": "Enter your own figures to estimate affordability. The result is not a bank offer or approval.",
+        "action": "Open the loan calculator"
+      },
+      "invest": {
+        "label": "Invest in a business",
+        "dashboardTitle": "Explore investment opportunities",
+        "dashboardDescription": "Review available projects and the information owners have chosen to share.",
+        "checklistTitle": "First steps for investing",
+        "checklistDescription": "Begin by exploring project listings and their disclosed information.",
+        "firstStepTitle": "Browse published projects",
+        "firstStepDescription": "Review project listings and decide which ones you may want to revisit.",
+        "action": "Browse the marketplace"
+      }
+    },
     "roles": {
       "tadbirkor": {
         "checklist": [
@@ -141,6 +453,43 @@
           }
         ]
       }
+    }
+  },
+  "ownerDashboard": {
+    "title": "Business health",
+    "description": "A view of your latest saved health check and financial advisor report.",
+    "loading": "Loading your business health...",
+    "healthSummary": "Latest business health metrics",
+    "healthScore": "Health score",
+    "cashRunway": "Cash runway",
+    "months": "months",
+    "marginTrend": "Gross margin trend",
+    "marginTrendDescription": "Saved margin results are shown from oldest to newest.",
+    "nextBestAction": "Next best action",
+    "alerts": "Other suggested actions",
+    "noAlerts": "This report has no additional suggested actions.",
+    "noNextAction": "This report does not include a recommended next action.",
+    "openWorkspace": "Open financial workspace",
+    "openReports": "Review advisor reports",
+    "emptyTitle": "Start with a health check",
+    "emptyDescription": "Complete a health check in the financial workspace and save its advisor report to see your score, cash runway, margin history, and next action here.",
+    "retry": "Try again",
+    "lastSaved": "Latest saved report: {date}",
+    "metricToTrack": "Metric to track",
+    "benchmarkEstimate": "Health benchmarks are not verified; treat this score as an estimate.",
+    "disclaimer": "This information is decision support, not financial, tax, or legal advice.",
+    "errors": {
+      "sessionRequired": "Sign in to view this dashboard.",
+      "notAuthorized": "This dashboard is available to business owners.",
+      "loadFailed": "Could not load your saved health reports.",
+      "invalidResponse": "The saved report data could not be read.",
+      "unavailable": "Could not connect to the service. Check your connection and try again."
+    },
+    "priorities": {
+      "urgent": "Urgent",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
     }
   },
   "home": {
@@ -837,6 +1186,18 @@
       "saving": "Saving...",
       "failed": "Your choice could not be saved. Please try again."
     },
+    "pwa": {
+      "installTitle": "Install FinAdvisor",
+      "installDescription": "Add FinAdvisor to your device for quick access.",
+      "installAction": "Install app",
+      "installing": "Opening install prompt...",
+      "dismissAction": "Not now",
+      "iosInstructions": "To install, tap Share, then choose Add to Home Screen.",
+      "installFailed": "FinAdvisor could not be installed. Try again.",
+      "offlineTitle": "You are offline",
+      "offlineDescription": "FinAdvisor could not load this page. Check your connection and try again.",
+      "returnHome": "Go to FinAdvisor home"
+    },
     "footer": {
       "product": "Product",
       "company": "Company",
@@ -1098,6 +1459,85 @@
     "title": "Your financial plan",
     "navigationLabel": "FinAdvisor sections",
     "loading": "Loading",
+    "glossary": {
+      "overall": "A 0–100 summary of the supplied liquidity, margin, break-even, debt, payroll, and rent metrics. It is not a credit decision.",
+      "runway": "Estimated months current cash can cover the monthly burn provided.",
+      "grossMargin": "Revenue remaining after cost of goods sold, expressed as a share of revenue.",
+      "breakEvenBuffer": "How far revenue is above or below the calculated break-even point, as a percentage.",
+      "dscr": "Annual operating cash flow divided by annual debt service. Below 1 means cash flow is less than scheduled debt payments.",
+      "payrollRatio": "Monthly payroll divided by monthly revenue, expressed as a percentage.",
+      "rentRatio": "Monthly rent divided by monthly revenue, expressed as a percentage.",
+      "startupCost": "The sum of the startup items and quantities you supplied.",
+      "payroll": "The sum of each role's employee count multiplied by its monthly salary.",
+      "employerCost": "Payroll plus configured employer contributions; unverified rates are estimates.",
+      "tax": "An estimate using the selected tax regime and the tax rules shown with their verification status.",
+      "taxableBase": "The revenue or profit amount to which the selected tax regime applies.",
+      "profit": "Revenue remaining after the included operating costs.",
+      "debtService": "Scheduled principal and interest payments due for debt during the stated period.",
+      "cash": "Cash balance or available cash supplied to the calculator.",
+      "interest": "The total interest shown by the repayment schedule.",
+      "breakEvenRevenue": "Revenue at which contribution after variable costs covers fixed costs.",
+      "breakEvenUnits": "The number of units that must be sold for contribution to cover fixed costs.",
+      "targetRevenue": "Revenue required to cover fixed costs and the target profit using the supplied variable-cost ratio.",
+      "minimumPrice": "The calculated unit price needed to cover variable cost, a share of fixed cost, and the target profit.",
+      "revenue": "Income from sales before subtracting costs."
+    },
+    "explain": {
+      "summary": "Explain {label}",
+      "value": "Result",
+      "formula": "Finance-engine formula",
+      "inputs": "Values used",
+      "input": "{name}: {value}",
+      "inputNames": {
+        "annual_debt_service": "Annual debt service",
+        "annual_expenses": "Annual expenses",
+        "annual_operating_cash_flow": "Annual operating cash flow",
+        "annual_revenue": "Annual revenue",
+        "annual_interest_rate_percent": "Annual interest rate (%)",
+        "cash_balance": "Cash balance",
+        "daily_revenue": "Daily revenue",
+        "employee_count": "Employee count",
+        "expense_sensitivity_percent": "Expense sensitivity (%)",
+        "expected_units": "Expected units",
+        "fixed_costs": "Fixed costs",
+        "gross_profit": "Gross profit",
+        "item_count": "Item count",
+        "maximum_monthly_payment": "Maximum monthly payment",
+        "monthly_available_cash": "Monthly available cash",
+        "monthly_burn": "Monthly burn",
+        "monthly_fixed_costs": "Monthly fixed costs",
+        "monthly_payroll": "Monthly payroll",
+        "monthly_rent": "Monthly rent",
+        "monthly_revenue": "Monthly revenue",
+        "net_cash_flow": "Net cash flow",
+        "opening_cash": "Opening cash",
+        "operating_days_per_month": "Operating days per month",
+        "operating_days_per_week": "Operating days per week",
+        "operating_days_per_year": "Operating days per year",
+        "planned_expenses": "Planned expenses",
+        "planned_revenue": "Planned revenue",
+        "position_count": "Position count",
+        "proposed_price": "Proposed price",
+        "revenue_sensitivity_percent": "Revenue sensitivity (%)",
+        "sector_id": "Sector",
+        "selling_price": "Selling price",
+        "target_monthly_profit": "Target monthly profit",
+        "target_profit": "Target profit",
+        "tax_rules_file": "Tax rules source",
+        "term_months": "Term (months)",
+        "units": "Units",
+        "variable_cost_per_unit": "Variable cost per unit",
+        "variable_cost_ratio_percent": "Variable cost ratio (%)",
+        "weekly_expenses": "Weekly expenses",
+        "weekly_revenue": "Weekly revenue",
+        "actual_expenses": "Actual expenses",
+        "actual_revenue": "Actual revenue"
+      },
+      "rephrase": "Rephrase with AI",
+      "rephrasing": "Rephrasing...",
+      "aiRephrase": "AI rephrase",
+      "rephraseFailed": "The AI rephrase is unavailable. The calculation details are still available above."
+    },
     "tabs": {
       "businessPlan": "Create a business plan",
       "calculators": "Calculators",
@@ -1105,6 +1545,7 @@
       "analyzer": "Plan analyzer",
       "chat": "AI chat",
       "finance": "Finance",
+      "advisorHub": "Advisor hub",
       "reports": "Reports",
       "investorMarketplace": "Investor marketplace",
       "desktopAgent": "Desktop agent"
@@ -1295,6 +1736,8 @@
         "grossMargin": "Gross margin",
         "breakEvenBuffer": "Break-even buffer",
         "dscr": "DSCR",
+        "payrollRatio": "Payroll ratio",
+        "rentRatio": "Rent ratio",
         "cashBalance": "Cash balance (UZS)",
         "monthlyRevenue": "Monthly revenue (UZS)",
         "monthlyFixedCosts": "Monthly fixed costs (UZS)",
@@ -1310,6 +1753,7 @@
       "cashFlow": {
         "title": "13-week cash-flow forecast",
         "week": "Week",
+        "closingCash": "Closing cash",
         "empty": "No forecast is available yet.",
         "source": {
           "accounting": "Based on recorded accounting data.",
@@ -1728,6 +2172,7 @@
       "calculators": "Calculators",
       "reports": "Reports",
       "billing": "Billing",
+      "team": "Team",
       "settings": "Settings",
       "signOut": "Sign out",
       "applicationNavigation": "Application navigation",

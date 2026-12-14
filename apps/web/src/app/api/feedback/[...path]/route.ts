@@ -1,0 +1,10 @@
+import { forwardAdvisorRequest } from "@/lib/advisor-proxy";
+
+type Context = { params: { path: string[] } };
+
+function proxy(request: Request, { params }: Context) {
+  return forwardAdvisorRequest(request, params.path, "/feedback", "feedback");
+}
+
+export const GET = proxy;
+export const POST = proxy;

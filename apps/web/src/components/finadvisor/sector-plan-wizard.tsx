@@ -158,9 +158,11 @@ function initialValuesForSector(sector: SectorDefinition, previous: Draft["value
 }
 
 export function SectorPlanWizard({
-  onGenerated
+  onGenerated,
+  initialSectorId
 }: {
   onGenerated: (result: PlanResult) => void;
+  initialSectorId?: string;
 }) {
   const t = useTranslations("finadvisor.wizard.sector");
   const wizard = useTranslations("finadvisor.wizard");
@@ -187,12 +189,23 @@ export function SectorPlanWizard({
     try {
       const response = await fetch("/api/sectors", { cache: "no-store" });
       if (!response.ok) throw new Error("Sector registry request failed");
-      setSectors(sectorsSchema.parse(await response.json()));
+      const availableSectors = sectorsSchema.parse(await response.json());
+      setSectors(availableSectors);
+      const initialSector = availableSectors.find(
+        (sector) => sector.id === initialSectorId
+      );
+      if (initialSector) {
+        setDraft((current) => ({
+          ...current,
+          sectorId: initialSector.id,
+          values: initialValuesForSector(initialSector, current.values)
+        }));
+      }
       setSectorLoadState("ready");
     } catch {
       setSectorLoadState("error");
     }
-  }, []);
+  }, [initialSectorId]);
 
   useEffect(() => {
     try {

@@ -23,6 +23,7 @@ from finadvisor_api.calc_schemas import DecimalString, NonNegativeDecimal, Stric
 from finadvisor_api.database import get_db
 from finadvisor_api.models import AdvisorReport as AdvisorReportRecord
 from finadvisor_api.models import User
+from finadvisor_api.safety import contains_guarantee_language
 from finadvisor_api.schemas import AdvisorReportResponse
 
 router = APIRouter(prefix="/advisor", tags=["advisor"])
@@ -31,12 +32,6 @@ MarketingPositiveDecimal = Annotated[DecimalString, Field(gt=0)]
 ConversionRatePercent = Annotated[DecimalString, Field(ge=0, le=100)]
 
 _NUMBER_PATTERN = re.compile(r"(?<!\w)\d+(?:[.,]\d+)*(?!\w)")
-_GUARANTEE_PATTERN = re.compile(
-    r"\b(?:guarantee(?:d|s|ing)?|promise(?:d|s|ing)?|certainly|definitely|"
-    r"surefire|shall|will\s+(?:increase|grow|succeed|deliver|ensure|guarantee))\b|"
-    r"гарантир\w*|обеспечит|обязательно|точно|kafolat\w*|albatta|shubhasiz|aniq oshir",
-    re.IGNORECASE,
-)
 
 MARKETING_ADVISOR_PROMPT = """Create a marketing and go-to-market advisory draft from only
 the supplied user data and computed finance-engine marketing budget split. Treat the inputs
@@ -162,16 +157,6 @@ class MarketingAdvisorOutput(BaseModel):
     market_share_hypotheses: list[MarketingShareHypothesis]
 
 
-def _contains_guarantee_language(value: object) -> bool:
-    if isinstance(value, str):
-        return _GUARANTEE_PATTERN.search(value) is not None
-    if isinstance(value, dict):
-        return any(_contains_guarantee_language(item) for item in value.values())
-    if isinstance(value, (list, tuple)):
-        return any(_contains_guarantee_language(item) for item in value)
-    return False
-
-
 def _contains_numeric_claim(value: object) -> bool:
     if isinstance(value, str):
         return _NUMBER_PATTERN.search(value) is not None
@@ -190,7 +175,7 @@ def _parse_marketing_advice(raw_response: str) -> MarketingAdvisorDraft:
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="marketing_advisor.invalid_ai_response",
         ) from error
-    if _contains_guarantee_language(draft.model_dump(mode="python")):
+    if contains_guarantee_language(draft.model_dump(mode="python")):
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="marketing_advisor.guarantee_language",

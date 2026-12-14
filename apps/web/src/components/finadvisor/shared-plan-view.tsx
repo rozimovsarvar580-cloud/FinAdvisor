@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { z } from "zod";
 
 import { Card } from "@/components/ui/card";
+import { formatDateTime } from "@/lib/format";
 import { planResultSchema } from "@/components/finadvisor/plan-wizard";
 
 const sharedPlanSchema = z.object({
@@ -124,7 +125,7 @@ export function SharedPlanView({ token }: { token: string }) {
         <p className="mt-2 text-sm text-muted-foreground">
           {plan.location} ·{" "}
           {t("sharedPlanCreated", {
-            date: new Date(plan.created_at).toLocaleString(locale)
+            date: formatDateTime(plan.created_at, locale)
           })}
         </p>
         <h2 className="mt-6 text-xl font-semibold">{t("summaryLabel")}</h2>

@@ -3,33 +3,42 @@
     "verify": {"subject": "Email manzilingizni tasdiqlang", "body": "Email manzilingizni tasdiqlash uchun ushbu havolani oching:\n\n{link}"},
     "reset": {"subject": "Parolni tiklash", "body": "Parolni tiklash uchun ushbu havolani oching:\n\n{link}"},
     "welcome": {"subject": "FinAdvisor'ga xush kelibsiz", "body": "Assalomu alaykum, {name}. FinAdvisor'dan foydalanganingiz uchun rahmat."},
-    "payment_retry": {"subject": "Obuna to'lovi qayta uriniladi", "body": "Obunangiz uchun {amount} {currency} to'lovi amalga oshmadi. To'lov usulingizni tekshiring; rejalashtirilgan qayta urinish davom etadi."},
-    "receipt": {"subject": "To'lov kvitansiyasi", "body": "{amount} {currency} miqdoridagi to'lovingiz qabul qilindi. Hisob-faktura: {invoice}."},
-    "payment_failed": {"subject": "Obuna to'lovi amalga oshmadi", "body": "{amount} {currency} miqdoridagi obuna to'lovingiz amalga oshmadi. To'lov usulingizni tekshiring."},
+    "payment_retry": {"subject": "Obuna to'lovi qayta uriniladi", "body": "Obunangiz uchun {amount} to'lovi amalga oshmadi. To'lov usulingizni tekshiring; rejalashtirilgan qayta urinish davom etadi."},
+    "receipt": {"subject": "To'lov kvitansiyasi", "body": "{amount} miqdoridagi to'lovingiz qabul qilindi. Hisob-faktura: {invoice}."},
+    "payment_failed": {"subject": "Obuna to'lovi amalga oshmadi", "body": "{amount} miqdoridagi obuna to'lovingiz amalga oshmadi. To'lov usulingizni tekshiring."},
     "subscription_ended": {"subject": "Obunangiz tugadi", "body": "Obunangiz yakunlandi. Hisobingiz Free rejaga o'tkazildi."},
     "investor_contact_request": {"subject": "Yangi investor so'rovi", "body": "{investor} investori {business} biznesingiz bilan bog'lanishni so'radi:\n\n{message}"},
-    "support_contact_request": {"subject": "Yangi FinAdvisor yordam so'rovi", "body": "{name} ({email}) {category} mavzusida xabar yubordi:\n\n{message}"}
+    "support_contact_request": {"subject": "Yangi FinAdvisor yordam so'rovi", "body": "{name} ({email}) {category} mavzusida xabar yubordi:\n\n{message}"},
+    "team_invite": {"subject": "FinAdvisor hisobchi taklifi", "body": "{inviter} sizni FinAdvisor'dagi biznes jamoasiga hisobchi sifatida taklif qildi. Taklifni qabul qilish uchun havolani oching:\n\n{link}"},
+    "weekly_digest": {"subject": "FinAdvisor haftalik biznes xulosasi", "body": "Haftalik biznes xulosangiz\n\nMoliyaviy holat ko‘rsatkichi: {health_score}\n\nBu haftadagi 3 ta tavsiya etilgan harakat:\n1. {action_1}\n2. {action_2}\n3. {action_3}\n\nXatlarni olishdan voz kechish:\n{unsubscribe_link}"},
+    "weekly_digest_telegram": {"subject": "Haftalik biznes xulosangiz", "body": "Haftalik biznes xulosangiz\n\nMoliyaviy holat ko‘rsatkichi: {health_score}\n\nBu haftadagi 3 ta tavsiya etilgan harakat:\n1. {action_1}\n2. {action_2}\n3. {action_3}"}
   },
   "ru": {
     "verify": {"subject": "Подтвердите адрес электронной почты", "body": "Откройте ссылку, чтобы подтвердить адрес электронной почты:\n\n{link}"},
     "reset": {"subject": "Сброс пароля", "body": "Откройте ссылку, чтобы сбросить пароль:\n\n{link}"},
     "welcome": {"subject": "Добро пожаловать в FinAdvisor", "body": "Здравствуйте, {name}. Спасибо, что выбрали FinAdvisor."},
-    "payment_retry": {"subject": "Повторная попытка оплаты подписки", "body": "Не удалось списать {amount} {currency} за подписку. Проверьте способ оплаты; запланированная повторная попытка будет выполнена."},
-    "receipt": {"subject": "Квитанция об оплате", "body": "Получен платеж на сумму {amount} {currency}. Счет: {invoice}."},
-    "payment_failed": {"subject": "Не удалось оплатить подписку", "body": "Не удалось списать {amount} {currency} за подписку. Проверьте способ оплаты."},
+    "payment_retry": {"subject": "Повторная попытка оплаты подписки", "body": "Не удалось списать {amount} за подписку. Проверьте способ оплаты; запланированная повторная попытка будет выполнена."},
+    "receipt": {"subject": "Квитанция об оплате", "body": "Получен платеж на сумму {amount}. Счет: {invoice}."},
+    "payment_failed": {"subject": "Не удалось оплатить подписку", "body": "Не удалось списать {amount} за подписку. Проверьте способ оплаты."},
     "subscription_ended": {"subject": "Подписка завершена", "body": "Ваша подписка завершена. Ваш аккаунт переведен на бесплатный план."},
     "investor_contact_request": {"subject": "Новый запрос инвестора", "body": "Инвестор {investor} запросил связь с вами по поводу бизнеса «{business}»:\n\n{message}"},
-    "support_contact_request": {"subject": "Новое обращение в поддержку FinAdvisor", "body": "{name} ({email}) отправил(а) сообщение по теме «{category}»:\n\n{message}"}
+    "support_contact_request": {"subject": "Новое обращение в поддержку FinAdvisor", "body": "{name} ({email}) отправил(а) сообщение по теме «{category}»:\n\n{message}"},
+    "team_invite": {"subject": "Приглашение бухгалтера в FinAdvisor", "body": "{inviter} приглашает вас в команду бизнеса FinAdvisor в качестве бухгалтера. Откройте ссылку, чтобы принять приглашение:\n\n{link}"},
+    "weekly_digest": {"subject": "Еженедельная сводка FinAdvisor", "body": "Еженедельная сводка по вашему бизнесу\n\nПоказатель финансового здоровья: {health_score}\n\n3 рекомендуемых действия на этой неделе:\n1. {action_1}\n2. {action_2}\n3. {action_3}\n\nОтписаться от писем:\n{unsubscribe_link}"},
+    "weekly_digest_telegram": {"subject": "Еженедельная сводка по вашему бизнесу", "body": "Еженедельная сводка по вашему бизнесу\n\nПоказатель финансового здоровья: {health_score}\n\n3 рекомендуемых действия на этой неделе:\n1. {action_1}\n2. {action_2}\n3. {action_3}"}
   },
   "en": {
     "verify": {"subject": "Verify your email address", "body": "Open this link to verify your email address:\n\n{link}"},
     "reset": {"subject": "Reset your password", "body": "Open this link to reset your password:\n\n{link}"},
     "welcome": {"subject": "Welcome to FinAdvisor", "body": "Hello, {name}. Thank you for choosing FinAdvisor."},
-    "payment_retry": {"subject": "Subscription payment retry", "body": "We could not collect {amount} {currency} for your subscription. Please check your payment method; the scheduled retry will proceed."},
-    "receipt": {"subject": "Payment receipt", "body": "Your payment of {amount} {currency} was received. Invoice: {invoice}."},
-    "payment_failed": {"subject": "Subscription payment failed", "body": "We could not collect {amount} {currency} for your subscription. Please check your payment method."},
+    "payment_retry": {"subject": "Subscription payment retry", "body": "We could not collect {amount} for your subscription. Please check your payment method; the scheduled retry will proceed."},
+    "receipt": {"subject": "Payment receipt", "body": "Your payment of {amount} was received. Invoice: {invoice}."},
+    "payment_failed": {"subject": "Subscription payment failed", "body": "We could not collect {amount} for your subscription. Please check your payment method."},
     "subscription_ended": {"subject": "Your subscription has ended", "body": "Your subscription has ended. Your account has moved to the Free plan."},
     "investor_contact_request": {"subject": "New investor contact request", "body": "Investor {investor} requested to contact you about {business}:\n\n{message}"},
-    "support_contact_request": {"subject": "New FinAdvisor support request", "body": "{name} ({email}) sent a {category} message:\n\n{message}"}
+    "support_contact_request": {"subject": "New FinAdvisor support request", "body": "{name} ({email}) sent a {category} message:\n\n{message}"},
+    "team_invite": {"subject": "FinAdvisor accountant invitation", "body": "{inviter} invited you to join their FinAdvisor business team as an accountant. Open this link to accept the invitation:\n\n{link}"},
+    "weekly_digest": {"subject": "Your weekly FinAdvisor business digest", "body": "Your weekly business digest\n\nFinancial health score: {health_score}\n\nYour 3 recommended actions this week:\n1. {action_1}\n2. {action_2}\n3. {action_3}\n\nUnsubscribe from these emails:\n{unsubscribe_link}"},
+    "weekly_digest_telegram": {"subject": "Your weekly business digest", "body": "Your weekly business digest\n\nFinancial health score: {health_score}\n\nYour 3 recommended actions this week:\n1. {action_1}\n2. {action_2}\n3. {action_3}"}
   }
 }

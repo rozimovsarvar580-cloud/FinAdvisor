@@ -50,6 +50,10 @@ function renderGuide() {
 describe("first-run guide", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.localStorage.setItem(
+      "finadvisor:first-run-goal:v1:first-run-user",
+      "skipped"
+    );
     sessionState.status = "authenticated";
     sessionState.data.user.role = "tadbirkor";
   });
@@ -65,6 +69,54 @@ describe("first-run guide", () => {
     expect(screen.getByRole("checkbox", { name: checklist })).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Start the tour" }));
     expect(screen.getByRole("heading", { name: tour, level: 4 })).toBeDefined();
+  });
+
+  it("uses a selected goal to tailor the dashboard and first checklist step", () => {
+    window.localStorage.removeItem(
+      "finadvisor:first-run-goal:v1:first-run-user"
+    );
+    renderGuide();
+
+    fireEvent.click(
+      screen.getByRole("radio", { name: "Get a business loan" })
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Continue with this goal" })
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Prepare to discuss a business loan" })
+    ).toBeDefined();
+    expect(
+      screen.getByRole("checkbox", { name: "Estimate loan affordability" })
+    ).toBeDefined();
+    expect(
+      screen
+        .getAllByRole("link", { name: "Open the loan calculator" })
+        .every((link) => link.getAttribute("href") === "/calculators/loan")
+    ).toBe(true);
+    expect(
+      window.localStorage.getItem("finadvisor:first-run-goal:v1:first-run-user")
+    ).toBe("get_loan");
+  });
+
+  it("lets a user skip goal selection and keeps the role-based checklist", () => {
+    window.localStorage.removeItem(
+      "finadvisor:first-run-goal:v1:first-run-user"
+    );
+    renderGuide();
+
+    fireEvent.click(screen.getByRole("button", { name: "Skip for now" }));
+
+    expect(
+      screen.getByRole("checkbox", { name: "Draft a business plan" })
+    ).toBeDefined();
+    expect(
+      screen.queryByRole("heading", { name: "Prepare to discuss a business loan" })
+    ).toBeNull();
+    expect(
+      window.localStorage.getItem("finadvisor:first-run-goal:v1:first-run-user")
+    ).toBe("skipped");
   });
 
   it("persists checklist completion and lets the user reopen it", () => {

@@ -10,6 +10,7 @@ def test_development_settings_have_local_defaults() -> None:
     assert settings.database_url == "sqlite:///./finadvisor.db"
     assert settings.redis_url == "redis://localhost:6379/0"
     assert settings.email_provider == "disabled"
+    assert settings.notifier_provider == "email"
     assert settings.payment_provider == "disabled"
     assert settings.email_port == 587
     assert settings.openai_timeout_seconds == 30
@@ -41,6 +42,10 @@ def test_settings_load_optional_integrations_and_api_urls() -> None:
             "EMAIL_USERNAME": "mailer",
             "EMAIL_PASSWORD": "email-password-placeholder",
             "EMAIL_FROM": "team@example.test",
+            "NOTIFIER_PROVIDER": "telegram",
+            "TELEGRAM_BOT_TOKEN": "bot-token-placeholder",
+            "TELEGRAM_BOT_USERNAME": "finadvisor_test_bot",
+            "TELEGRAM_WEBHOOK_SECRET": "webhook-secret-placeholder",
             "RESEND_API_KEY": "resend-key-placeholder",
             "PAYMENT_PROVIDER": "test-provider",
             "PAYMENT_PUBLIC_KEY": "payment-public-placeholder",
@@ -59,6 +64,10 @@ def test_settings_load_optional_integrations_and_api_urls() -> None:
     assert settings.email_host == "mail.example"
     assert settings.email_username == "mailer"
     assert settings.email_from == "team@example.test"
+    assert settings.notifier_provider == "telegram"
+    assert settings.telegram_bot_token == "bot-token-placeholder"
+    assert settings.telegram_bot_username == "finadvisor_test_bot"
+    assert settings.telegram_webhook_secret == "webhook-secret-placeholder"
     assert settings.resend_api_key == "resend-key-placeholder"
     assert settings.payment_provider == "test-provider"
     assert settings.payment_public_key == "payment-public-placeholder"
@@ -109,6 +118,7 @@ def test_production_loads_configured_settings() -> None:
         ("EMAIL_PORT", "not-a-port", "EMAIL_PORT must be an integer"),
         ("EMAIL_PORT", "70000", "EMAIL_PORT must be between"),
         ("OPENAI_TIMEOUT_SECONDS", "0", "OPENAI_TIMEOUT_SECONDS"),
+        ("NOTIFIER_PROVIDER", "sms", "NOTIFIER_PROVIDER"),
     ],
 )
 def test_settings_reject_invalid_values(

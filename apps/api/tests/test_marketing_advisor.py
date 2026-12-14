@@ -15,6 +15,7 @@ from finadvisor_api.auth import get_current_user
 from finadvisor_api.database import Base, get_db
 from finadvisor_api.main import app
 from finadvisor_api.models import AdvisorReport, User
+from finadvisor_api.safety import contains_guarantee_language
 
 client = TestClient(app)
 
@@ -203,7 +204,7 @@ def test_marketing_advisor_uses_finance_engine_budget_and_persists_report(
         )
     }
     assert not any(
-        marketing_advisor._GUARANTEE_PATTERN.search(text)
+        contains_guarantee_language(text)
         or marketing_advisor._NUMBER_PATTERN.search(text)
         for text in _all_output_strings(generated_prose)
     )

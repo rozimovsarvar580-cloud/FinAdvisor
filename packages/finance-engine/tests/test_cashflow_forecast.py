@@ -29,6 +29,13 @@ def test_budget_vs_actual_uses_decimal_variances() -> None:
     assert result.profit_variance == Decimal("-50.00")
     assert result.revenue_favorable is False
     assert result.expenses_favorable is True
+    assert "revenue_variance = actual_revenue - planned_revenue" in result.formula
+    assert result.inputs == {
+        "planned_revenue": "1000.00",
+        "actual_revenue": "900.00",
+        "planned_expenses": "600.00",
+        "actual_expenses": "550.00",
+    }
 
 
 def test_forecast_has_exactly_thirteen_weeks_for_three_scenarios() -> None:
@@ -48,6 +55,8 @@ def test_forecast_has_exactly_thirteen_weeks_for_three_scenarios() -> None:
     assert result.expected.weeks[12].closing_cash == Decimal("360.00")
     assert result.best.closing_cash > result.expected.closing_cash
     assert result.worst.closing_cash < result.expected.closing_cash
+    assert "closing_cash = opening_cash + net_cash_flow" in result.formula
+    assert result.inputs["opening_cash"] == "100.00"
 
 
 @pytest.mark.parametrize(

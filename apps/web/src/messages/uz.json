@@ -11,12 +11,276 @@
     "primaryNavigation": "Asosiy navigatsiya",
     "mobileNavigation": "Mobil navigatsiya"
   },
+  "sectorLanding": {
+    "eyebrow": "Biznes-reja qo‘llanmasi",
+    "metaTitle": "{sector} uchun biznes-reja | FinAdvisor",
+    "metaDescription": "{sector} uchun biznes-rejani o‘z taxminlaringiz va moliya dvigateli hisob-kitoblari asosida tayyorlang. Bozor o‘rtacha ko‘rsatkichlari taxmin qilinmaydi.",
+    "title": "{sector} biznesini aniq taxminlar bilan rejalashtiring",
+    "description": "{sector} biznes-rejasi uchun kerakli ma’lumotlarni tartiblang. Moliya dvigateli hisob-kitoblari uchun o‘z xarajatlaringiz, quvvatingiz va tushum taxminlaringizni kiriting.",
+    "exampleTitle": "Tayyorlash uchun namunaviy ma’lumotlar",
+    "exampleDescription": "Quyidagi qiymatlar xayoliy mashq namunalari bo‘lib, bozor o‘rtacha ko‘rsatkichlari, prognozlar yoki tavsiyalar emas. Ularni o‘z biznesingiz uchun asoslay oladigan qiymatlar bilan almashtiring.",
+    "exampleTag": "Namunaviy misol",
+    "sampleValues": {
+      "capacityUnits": "40 birlik",
+      "turnsOrOccupancy": "Kuniga 2 marta",
+      "operatingDaysPerMonth": "26 kun",
+      "utilizationPercent": "70%",
+      "averageTicket": "45 000 so‘m",
+      "unitsPerMonth": "120 birlik",
+      "pricePerUnit": "50 000 so‘m",
+      "staffHoursPerMonth": "160 soat",
+      "hourlyRate": "100 000 so‘m",
+      "startingSubscribers": "80 obunachi",
+      "averageRevenuePerUser": "90 000 so‘m",
+      "monthlyChurnPercent": "5%",
+      "projectOpportunities": "Oyiga 4 ta",
+      "averageProjectValue": "2 000 000 so‘m",
+      "conversionPercent": "25%"
+    },
+    "startPlan": "Shu biznes uchun reja tuzish",
+    "backToHome": "FinAdvisor bosh sahifasiga"
+  },
+  "teamInvites": {
+    "title": "Buxgalterlar jamoasi",
+    "subtitle": "Biznes hisoblaringiz bilan ishlash uchun buxgalterlarni taklif qiling.",
+    "emailLabel": "Buxgalterning elektron pochtasi",
+    "invite": "Taklif yuborish",
+    "inviting": "Taklif yuborilmoqda...",
+    "listTitle": "Takliflar va a'zolar",
+    "noInvitations": "Hozircha takliflar yo‘q.",
+    "seatCount": "{used} / {limit} ta joy ishlatilgan",
+    "pending": "Kutilmoqda",
+    "accepted": "Qabul qilingan",
+    "revoked": "Bekor qilingan",
+    "expired": "Muddati tugagan",
+    "revoke": "Ruxsatni bekor qilish",
+    "revoking": "Ruxsat bekor qilinmoqda...",
+    "invitationSent": "Taklif elektron pochta orqali yuborildi.",
+    "loadFailed": "Jamoa ma'lumotlarini yuklab bo‘lmadi. Qayta urinib ko‘ring.",
+    "actionFailed": "So‘rovni bajarib bo‘lmadi. Qayta urinib ko‘ring.",
+    "acceptTitle": "Biznes jamoasiga qo‘shilish",
+    "acceptDescription": "Taklif yuborilgan buxgalter elektron pochtasi bilan tizimga kiring.",
+    "accept": "Taklifni qabul qilish",
+    "accepting": "Taklif qabul qilinmoqda...",
+    "acceptedNotice": "Biznes jamoasiga qo‘shildingiz.",
+    "loginRequired": "Taklif yuborilgan buxgalter hisobiga kiring.",
+    "login": "Kirish",
+    "signup": "Buxgalter hisobini yaratish",
+    "wrongRole": "Taklifni faqat buxgalter hisobi qabul qilishi mumkin.",
+    "missingToken": "Taklif havolasida kerakli ma'lumot yo‘q.",
+    "acceptFailed": "Taklifni qabul qilib bo‘lmadi. Muddati tugagan yoki bekor qilingan bo‘lishi mumkin.",
+    "acceptNotSignedIn": "Taklifni qabul qilish uchun buxgalter hisobiga kiring yoki uni yarating.",
+    "ownerOnly": "Buxgalter takliflarini faqat biznes egalari boshqarishi mumkin.",
+    "loading": "Yuklanmoqda..."
+  },
+  "weeklyDigest": {
+    "settingsTitle": "Haftalik biznes xulosasi",
+    "settingsDescription": "Haftalik xulosani sozlangan bildirishnoma kanali orqali olishni tanlang.",
+    "optInLabel": "Haftalik biznes xulosasini yuboring",
+    "save": "Xulosa sozlamasini saqlash",
+    "saving": "Saqlanmoqda...",
+    "settingsSaved": "Xulosa sozlamasi saqlandi.",
+    "settingsFailed": "Bildirishnoma sozlamasini yangilab bo‘lmadi. Qayta urinib ko‘ring.",
+    "loading": "Bildirishnoma sozlamasi yuklanmoqda...",
+    "providerLabel": "Yetkazish kanali: {channel}",
+    "provider": {
+      "email": "Elektron pochta",
+      "telegram": "Telegram kanali",
+      "disabled": "O‘chirilgan"
+    },
+    "telegramTitle": "Telegram messenjeri",
+    "telegramDescription": "Telegram bildirishnoma kanali sifatida tanlanganida haftalik xulosa va hisob ogohlantirishlarini olish uchun shaxsiy Telegram suhbatini ulang.",
+    "telegramConnected": "Telegram suhbatingiz ulandi.",
+    "telegramUnavailable": "Telegram ulanishi hozir sozlanmagan.",
+    "telegramOpenLink": "Ulashni yakunlash uchun Telegramni oching",
+    "telegramLink": "Telegramni ulash",
+    "telegramUnlink": "Telegramni uzish",
+    "telegramRefresh": "Ulanish holatini yangilash",
+    "telegramWorking": "Yangilanmoqda...",
+    "unsubscribeTitle": "Haftalik xulosa xatlari sozlamasi",
+    "unsubscribeSuccess": "Haftalik xulosa xatlaridan obuna bekor qilindi.",
+    "unsubscribeError": "Obunani bekor qilish havolasi noto‘g‘ri yoki bajarilmadi."
+  },
   "marketingAdvisor": {
     "channelAssumptions": "Kanallar bo‘yicha CAC va konversiya ko‘rsatkichlari siz kiritgan taxminlardir.",
     "budgetMethod": "Byudjet ulushlari konversiya ko‘rsatkichining CAC ga nisbatiga qarab belgilanadi. Bu natija prognozi emas, taxminlarga asoslangan taqsimotdir."
   },
   "customerSurvey": {
     "privacyNotice": "Javobingiz hisob qaydnomasiga bog‘lanmaydi. Spamning oldini olish uchun tarmoq manzili vaqtincha qayta ishlanishi mumkin, ammo javob bilan birga saqlanmaydi. Ism yoki maxfiy shaxsiy ma’lumotlarni kiritmang."
+  },
+  "feedbackAnalysis": {
+    "themes": {
+      "food_quality": "Taom sifati",
+      "service": "Xizmat",
+      "price_value": "Narx va qiymat",
+      "menu_variety": "Menyu xilma-xilligi",
+      "wait_time": "Kutish vaqti",
+      "cleanliness": "Tozalik",
+      "ambience": "Muhit",
+      "location_access": "Joylashuv va kirish imkoniyati",
+      "ordering_delivery": "Buyurtma va yetkazib berish",
+      "portion_size": "Porsiya hajmi",
+      "consistency": "Barqarorlik",
+      "other": "Boshqa"
+    },
+    "sentiments": {
+      "positive": "Ijobiy",
+      "neutral": "Neytral",
+      "negative": "Salbiy",
+      "mixed": "Aralash"
+    },
+    "requestTypes": {
+      "product": "Mahsulot",
+      "service": "Xizmat",
+      "price": "Narx",
+      "convenience": "Qulaylik",
+      "accessibility": "Qulay kirish",
+      "other": "Boshqa",
+      "none": "Taklif yo‘q"
+    }
+  },
+  "feedbackAdvice": {
+    "hypothesis": "Sinab ko‘riladigan taxmin",
+    "categories": {
+      "product": "Mahsulot",
+      "service": "Xizmat",
+      "pricing": "Narx belgilash",
+      "marketing": "Bozor targ‘iboti"
+    }
+  },
+  "growthPlan": {
+    "aiPlanIsHypothesis": "Bu reja natija va’dasi emas, ko‘rib chiqish uchun taxminlar va harakatlardan iborat.",
+    "datesCalculatedFromStartDate": "Harakatlarning muddati siz kiritgan boshlanish sanasidan hisoblanadi.",
+    "modes": {
+      "start_business": "Biznes boshlash",
+      "grow_business": "Biznesimni rivojlantirish"
+    },
+    "phases": {
+      "validation": "Tekshirish",
+      "launch": "Ishga tushirish",
+      "growth": "Rivojlanish"
+    },
+    "actionStatuses": {
+      "not_started": "Boshlanmagan",
+      "in_progress": "Jarayonda",
+      "blocked": "To‘siq bor",
+      "completed": "Bajarilgan"
+    }
+  },
+  "advisorHub": {
+    "eyebrow": "Biznes maslahatchilari",
+    "title": "Maslahatchi markazi",
+    "description": "Moliya, bozor, raqobatchilar, mijozlar fikri va keyingi qadamlarni ko‘rib chiqish uchun bosqichma-bosqich jarayonlardan foydalaning. Hisobotlar siz bergan ma’lumotlarga tayanadi va manbalar yoki taxminlarni ko‘rsatadi.",
+    "navigationLabel": "Maslahatchi vositalari",
+    "tabs": {
+      "finance": "Moliya",
+      "market": "Bozor",
+      "competitors": "Raqobatchilar",
+      "customers": "Mijozlar",
+      "growth": "Rivojlanish rejasi"
+    },
+    "fields": {
+      "sector": "Biznes turi yoki soha",
+      "location": "Shahar yoki hudud",
+      "target_customer": "Maqsadli mijozlar",
+      "offer": "Mahsulot yoki xizmat",
+      "business_name": "Biznes nomi",
+      "competitors": "Qo‘shilgan raqobatchilarni tanlang",
+      "feedbackFormat": "Fikr-mulohaza formati",
+      "feedbackContent": "Fikrlarni yoki CSV faylni kiriting",
+      "growthMode": "Reja turi",
+      "startDate": "Reja boshlanish sanasi",
+      "businessContext": "Nimaga erishmoqchisiz yoki nimani tekshirmoqchisiz?",
+      "reviewWeek": "Dushanbadan boshlanadigan hafta",
+      "reviewWins": "Haftadagi yutuqlar",
+      "reviewBlockers": "To‘siqlar",
+      "nextWeekFocus": "Keyingi hafta uchun ustuvor vazifa",
+      "reviewMetric": "Ko‘rsatkich nomi",
+      "reviewMetricValue": "Kuzatilgan qiymat"
+    },
+    "examples": {
+      "finance": "Misol: moliya tizimi tayyorlagan hisoblar asosida pul oqimi, qarz qoplamasi yoki narx o‘zgarishi ta’sirini tekshiring.",
+      "market": "Misol: Toshkentdagi ofis xodimlariga xizmat qiluvchi mahalliy biznes.",
+      "competitors": "Misol: o‘z xizmat qaydlaringizni tanlangan raqobatchilar bilan solishtiring; manbali da’volar dalillar bilan bog‘lanadi.",
+      "customers": "Misol: takrorlanuvchi mavzular va arzon tajribalarni aniqlash uchun tozalangan fikrlarni har qatorda bittadan kiriting.",
+      "growth": "Misol: ishga tushirishdan oldin yangi tushlik taklifini tekshiring yoki faol biznes uchun rivojlanish harakatlarini tanlang."
+    },
+    "formats": {
+      "text": "Kiritilgan matn",
+      "csv": "CSV fayli"
+    },
+    "feedbackPrivacy": "Tahlildan oldin ism va aloqa ma’lumotlari yashiriladi. Maxfiy shaxsiy ma’lumotlarni kiritmang.",
+    "importAnalyze": "Fikrlarni import qilish va tahlil qilish",
+    "saveFinanceReport": "Moliyaviy maslahat hisobotini saqlash",
+    "customerAdvice": "Mijoz fikrlariga asoslangan harakatlar",
+    "noCompetitors": "Hozircha raqobatchilar yo‘q. Solishtirishdan oldin ularni qo‘shing.",
+    "generate": "Hisobot yaratish",
+    "generating": "Bajarilmoqda...",
+    "loading": "Maslahatchi ma’lumotlari yuklanmoqda...",
+    "availableSources": "Rivojlanish rejasi uchun {count} ta saqlangan hisobot mavjud.",
+    "upgrade": "Tariflar va cheklovlarni ko‘rish",
+    "history": {
+      "title": "Hisobotlar tarixi",
+      "choose": "Saqlangan hisobotni tanlang",
+      "report": "Saqlangan hisobot",
+      "savedFeedback": "Saqlangan mijoz fikrlari importlari",
+      "noSavedFeedback": "Saqlangan importni tanlang yoki yangi fikrlarni kiriting",
+      "feedbackImport": "{count} ta yozuv · {format}"
+    },
+    "report": {
+      "sources": "Manbalar",
+      "assumptions": "Taxminlar",
+      "noMetadata": "Qo‘shimcha ma’lumot berilmagan.",
+      "feedbackSource": "Tozalangan mijoz fikrlari importi {id}",
+      "feedbackHypothesis": "Yaxshilash harakatlari arzon sinov orqali tekshiriladigan taxminlardir.",
+      "exportPdf": "PDF eksport",
+      "exportMarkdown": "Markdown eksport"
+    },
+    "reportTypes": {
+      "financial_management": "Moliyaviy tahlil",
+      "market_brief": "Bozor sharhi",
+      "competitor_advice": "Raqobatchilar taqqoslanishi",
+      "growth_plan": "Rivojlanish rejasi"
+    },
+    "growthModes": {
+      "start_business": "Biznes boshlash",
+      "grow_business": "Biznesni rivojlantirish"
+    },
+    "growthPlan": {
+      "title": "90 kunlik harakat rejasi",
+      "dateRange": "{start} dan {end} gacha",
+      "actionMeta": "Muddat: {date} · Mas’ul: {role} · Ko‘rsatkich: {metric}",
+      "statusFor": "{title} harakati holati",
+      "weeklyReviews": "Haftalik ko‘rib chiqishlar",
+      "addReview": "Ko‘rib chiqish qo‘shish",
+      "focus": "Keyingi hafta ustuvorligi",
+      "wins": "Yutuqlar",
+      "blockers": "To‘siqlar",
+      "metricObservation": "{metric} ko‘rsatkichi: {value}",
+      "statuses": {
+        "not_started": "Boshlanmagan",
+        "in_progress": "Jarayonda",
+        "blocked": "To‘siq bor",
+        "completed": "Bajarilgan"
+      }
+    },
+    "errors": {
+      "session": "Maslahatchi vositalaridan foydalanish uchun qayta kiring.",
+      "invalidResponse": "Maslahatchi javobini ko‘rsatib bo‘lmadi.",
+      "unavailable": "Maslahatchi xizmati vaqtincha ishlamayapti. Qayta urinib ko‘ring.",
+      "loadFailed": "Hisobotlar yoki raqobatchilar ro‘yxatini yuklab bo‘lmadi.",
+      "requestFailed": "So‘rov bajarilmadi. Ma’lumotlarni tekshirib qayta urinib ko‘ring.",
+      "planLimit": "Bu funksiya joriy tarif yoki foydalanish cheklovida mavjud emas.",
+      "weeklyReviewMonday": "Haftalik ko‘rib chiqish uchun dushanbani tanlang.",
+      "reviewOutsidePlan": "Ko‘rib chiqish sanasi 90 kunlik reja oralig‘ida bo‘lishi kerak.",
+      "metricObservationIncomplete": "Ko‘rsatkich nomi va kuzatilgan qiymatni ikkalasini ham kiriting.",
+      "feedbackRequired": "Mijoz fikrlarini kiriting yoki saqlangan importni tanlang."
+    },
+    "notices": {
+      "created": "Hisobotingiz ko‘rib chiqishga tayyor.",
+      "updated": "O‘zgarishlar saqlandi.",
+      "exported": "Hisobotni yuklab olish boshlandi."
+    }
   },
   "firstRun": {
     "title": "Birinchi qadamlar",
@@ -32,6 +296,54 @@
     "markComplete": "Vazifalarni tugatdim",
     "reopen": "Ro‘yxatni qayta ochish",
     "storageError": "Jarayonni ushbu brauzerda saqlab bo‘lmadi.",
+    "goalPromptTitle": "Avval nimani amalga oshirmoqchisiz?",
+    "goalPromptDescription": "Bosh sahifa va ro‘yxatdagi ilk qadamni maqsadingizga moslash uchun maqsadni tanlang. Uni keyinroq o‘zgartirishingiz mumkin.",
+    "saveGoal": "Shu maqsad bilan davom etish",
+    "skipGoal": "Hozircha o‘tkazib yuborish",
+    "changeGoal": "Maqsadni o‘zgartirish",
+    "selectedGoal": "Tanlangan maqsad",
+    "goals": {
+      "start_business": {
+        "label": "Biznes boshlash",
+        "dashboardTitle": "Biznesni boshlashni rejalashtiring",
+        "dashboardDescription": "Biznes-reja qoralamasini tuzing, taxminlar va hisoblangan natijalarni ko‘rib chiqing.",
+        "checklistTitle": "Biznes boshlash uchun ilk qadamlar",
+        "checklistDescription": "Birinchi qadam yangi biznesni yo‘lga qo‘yishga yordam beradi.",
+        "firstStepTitle": "Birinchi biznes-rejangizni tuzing",
+        "firstStepDescription": "Biznes taxminlarini kiriting va hisoblangan natijalarni ko‘rib chiqing.",
+        "action": "Reja tuzuvchini ochish"
+      },
+      "grow_business": {
+        "label": "Biznesimni rivojlantirish",
+        "dashboardTitle": "Faoliyat yuritayotgan biznesni rivojlantiring",
+        "dashboardDescription": "Biznes faoliyatini ko‘rib chiqing va qayd etilgan ma’lumotlardan yaxshilash kerak bo‘lgan jihatlarni aniqlashda foydalaning.",
+        "checklistTitle": "Biznesni rivojlantirish uchun ilk qadamlar",
+        "checklistDescription": "Avval biznesingiz bo‘yicha qayd etilgan kundalik faoliyatni ko‘rib chiqing.",
+        "firstStepTitle": "Kundalik biznes faoliyatini ko‘rib chiqing",
+        "firstStepDescription": "Qayd etilgan tushum va xarajatlarni ko‘rish uchun kundalik hisobni oching.",
+        "action": "Kundalik hisobni ochish"
+      },
+      "get_loan": {
+        "label": "Biznes krediti olish",
+        "dashboardTitle": "Biznes krediti haqida suhbatga tayyorlaning",
+        "dashboardDescription": "Kiritgan ma’lumotlaringiz asosida kredit to‘lov qobiliyatini baholang. Bank talablari va qarorlari farq qiladi.",
+        "checklistTitle": "Kreditga tayyorgarlik uchun ilk qadamlar",
+        "checklistDescription": "Kiritgan kredit ma’lumotlaringiz asosida baholashdan boshlang.",
+        "firstStepTitle": "Kredit to‘lov qobiliyatini baholang",
+        "firstStepDescription": "To‘lov qobiliyatini baholash uchun o‘zingizning ma’lumotlaringizni kiriting. Natija bank taklifi yoki tasdig‘i emas.",
+        "action": "Kredit kalkulyatorini ochish"
+      },
+      "invest": {
+        "label": "Biznesga sarmoya kiritish",
+        "dashboardTitle": "Sarmoya imkoniyatlarini ko‘rib chiqing",
+        "dashboardDescription": "Mavjud loyihalar va egalari ulashishga qaror qilgan ma’lumotlarni ko‘rib chiqing.",
+        "checklistTitle": "Sarmoya kiritish uchun ilk qadamlar",
+        "checklistDescription": "E’lon qilingan loyihalar va ular haqidagi oshkor etilgan ma’lumotlarni ko‘rib chiqishdan boshlang.",
+        "firstStepTitle": "E’lon qilingan loyihalarni ko‘rib chiqing",
+        "firstStepDescription": "Loyiha e’lonlarini ko‘rib chiqing va qaysilariga keyinroq qaytishni istashingizni hal qiling.",
+        "action": "Investorlar bozorini ochish"
+      }
+    },
     "roles": {
       "tadbirkor": {
         "checklist": [
@@ -141,6 +453,43 @@
           }
         ]
       }
+    }
+  },
+  "ownerDashboard": {
+    "title": "Biznes holati",
+    "description": "Oxirgi saqlangan holat tekshiruvi va moliyaviy maslahatchi hisoboti asosidagi ko‘rinish.",
+    "loading": "Biznes holatingiz yuklanmoqda...",
+    "healthSummary": "Biznes holatining so‘nggi ko‘rsatkichlari",
+    "healthScore": "Holat bahosi",
+    "cashRunway": "Naqd pul zaxirasi",
+    "months": "oy",
+    "marginTrend": "Yalpi marja o‘zgarishi",
+    "marginTrendDescription": "Saqlangan marja natijalari eskisidan yangisiga qarab ko‘rsatiladi.",
+    "nextBestAction": "Keyingi tavsiya etilgan qadam",
+    "alerts": "Boshqa tavsiya etilgan qadamlar",
+    "noAlerts": "Ushbu hisobotda qo‘shimcha tavsiyalar yo‘q.",
+    "noNextAction": "Ushbu hisobotda keyingi tavsiya etilgan qadam yo‘q.",
+    "openWorkspace": "Moliyaviy bo‘limni ochish",
+    "openReports": "Maslahatchi hisobotlarini ko‘rish",
+    "emptyTitle": "Biznes holatini tekshirishdan boshlang",
+    "emptyDescription": "Moliyaviy bo‘limda holat tekshiruvini bajaring va maslahatchi hisobotini saqlang. Shunda bu yerda baho, naqd pul zaxirasi, marja tarixi va keyingi qadam ko‘rinadi.",
+    "retry": "Qayta urinish",
+    "lastSaved": "Oxirgi saqlangan hisobot: {date}",
+    "metricToTrack": "Kuzatiladigan ko‘rsatkich",
+    "benchmarkEstimate": "Holat mezonlari tasdiqlanmagan; bu bahoni taxmin sifatida qabul qiling.",
+    "disclaimer": "Bu ma’lumot qaror qabul qilishga yordam beradi, ammo moliyaviy, soliq yoki yuridik maslahat o‘rnini bosmaydi.",
+    "errors": {
+      "sessionRequired": "Ushbu boshqaruv panelini ko‘rish uchun tizimga kiring.",
+      "notAuthorized": "Ushbu panel faqat biznes egalari uchun mavjud.",
+      "loadFailed": "Saqlangan biznes holati hisobotlarini yuklab bo‘lmadi.",
+      "invalidResponse": "Saqlangan hisobot ma’lumotlarini o‘qib bo‘lmadi.",
+      "unavailable": "Xizmatga ulanib bo‘lmadi. Ulanishni tekshirib, qayta urinib ko‘ring."
+    },
+    "priorities": {
+      "urgent": "Shoshilinch",
+      "high": "Yuqori",
+      "medium": "O‘rtacha",
+      "low": "Past"
     }
   },
   "home": {
@@ -837,6 +1186,18 @@
       "saving": "Saqlanmoqda...",
       "failed": "Tanlovingizni saqlab bo‘lmadi. Qayta urinib ko‘ring."
     },
+    "pwa": {
+      "installTitle": "FinAdvisor’ni o‘rnatish",
+      "installDescription": "FinAdvisor’ni tez ochish uchun qurilmangizga qo‘shing.",
+      "installAction": "Ilovani o‘rnatish",
+      "installing": "O‘rnatish oynasi ochilmoqda...",
+      "dismissAction": "Hozir emas",
+      "iosInstructions": "O‘rnatish uchun Ulashish tugmasini bosing va Bosh ekranga qo‘shish bandini tanlang.",
+      "installFailed": "FinAdvisor’ni o‘rnatib bo‘lmadi. Qayta urinib ko‘ring.",
+      "offlineTitle": "Internetga ulanmagansiz",
+      "offlineDescription": "FinAdvisor bu sahifani yuklay olmadi. Internet ulanishini tekshirib, qayta urinib ko‘ring.",
+      "returnHome": "FinAdvisor bosh sahifasiga o‘tish"
+    },
     "footer": {
       "product": "Mahsulot",
       "company": "Kompaniya",
@@ -1098,6 +1459,85 @@
     "title": "Moliyaviy rejangiz",
     "navigationLabel": "FinAdvisor bo‘limlari",
     "loading": "Yuklanmoqda",
+    "glossary": {
+      "overall": "Kiritilgan likvidlik, marja, zararsizlik, qarz, ish haqi va ijara ko‘rsatkichlari bo‘yicha 0–100 oralig‘idagi umumiy natija. Bu bank qarori emas.",
+      "runway": "Joriy pul qoldig‘i kiritilgan oylik xarajatlarni taxminan necha oy qoplashi.",
+      "grossMargin": "Tovar tannarxi chiqarilgandan keyin qoladigan tushum ulushi.",
+      "breakEvenBuffer": "Tushum hisoblangan zararsizlik nuqtasidan foiz hisobida qanchaga yuqori yoki pastligini ko‘rsatadi.",
+      "dscr": "Yillik operatsion pul oqimining yillik qarz to‘lovlariga nisbati. 1 dan past bo‘lsa, pul oqimi rejalashtirilgan qarz to‘lovlaridan kam.",
+      "payrollRatio": "Oylik ish haqining oylik tushumga nisbati, foizda.",
+      "rentRatio": "Oylik ijara haqining oylik tushumga nisbati, foizda.",
+      "startupCost": "Siz kiritgan boshlang‘ich xarajatlar va miqdorlar yig‘indisi.",
+      "payroll": "Har bir lavozimdagi xodimlar sonini oylik ish haqiga ko‘paytirib, yig‘indisini olish.",
+      "employerCost": "Ish haqi va sozlangan ish beruvchi badallari yig‘indisi; tasdiqlanmagan stavkalar taxmin hisoblanadi.",
+      "tax": "Tanlangan soliq rejimi va ko‘rsatilgan soliq qoidalarining tekshiruv holatiga asoslangan taxmin.",
+      "taxableBase": "Tanlangan soliq rejimi qo‘llanadigan tushum yoki foyda miqdori.",
+      "profit": "Tushumdan hisobga olingan operatsion xarajatlar ayirilgandan keyin qolgan summa.",
+      "debtService": "Belgilangan davrda qarzning asosiy summasi va foizlari bo‘yicha rejalashtirilgan to‘lovlar.",
+      "cash": "Kalkulyatorga kiritilgan pul qoldig‘i yoki mavjud mablag‘.",
+      "interest": "To‘lov jadvalida ko‘rsatilgan jami foizlar.",
+      "breakEvenRevenue": "O‘zgaruvchan xarajatlardan keyingi marja doimiy xarajatlarni qoplaydigan tushum.",
+      "breakEvenUnits": "Marja doimiy xarajatlarni qoplashi uchun sotilishi kerak bo‘lgan mahsulotlar soni.",
+      "targetRevenue": "Kiritilgan o‘zgaruvchan xarajatlar ulushi bo‘yicha doimiy xarajatlarni qoplab, maqsadli foydaga erishish uchun kerakli tushum.",
+      "minimumPrice": "Birlikning o‘zgaruvchan xarajatlari, doimiy xarajatlar ulushi va maqsadli foydani qoplaydigan hisoblangan narx.",
+      "revenue": "Xarajatlar ayirilishidan oldingi savdo tushumi."
+    },
+    "explain": {
+      "summary": "Raqamni izohlash: {label}",
+      "value": "Natija",
+      "formula": "Moliya mexanizmi formulasi",
+      "inputs": "Ishlatilgan qiymatlar",
+      "input": "{name} qiymati: {value}",
+      "inputNames": {
+        "annual_debt_service": "Yillik qarz to‘lovi",
+        "annual_expenses": "Yillik xarajatlar",
+        "annual_operating_cash_flow": "Yillik operatsion pul oqimi",
+        "annual_revenue": "Yillik tushum",
+        "annual_interest_rate_percent": "Yillik foiz stavkasi (%)",
+        "cash_balance": "Naqd pul qoldig‘i",
+        "daily_revenue": "Kunlik tushum",
+        "employee_count": "Xodimlar soni",
+        "expense_sensitivity_percent": "Xarajatlar sezgirligi (%)",
+        "expected_units": "Kutilayotgan mahsulot soni",
+        "fixed_costs": "Doimiy xarajatlar",
+        "gross_profit": "Yalpi foyda",
+        "item_count": "Bandlar soni",
+        "maximum_monthly_payment": "Maksimal oylik to‘lov",
+        "monthly_available_cash": "Oylik mavjud pul",
+        "monthly_burn": "Oylik pul sarfi",
+        "monthly_fixed_costs": "Oylik doimiy xarajatlar",
+        "monthly_payroll": "Oylik ish haqi",
+        "monthly_rent": "Oylik ijara",
+        "monthly_revenue": "Oylik tushum",
+        "net_cash_flow": "Sof pul oqimi",
+        "opening_cash": "Boshlang‘ich pul qoldig‘i",
+        "operating_days_per_month": "Oydagi ish kunlari",
+        "operating_days_per_week": "Haftadagi ish kunlari",
+        "operating_days_per_year": "Yildagi ish kunlari",
+        "planned_expenses": "Rejalashtirilgan xarajatlar",
+        "planned_revenue": "Rejalashtirilgan tushum",
+        "position_count": "Lavozimlar soni",
+        "proposed_price": "Taklif etilgan narx",
+        "revenue_sensitivity_percent": "Tushum sezgirligi (%)",
+        "sector_id": "Sektor",
+        "selling_price": "Sotish narxi",
+        "target_monthly_profit": "Maqsadli oylik foyda",
+        "target_profit": "Maqsadli foyda",
+        "tax_rules_file": "Soliq qoidalari manbasi",
+        "term_months": "Muddat (oy)",
+        "units": "Mahsulotlar soni",
+        "variable_cost_per_unit": "Birlik uchun o‘zgaruvchan xarajat",
+        "variable_cost_ratio_percent": "O‘zgaruvchan xarajatlar ulushi (%)",
+        "weekly_expenses": "Haftalik xarajatlar",
+        "weekly_revenue": "Haftalik tushum",
+        "actual_expenses": "Haqiqiy xarajatlar",
+        "actual_revenue": "Haqiqiy tushum"
+      },
+      "rephrase": "Sun’iy intellekt bilan qayta izohlash",
+      "rephrasing": "Qayta izohlanmoqda...",
+      "aiRephrase": "Sun’iy intellekt izohi",
+      "rephraseFailed": "Sun’iy intellekt izohi hozir mavjud emas. Yuqoridagi hisob tafsilotlari saqlanib qoladi."
+    },
     "tabs": {
       "businessPlan": "Biznes-reja yaratish",
       "calculators": "Kalkulyatorlar",
@@ -1105,6 +1545,7 @@
       "analyzer": "Reja tahlilchisi",
       "chat": "AI bilan suhbat",
       "finance": "Moliya",
+      "advisorHub": "Maslahatchi markazi",
       "reports": "Hisobotlar",
       "investorMarketplace": "Investorlar bozori",
       "desktopAgent": "Kompyuter agenti"
@@ -1295,6 +1736,8 @@
         "grossMargin": "Yalpi marja",
         "breakEvenBuffer": "Zarar ko‘rmaydigan chegara zahirasi",
         "dscr": "Qarzni qoplash nisbati",
+        "payrollRatio": "Ish haqi xarajatlari ulushi",
+        "rentRatio": "Ijara xarajatlari ulushi",
         "cashBalance": "Naqd pul qoldig‘i (UZS)",
         "monthlyRevenue": "Oylik daromad (UZS)",
         "monthlyFixedCosts": "Oylik doimiy xarajatlar (UZS)",
@@ -1310,6 +1753,7 @@
       "cashFlow": {
         "title": "13 haftalik pul oqimi prognozi",
         "week": "Hafta",
+        "closingCash": "Yakuniy pul qoldig‘i",
         "empty": "Prognoz hali mavjud emas.",
         "source": {
           "accounting": "Buxgalteriya hisobidagi ma’lumotlar asosida.",
@@ -1728,6 +2172,7 @@
       "calculators": "Kalkulyatorlar",
       "reports": "Hisobotlar",
       "billing": "To‘lov",
+      "team": "Jamoa",
       "settings": "Sozlamalar",
       "signOut": "Chiqish",
       "applicationNavigation": "Ilova navigatsiyasi",

@@ -11,6 +11,13 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { formatMoney, formatNumber, formatPercent } from "@/lib/format";
+import {
+  ExplainNumber,
+  GlossaryTerm,
+  type CalculationExplanation,
+  type GlossaryTermKey
+} from "./explain-number";
 
 const explanationSchema = z.object({
   formula: z.string(),
@@ -195,21 +202,45 @@ function resultCalculationType(type: CalculatorPageType) {
   }
 }
 
-function ResultTile({ label, value }: { label: string; value: string }) {
+function ResultTile({
+  label,
+  value,
+  explanation,
+  glossaryTerm,
+  formatValue
+}: {
+  label: string;
+  value: string;
+  explanation: CalculationExplanation;
+  glossaryTerm?: GlossaryTermKey;
+  formatValue?: (value: string) => string;
+}) {
+  const displayValue = formatValue ? formatValue(value) : value;
   return (
     <div className="rounded-xl border border-border bg-background p-4">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-1 break-words text-lg font-semibold tabular-nums">{value}</p>
+      <p className="text-sm text-muted-foreground">
+        {glossaryTerm ? (
+          <GlossaryTerm term={glossaryTerm}>{label}</GlossaryTerm>
+        ) : (
+          label
+        )}
+      </p>
+      <p className="mt-1 break-words text-lg font-semibold tabular-nums">{displayValue}</p>
+      <ExplainNumber explanation={explanation} label={label} value={displayValue} />
     </div>
   );
 }
 
 function ResultChart({
   label,
-  rows
+  rows,
+  explanation,
+  formatValue
 }: {
   label: string;
   rows: Array<{ label: string; value: string }>;
+  explanation: CalculationExplanation;
+  formatValue: (value: string) => string;
 }) {
   const magnitudes = rows.map((row) => {
     const value = Number(row.value);
@@ -218,7 +249,7 @@ function ResultChart({
   const maximum = Math.max(1, ...magnitudes);
 
   return (
-    <div aria-label={label} className="space-y-3" role="img">
+    <div aria-label={label} className="space-y-3" role="group">
       {rows.map((row, index) => {
         const magnitude = magnitudes[index];
         const width = magnitude === 0 ? 0 : (magnitude / maximum) * 100;
@@ -231,7 +262,14 @@ function ResultChart({
                 style={{ width: `${width}%` }}
               />
             </span>
-            <span className="text-sm tabular-nums">{row.value}</span>
+            <span className="flex items-center gap-2 text-sm tabular-nums">
+              {formatValue(row.value)}
+              <ExplainNumber
+                explanation={explanation}
+                label={row.label}
+                value={formatValue(row.value)}
+              />
+            </span>
           </div>
         );
       })}
@@ -266,6 +304,8 @@ export function CalculatorWorkspace({
   const t = useTranslations("routeCopy.calculator");
   const errors = useTranslations("routeCopy.calculator.errors");
   const locale = useLocale();
+  const formatUzs = (value: string) => formatMoney(value, "UZS", locale);
+  const formatPercentage = (value: string) => formatPercent(value, locale);
   const { data: session, status: sessionStatus } = useSession();
   const accessToken = session?.accessToken;
   const isBusinessOwner = session?.user?.role === "tadbirkor";
@@ -691,10 +731,15 @@ export function CalculatorWorkspace({
         {result.calculation_type === "startup-cost" ? (
           <>
             <ResultTile
+              explanation={result.explanation}
+              formatValue={formatUzs}
+              glossaryTerm="startupCost"
               label={resultLabel("totalStartupCost")}
               value={result.result.total_cost}
             />
             <ResultChart
+              explanation={result.explanation}
+              formatValue={formatUzs}
               label={resultLabel("chart")}
               rows={Object.entries(result.result.category_totals).map(([key, value]) => ({
                 label: t(`categories.${key}`),
@@ -707,10 +752,16 @@ export function CalculatorWorkspace({
           <>
             <div className="grid gap-3 sm:grid-cols-2">
               <ResultTile
+                explanation={result.explanation}
+                formatValue={formatUzs}
+                glossaryTerm="payroll"
                 label={resultLabel("monthlyPayroll")}
                 value={result.result.monthly_payroll}
               />
               <ResultTile
+                explanation={result.explanation}
+                formatValue={formatUzs}
+                glossaryTerm="payroll"
                 label={resultLabel("annualPayroll")}
                 value={result.result.annual_payroll}
               />
@@ -718,6 +769,9 @@ export function CalculatorWorkspace({
             {result.result.contributions_complete ? (
               <>
                 <ResultTile
+                  explanation={result.explanation}
+                  formatValue={formatUzs}
+                  glossaryTerm="employerCost"
                   label={resultLabel("monthlyEmployerCost")}
                   value={result.result.monthly_total_employer_cost ?? ""}
                 />
@@ -733,6 +787,8 @@ export function CalculatorWorkspace({
               </p>
             )}
             <ResultChart
+              explanation={result.explanation}
+              formatValue={formatUzs}
               label={resultLabel("chart")}
               rows={result.result.positions.map((position) => ({
                 label: position.role,
@@ -752,10 +808,33 @@ export function CalculatorWorkspace({
                   </span>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <ResultTile label={resultLabel("taxAmount")} value={regime.tax_amount} />
-                  <ResultTile label={resultLabel("profitAfterTax")} value={regime.profit_after_tax} />
-                  <ResultTile label={resultLabel("taxableBase")} value={regime.taxable_base} />
-                  <ResultTile label={t("fields.variableCosts")} value={`${regime.rate}%`} />
+                  <ResultTile
+                    explanation={result.explanation}
+                    formatValue={formatUzs}
+                    glossaryTerm="tax"
+                    label={resultLabel("taxAmount")}
+                    value={regime.tax_amount}
+                  />
+                  <ResultTile
+                    explanation={result.explanation}
+                    formatValue={formatUzs}
+                    glossaryTerm="profit"
+                    label={resultLabel("profitAfterTax")}
+                    value={regime.profit_after_tax}
+                  />
+                  <ResultTile
+                    explanation={result.explanation}
+                    formatValue={formatUzs}
+                    glossaryTerm="taxableBase"
+                    label={resultLabel("taxableBase")}
+                    value={regime.taxable_base}
+                  />
+                  <ResultTile
+                    explanation={result.explanation}
+                    formatValue={formatPercentage}
+                    label={t("fields.variableCosts")}
+                    value={regime.rate}
+                  />
                 </div>
                 <p className="text-xs leading-5 text-muted-foreground">
                   {regime.source_name} · {regime.source_article} ·{" "}
@@ -767,6 +846,8 @@ export function CalculatorWorkspace({
               </Card>
             ))}
             <ResultChart
+              explanation={result.explanation}
+              formatValue={formatUzs}
               label={resultLabel("chart")}
               rows={result.result.regimes.map((regime) => ({
                 label: regime.regime,
@@ -782,27 +863,44 @@ export function CalculatorWorkspace({
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <ResultTile
+                explanation={result.explanation}
+                formatValue={formatUzs}
+                glossaryTerm="debtService"
                 label={resultLabel("maximumPayment")}
                 value={result.result.maximum_monthly_payment}
               />
               <ResultTile
+                explanation={result.explanation}
+                formatValue={formatUzs}
+                glossaryTerm="cash"
                 label={resultLabel("availableCash")}
                 value={result.result.monthly_available_cash}
               />
               <ResultTile
+                explanation={result.explanation}
+                formatValue={formatUzs}
+                glossaryTerm="cash"
                 label={resultLabel("paymentSurplus")}
                 value={result.result.minimum_monthly_surplus}
               />
               <ResultTile
+                explanation={result.explanation}
+                formatValue={formatUzs}
+                glossaryTerm="debtService"
                 label={resultLabel("totalPayment")}
                 value={result.result.schedule.total_payment}
               />
               <ResultTile
+                explanation={result.explanation}
+                formatValue={formatUzs}
+                glossaryTerm="interest"
                 label={resultLabel("totalInterest")}
                 value={result.result.schedule.total_interest}
               />
             </div>
             <ResultChart
+              explanation={result.explanation}
+              formatValue={formatUzs}
               label={resultLabel("chart")}
               rows={result.result.schedule.payments.slice(0, 12).map((payment) => ({
                 label: `${resultLabel("month")} ${payment.month}`,
@@ -834,10 +932,10 @@ export function CalculatorWorkspace({
                     {result.result.schedule.payments.map((payment) => (
                       <tr key={payment.month}>
                         <td className="border-b border-border p-2">{payment.month}</td>
-                        <td className="border-b border-border p-2 tabular-nums">{payment.payment}</td>
-                        <td className="border-b border-border p-2 tabular-nums">{payment.principal}</td>
-                        <td className="border-b border-border p-2 tabular-nums">{payment.interest}</td>
-                        <td className="border-b border-border p-2 tabular-nums">{payment.remaining_balance}</td>
+                        <td className="border-b border-border p-2 tabular-nums">{formatUzs(payment.payment)}</td>
+                        <td className="border-b border-border p-2 tabular-nums">{formatUzs(payment.principal)}</td>
+                        <td className="border-b border-border p-2 tabular-nums">{formatUzs(payment.interest)}</td>
+                        <td className="border-b border-border p-2 tabular-nums">{formatUzs(payment.remaining_balance)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -851,25 +949,39 @@ export function CalculatorWorkspace({
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {(["daily", "weekly", "monthly", "yearly"] as const).map((period) => (
                 <ResultTile
+                  explanation={result.explanation}
+                  formatValue={formatUzs}
+                  glossaryTerm="revenue"
                   key={period}
                   label={`${t(`periods.${period}`)} · ${resultLabel("revenue")}`}
                   value={result.result[period].revenue}
                 />
               ))}
               <ResultTile
+                explanation={result.explanation}
+                formatValue={formatUzs}
+                glossaryTerm="profit"
                 label={resultLabel("monthlyProfit")}
                 value={result.result.monthly.operating_profit}
               />
               <ResultTile
+                explanation={result.explanation}
+                formatValue={formatUzs}
+                glossaryTerm="breakEvenRevenue"
                 label={resultLabel("breakEvenRevenue")}
                 value={result.result.break_even_revenue_monthly}
               />
               <ResultTile
+                explanation={result.explanation}
+                formatValue={formatUzs}
+                glossaryTerm="targetRevenue"
                 label={resultLabel("targetRevenue")}
                 value={result.result.target_revenue_monthly}
               />
             </div>
             <ResultChart
+              explanation={result.explanation}
+              formatValue={formatUzs}
               label={resultLabel("chart")}
               rows={(["daily", "weekly", "monthly", "yearly"] as const).map((period) => ({
                 label: `${t(`periods.${period}`)} · ${resultLabel("revenue")}`,

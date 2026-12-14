@@ -135,4 +135,4 @@ def test_workbook_contains_engine_outputs_and_opens_with_openpyxl(
     assert Decimal(str(workbook[break_even_name]["B4"].value)).quantize(
         Decimal("0.01")
     ) == projection.break_even.break_even_revenue.quantize(Decimal("0.01"))
-    assert workbook[payroll_name]["D3"].number_format == "#,##0.00"
+    assert workbook[payroll_name]["D3"].number_format == "#,##0.##"

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import type { Viewport } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
@@ -9,6 +10,7 @@ import { Header } from "@/components/layout/header";
 import { AnalyticsConsentBanner } from "@/components/legal/analytics-consent-banner";
 import { DemoModeBanner } from "@/components/landing/demo-mode-banner";
 import { FirstRunGuide } from "@/components/onboarding/first-run-guide";
+import { PwaManager } from "@/components/pwa/pwa-manager";
 import { SupportFeedbackButton } from "@/components/support/support-feedback-button";
 import { ThemeProvider } from "@/components/theme-provider";
 import { isSupportedLocale } from "@/lib/locales";
@@ -28,6 +30,13 @@ const inter = Inter({
   subsets: ["latin", "latin-ext", "cyrillic"],
   variable: "--font-inter"
 });
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "hsl(243 75% 59%)" },
+    { media: "(prefers-color-scheme: dark)", color: "hsl(243 100% 76%)" }
+  ]
+};
 
 export function generateStaticParams() {
   return ["uz", "ru", "en"].map((locale) => ({ locale }));
@@ -69,6 +78,7 @@ export default async function LocaleLayout({
         />
         <NextIntlClientProvider messages={messages}>
           <ThemeProvider>
+            <PwaManager />
             <DemoModeBanner />
             <Header />
             <FirstRunGuide />

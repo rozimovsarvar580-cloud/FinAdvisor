@@ -33,7 +33,7 @@ describe("FinAdvisor workspace", () => {
     ).toBeDefined();
   });
 
-  it("includes the Finance tab", () => {
+  it("includes the new Advisor hub tab", () => {
     render(
       <NextIntlClientProvider
         locale="en"
@@ -43,6 +43,6 @@ describe("FinAdvisor workspace", () => {
       </NextIntlClientProvider>
     );
 
-    expect(screen.getByRole("tab", { name: "Finance" })).toBeDefined();
+    expect(screen.getByRole("tab", { name: "Advisor hub" })).toBeDefined();
   });
 });

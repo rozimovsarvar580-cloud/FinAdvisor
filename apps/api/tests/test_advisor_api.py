@@ -100,6 +100,20 @@ def test_create_list_and_read_advisor_reports(advisor_database) -> None:
         assert report.user_id == "advisor-owner"
 
 
+def test_advisor_report_list_supports_a_bounded_limit(advisor_database) -> None:
+    for _index in range(3):
+        created = client.post("/advisor/reports", json=_payload())
+        assert created.status_code == 201
+
+    limited = client.get("/advisor/reports?type=financial_health&limit=2")
+    assert limited.status_code == 200
+    assert len(limited.json()["items"]) == 2
+
+    unbounded = client.get("/advisor/reports?type=financial_health")
+    assert unbounded.status_code == 200
+    assert len(unbounded.json()["items"]) == 3
+
+
 def test_report_read_is_owner_scoped(advisor_database, monkeypatch) -> None:
     _session_factory, _owner, other = advisor_database
     created = client.post("/advisor/reports", json=_payload())

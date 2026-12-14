@@ -75,8 +75,9 @@ describe("calculator workspace", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
 
-    expect((await screen.findAllByText("1000.00")).length).toBeGreaterThan(0);
-    expect(screen.getByRole("img", { name: "Result chart" })).toBeTruthy();
+    expect((await screen.findAllByText(/UZS\s+1,000/)).length).toBeGreaterThan(0);
+    expect(screen.getByText("Explain Total startup cost")).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Result chart" })).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/calc/startup-cost",
       expect.objectContaining({
@@ -341,7 +342,7 @@ describe("calculator workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
 
     expect(await screen.findByText("Monthly break-even revenue")).toBeTruthy();
-    expect(screen.getByText("8333.333333333333333333333333")).toBeTruthy();
-    expect(screen.getByRole("img", { name: "Result chart" })).toBeTruthy();
+    expect(screen.getAllByText(/UZS\s+8,333\.33/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("group", { name: "Result chart" })).toBeTruthy();
   });
 });

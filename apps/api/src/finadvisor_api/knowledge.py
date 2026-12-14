@@ -1,9 +1,9 @@
 import hashlib
-import json
 import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import Integer, String, func, select
@@ -12,7 +12,18 @@ from sqlalchemy.orm import Mapped, Session, mapped_column
 from finadvisor_api.database import Base
 
 EMBEDDING_DIMENSIONS = 16
-SAMPLE_RULES = Path(__file__).with_name("knowledge_seed.json")
+KNOWLEDGE_BASE = Path(__file__).with_name("knowledge_base") / "v1"
+KNOWLEDGE_VERSION = "v1"
+SUPPORTED_LOCALES = ("en", "ru", "uz")
+KNOWLEDGE_TOPICS = (
+    "financial-management",
+    "pricing-basics",
+    "marketing-basics",
+    "customer-research",
+    "competitor-analysis",
+)
+KNOWLEDGE_SOURCE_PREFIX = f"FinAdvisor knowledge base {KNOWLEDGE_VERSION}"
+KnowledgeLocale = Literal["en", "ru", "uz"]
 
 
 class KnowledgeChunk(Base):
@@ -31,6 +42,13 @@ class KnowledgeResult:
     source_url: str
     content: str
     score: float
+
+
+@dataclass(frozen=True)
+class KnowledgeDocument:
+    source: str
+    source_url: str
+    content: str
 
 
 def embed_text(text: str) -> tuple[float, ...]:
@@ -58,37 +76,78 @@ def cosine_similarity(left: tuple[float, ...], right: tuple[float, ...]) -> floa
     )
 
 
-def _seed_sample_rules(db: Session) -> None:
-    with SAMPLE_RULES.open(encoding="utf-8") as seed_file:
-        records = json.load(seed_file)
-    if not isinstance(records, list) or not 5 <= len(records) <= 10:
-        raise ValueError("Sample knowledge seed must contain between 5 and 10 rules")
-    for record in records:
-        db.add(
-            KnowledgeChunk(
-                source=record["source"],
-                source_url=record["source_url"],
-                content=record["content"],
-                embedding=list(embed_text(record["content"])),
+def load_knowledge_documents(locale: str) -> list[KnowledgeDocument]:
+    if locale not in SUPPORTED_LOCALES:
+        raise ValueError(f"Unsupported knowledge locale: {locale}")
+
+    documents = []
+    for topic in KNOWLEDGE_TOPICS:
+        path = KNOWLEDGE_BASE / locale / f"{topic}.md"
+        content = path.read_text(encoding="utf-8").strip()
+        if not content:
+            raise ValueError(f"Knowledge document is empty: {path.name}")
+        documents.append(
+            KnowledgeDocument(
+                source=f"{KNOWLEDGE_SOURCE_PREFIX}/{locale}/{topic}",
+                source_url="",
+                content=content,
             )
         )
+    return documents
+
+
+def _seed_knowledge_base(db: Session) -> None:
+    for locale in SUPPORTED_LOCALES:
+        for document in load_knowledge_documents(locale):
+            db.add(
+                KnowledgeChunk(
+                    source=document.source,
+                    source_url=document.source_url,
+                    content=document.content,
+                    embedding=list(embed_text(document.content)),
+                )
+            )
     db.flush()
 
 
-def search_knowledge(db: Session, query: str, top_k: int = 5) -> list[KnowledgeResult]:
+def search_knowledge(
+    db: Session,
+    query: str,
+    top_k: int = 5,
+    locale: KnowledgeLocale = "en",
+) -> list[KnowledgeResult]:
     if not query.strip():
         raise ValueError("Knowledge search query must not be empty")
     if not 1 <= top_k <= 10:
         raise ValueError("top_k must be between 1 and 10")
+    if locale not in SUPPORTED_LOCALES:
+        raise ValueError(f"Unsupported knowledge locale: {locale}")
 
-    chunk_count = db.scalar(select(func.count()).select_from(KnowledgeChunk))
+    chunk_count = db.scalar(
+        select(func.count())
+        .select_from(KnowledgeChunk)
+        .where(KnowledgeChunk.source.like(f"{KNOWLEDGE_SOURCE_PREFIX}/%"))
+    )
     if chunk_count == 0:
-        _seed_sample_rules(db)
+        _seed_knowledge_base(db)
 
     query_vector = list(embed_text(query))
-    distance = KnowledgeChunk.embedding.cosine_distance(query_vector)
-    statement = select(KnowledgeChunk).order_by(distance).limit(top_k)
-    chunks = db.scalars(statement).all()
+    statement = select(KnowledgeChunk).where(
+        KnowledgeChunk.source.like(f"{KNOWLEDGE_SOURCE_PREFIX}/{locale}/%")
+    )
+    if db.get_bind().dialect.name == "sqlite":
+        chunks = db.scalars(statement).all()
+        chunks.sort(
+            key=lambda chunk: cosine_similarity(
+                tuple(chunk.embedding),
+                tuple(query_vector),
+            ),
+            reverse=True,
+        )
+        chunks = chunks[:top_k]
+    else:
+        distance = KnowledgeChunk.embedding.cosine_distance(query_vector)
+        chunks = db.scalars(statement.order_by(distance).limit(top_k)).all()
     return [
         KnowledgeResult(
             source=chunk.source,

@@ -74,6 +74,35 @@ strings; responses include the formula and input values used. The 2026 tax
 rules are versioned with their source and effective date in the finance-engine
 package.
 
+Accounting users with the `buxgalter` role can download CSV or Excel templates
+from `GET /accounting/templates/{sales|expenses|inventory}/{csv|xlsx}` and
+upload them through `POST /accounting/import/{sales|expenses|inventory}` using
+the `file` multipart field. Imports validate each row, save valid rows to the
+authenticated user's account, and return rejected row numbers with field error
+codes. CSV and XLSX uploads use the shared file-size and structure limits.
+Business owners can invite accountants with `POST /team/invitations`; the
+invitation link is emailed, expires after seven days, and is accepted by the
+matching authenticated accountant through `POST /team/invitations/accept`.
+The server enforces the versioned plan seat limit across members and pending
+invitations. Owners can list and revoke invitations or accepted memberships
+with `GET /team/invitations` and `DELETE /team/invitations/{invitation_id}`.
+Accountant accounting records are scoped to the linked business and access is
+removed when the owner revokes the membership.
+Business owners can opt in to a weekly digest with
+`GET/PUT /weekly-digest/preferences`. Run `python -m
+finadvisor_api.weekly_digest` from `apps/api` on a weekly schedule; it sends a
+digest only when a current-week financial-management report includes a prepared
+health score and three recommendations, and avoids sending twice in the same
+week. `NOTIFIER_PROVIDER` selects `email` (default), `telegram`, or `disabled`.
+Email digests include a one-click unsubscribe link and standard
+`List-Unsubscribe` headers. For Telegram, configure `TELEGRAM_BOT_TOKEN`,
+`TELEGRAM_BOT_USERNAME`, and a high-entropy `TELEGRAM_WEBHOOK_SECRET`; point the
+bot webhook to `/notifications/telegram/webhook` using Telegram's
+`secret_token` option. Owners can link only a private chat from their settings;
+the one-time link token expires after ten minutes. Telegram also receives
+payment-failure, retry, and subscription-ended alerts when selected and linked.
+Without a bot token, Telegram notifications and linking are disabled.
+
 Business owners can save a plan with `POST /plans/generate-and-save` or its
 streaming counterpart, `POST /plans/generate-and-save/stream`. `PUT
 /plans/{plan_id}` updates the narrative summary and sections, records a new
@@ -154,6 +183,15 @@ invoice events can be retried after checkout data is available. Successful
 payment events must match the stored invoice amount and currency; a later
 failure event cannot downgrade a succeeded payment.
 
+Every account has a unique referral code available from `GET /referrals/me`.
+An eligible account can claim one code with `POST /referrals/claim` before
+making a paid purchase; self-referrals, demo accounts, and existing paying
+customers are rejected. A verified, non-zero first payment creates one reward
+ledger entry for each side. Rewards extend an eligible active subscription;
+otherwise their days remain pending until the beneficiary has a paid
+subscription period. The default is seven days per side and remains a
+`TODO(DECISION D17)` placeholder.
+
 Business owners can retrieve their current subscription and up to 50 recent
 invoices with `GET /billing/summary`. `POST /billing/cancel` schedules
 cancellation at the end of the paid period and retains access through that
@@ -206,24 +244,32 @@ filename; PDF, DOCX, XLSX, and UTF-8 TXT are supported. Uploads are limited to
 archives and workbook iteration are separately bounded. Readiness scores use
 the versioned `finadvisor_api/data/bank_checklist.yaml`; missing criteria get
 AI-generated fixes and draft sections in the requested language. Drafts cannot
-introduce numeric values and invalid provider output is rejected. Configure the
-server-side AI provider as described above when a document is missing criteria.
+introduce numeric values or guaranteed-results wording, and invalid provider
+output is rejected. Extracted document and sector-input text is scrubbed locally
+for common PII patterns before any provider call. Configure the server-side AI
+provider as described above when a document is missing criteria.
 
 The desktop agent API is available at `/agent`: authenticated operators
 can register devices, list their own devices and command history, and queue
-statement-sync commands. Device and command records are persisted; a sync
-command is queued for processing and does not itself read local bank files or
-perform financial calculations.
+statement-sync commands. Business owners can request weekly health checks,
+reviews of their saved competitor observations, and summaries of their
+sanitized customer feedback through `POST /agent/commands`; results are stored
+in owner-scoped command history. Competitor reviews do not perform a live web
+refresh. A statement-sync command is queued for processing and does not itself
+read local bank files or perform financial calculations.
 
 Advisory chat is available at `POST /chat/stream` for authenticated users.
 Requests include the locale, question, and optional prepared finance-engine
 results or conversation ID. The server retrieves relevant knowledge, classifies
 the question intent, and streams an SSE metadata event with the conversation ID,
-intent, and source links before the answer. User and assistant turns are stored
+intent, and source references before the answer. User and assistant turns are stored
 in owner-scoped conversations; use `GET /chat/conversations` to list them and
 `GET /chat/conversations/{id}` to retrieve a conversation. Financial figures
 must come from the supplied prepared calculations, and retrieved material and
-conversation history are treated as untrusted data.
+conversation history are treated as untrusted data. Retrieval uses versioned
+Markdown topics for financial management, pricing, marketing, customer research,
+and competitor analysis in uz/ru/en. Local requirements carry `TODO(VERIFY)`
+until checked against current official sources.
 
 The investor marketplace exposes public, owner-published restaurant listings
 at `GET /marketplace/listings`. Authenticated business owners can publish a
@@ -252,3 +298,28 @@ handles, CSV identity columns, labeled names, and common proper-name patterns
 are scrubbed locally; imported text is not sent to an AI provider. Owners can
 retrieve their original at `GET /feedback/imports/{import_id}/original` and
 the sanitized analysis-ready items at `GET /feedback/imports/{import_id}/items`.
+Owners can analyze an import with `POST /feedback/imports/{import_id}/analyze`,
+providing a locale. Sanitized feedback is classified in bounded batches against
+a fixed theme, sentiment, and request taxonomy with optional free tags. The
+server validates one classification per item and computes all counts, rankings,
+pain points, requests, service/convenience quick wins, and example quotes; AI
+responses cannot supply totals.
+`POST /feedback/imports/{import_id}/improvement-advice` adds product, service,
+pricing, and marketing actions. Each expected effect carries the localized
+`feedbackAdvice.hypothesis` label, a low-cost pilot, and a metric. An optional
+owner-scoped competitor advice report ID permits links only to gaps recorded in
+that report; action ranking is computed from matching feedback theme counts.
+
+Owners can combine their finance, market, competitor, and feedback reports into
+a 90-day plan with `POST /advisor/growth-plans`. Choose `start_business` for
+validation actions followed by launch actions, or `grow_business` for growth
+actions. The API calculates due dates from the supplied start date, and stores
+owner-scoped source IDs, action status, progress notes, and weekly reviews.
+`GET /advisor/growth-plans/{report_id}` retrieves a plan,
+`PATCH /advisor/growth-plans/{report_id}/actions/{action_id}` updates an
+action, and `POST /advisor/growth-plans/{report_id}/weekly-reviews` records a
+Monday review within the plan period. Each report context is size-bounded
+before it is sent to AI. A Business-plan owner can queue an Agent-Synergy task
+with `POST /advisor/growth-plans/{report_id}/agent-synergy`; an optional device
+ID must belong to that owner. Generated prose is treated as hypotheses, not a
+promise or financial/legal advice.

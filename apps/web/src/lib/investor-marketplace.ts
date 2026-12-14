@@ -75,8 +75,3 @@ export function summarizeListings(listings: MarketplaceListing[]) {
   return { totalListings: listings.length };
 }
 
-export function formatMoneyString(value: string): string {
-  const [integer, fraction] = value.split(".");
-  const grouped = integer.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  return fraction ? `${grouped},${fraction}` : grouped;
-}

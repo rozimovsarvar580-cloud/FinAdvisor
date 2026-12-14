@@ -3,7 +3,7 @@ from pathlib import Path
 from alembic import command
 from alembic.config import Config
 from alembic.script import ScriptDirectory
-from sqlalchemy import create_engine, inspect
+from sqlalchemy import create_engine, inspect, text
 
 
 def test_migrations_form_one_chain_and_upgrade_fresh_sqlite(
@@ -21,7 +21,7 @@ def test_migrations_form_one_chain_and_upgrade_fresh_sqlite(
 
     assert sum(revision.down_revision is None for revision in revisions) == 1
     assert all(not isinstance(revision.down_revision, tuple) for revision in revisions)
-    assert script.get_heads() == ["20261210_31"]
+    assert script.get_heads() == ["20261215_35"]
 
     engine = create_engine(f"sqlite:///{database_path.as_posix()}")
     try:
@@ -84,6 +84,20 @@ def test_migrations_form_one_chain_and_upgrade_fresh_sqlite(
             }
             user_columns = {
                 column["name"] for column in inspect(connection).get_columns("users")
+            }
+            user_indexes = {
+                index["name"] for index in inspect(connection).get_indexes("users")
+            }
+            referral_columns = {
+                column["name"]
+                for column in inspect(connection).get_columns("referrals")
+            }
+            referral_indexes = {
+                index["name"] for index in inspect(connection).get_indexes("referrals")
+            }
+            referral_reward_columns = {
+                column["name"]
+                for column in inspect(connection).get_columns("referral_rewards")
             }
             lead_columns = {
                 column["name"]
@@ -168,6 +182,30 @@ def test_migrations_form_one_chain_and_upgrade_fresh_sqlite(
             } <= consent_indexes
             assert "is_demo" in user_columns
             assert {
+                "weekly_digest_opt_in",
+                "weekly_digest_last_sent_at",
+                "telegram_chat_id",
+                "telegram_link_token_hash",
+                "telegram_link_expires_at",
+                "referral_code",
+            } <= user_columns
+            assert "uq_users_telegram_chat_id" in user_indexes
+            assert "uq_users_referral_code" in user_indexes
+            assert {
+                "referrer_user_id",
+                "referred_user_id",
+                "referral_code",
+                "first_paid_invoice_id",
+            } <= referral_columns
+            assert "ix_referrals_referrer_created" in referral_indexes
+            assert {
+                "referral_id",
+                "beneficiary_user_id",
+                "days",
+                "status",
+                "applied_subscription_id",
+            } <= referral_reward_columns
+            assert {
                 "id",
                 "email",
                 "consented",
@@ -235,5 +273,40 @@ def test_migrations_form_one_chain_and_upgrade_fresh_sqlite(
                 "ix_feedback_items_owner_id",
                 "ix_feedback_items_import_created",
             } <= feedback_item_indexes
+    finally:
+        engine.dispose()
+
+
+def test_referral_migration_backfills_existing_users(
+    monkeypatch, tmp_path
+) -> None:
+    api_root = Path(__file__).resolve().parents[1]
+    config = Config(str(api_root / "alembic.ini"))
+    config.set_main_option("script_location", str(api_root / "migrations"))
+    database_path = tmp_path / "existing-user.sqlite"
+    database_url = f"sqlite:///{database_path.as_posix()}"
+    config.set_main_option("sqlalchemy.url", database_url)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+
+    command.upgrade(config, "20261214_34")
+    engine = create_engine(database_url)
+    try:
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "INSERT INTO users "
+                    "(id, email, name, role, auth_provider, email_verified) "
+                    "VALUES ('legacy-user', 'legacy@example.com', 'Legacy User', "
+                    "'tadbirkor', 'credentials', 0)"
+                )
+            )
+        command.upgrade(config, "head")
+
+        with engine.connect() as connection:
+            referral_code = connection.scalar(
+                text("SELECT referral_code FROM users WHERE id = 'legacy-user'")
+            )
+        assert isinstance(referral_code, str)
+        assert len(referral_code) == 12
     finally:
         engine.dispose()

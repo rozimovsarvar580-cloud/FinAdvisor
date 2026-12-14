@@ -40,13 +40,16 @@ const sectors = [
   }
 ];
 
-function renderWizard(locale: "en" | "ru" | "uz" = "en") {
+function renderWizard(
+  locale: "en" | "ru" | "uz" = "en",
+  initialSectorId?: string
+) {
   return render(
     <NextIntlClientProvider
       locale={locale}
       messages={messages[locale] as unknown as AbstractIntlMessages}
     >
-      <SectorPlanWizard onGenerated={vi.fn()} />
+      <SectorPlanWizard initialSectorId={initialSectorId} onGenerated={vi.fn()} />
     </NextIntlClientProvider>
   );
 }
@@ -99,6 +102,18 @@ describe("sector-aware plan wizard", () => {
       "A neighborhood repair service"
     );
     expect(retail).toBeTruthy();
+  });
+
+  it("preselects a sector passed from a sector landing page", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(sectors)));
+
+    renderWizard("en", "retail_shop");
+
+    expect(
+      (await screen.findByRole("button", { name: "Retail shop" })).getAttribute(
+        "aria-pressed"
+      )
+    ).toBe("true");
   });
 
   it("builds revenue, team, and costs from the sector and saves custom entries", async () => {

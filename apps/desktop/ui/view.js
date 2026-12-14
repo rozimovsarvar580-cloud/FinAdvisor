@@ -80,9 +80,20 @@ function renderAccountingWorkspace(locale, businessType, activeScreen, busy) {
 export function renderDashboard(dashboard, locale = "uz", busy = false, syncStatus = { online: true, queued: 0 }, chat = { messages: [], busy: false }, businessType = "goods", accountingScreen = "inventory") {
   const t = getMessages(locale);
   const translateStatus = (status) =>
-    ({ registered: t.registered, queued: t.queued })[status] ?? status;
+    ({
+      registered: t.registered,
+      queued: t.queued,
+      running: t.running,
+      completed: t.completed,
+      failed: t.failed
+    })[status] ?? status;
   const translateCommand = (name) =>
-    ({ sync_statement: t.syncStatement })[name] ?? name;
+    ({
+      sync_statement: t.syncStatement,
+      weekly_health_check: t.weeklyHealthCheck,
+      competitor_update: t.competitorUpdate,
+      customer_feedback_summary: t.customerFeedbackSummary
+    })[name] ?? name;
   const devices = dashboard.devices.length
     ? dashboard.devices
         .map(
@@ -107,10 +118,23 @@ export function renderDashboard(dashboard, locale = "uz", busy = false, syncStat
               <td>${escapeHtml(translateCommand(command.name))}</td>
               <td>${escapeHtml(translateStatus(command.status))}</td>
               <td>${escapeHtml(command.created_at)}</td>
+              <td><pre class="command-result">${escapeHtml(command.result?.trim() || t.noResult)}</pre></td>
             </tr>`
         )
         .join("")
-    : `<tr><td colspan="3" class="empty-state">${escapeHtml(t.noCommands)}</td></tr>`;
+    : `<tr><td colspan="4" class="empty-state">${escapeHtml(t.noCommands)}</td></tr>`;
+  const advisorActions = [
+    ["weekly_health_check", t.weeklyHealthCheck],
+    ["competitor_update", t.competitorUpdate],
+    ["customer_feedback_summary", t.customerFeedbackSummary]
+  ]
+    .map(
+      ([name, label]) => `
+        <button class="button button-secondary" data-advisor-command="${name}" type="button" ${busy ? "disabled" : ""}>
+          ${escapeHtml(busy ? t.loading : label)}
+        </button>`
+    )
+    .join("");
 
   return `
     ${renderAccountingWorkspace(locale, businessType, accountingScreen, busy)}
@@ -124,6 +148,10 @@ export function renderDashboard(dashboard, locale = "uz", busy = false, syncStat
         <input id="chat-message" name="message" maxlength="4000" required placeholder="${escapeHtml(t.chatPlaceholder)}" ${chat.busy ? "disabled" : ""} />
         <button class="button" type="submit" ${chat.busy ? "disabled" : ""}>${escapeHtml(chat.busy ? t.chatSending : t.chatSend)}</button>
       </form>
+    </section>
+    <section class="panel" aria-labelledby="advisor-commands-title">
+      <div class="section-heading"><h2 id="advisor-commands-title">${escapeHtml(t.advisorCommands)}</h2></div>
+      <div class="advisor-command-actions">${advisorActions}</div>
     </section>
     <p class="sync-status" role="status">${escapeHtml(syncStatus.online ? t.syncOnline : t.syncOffline)} · ${escapeHtml(t.queuedRecords)}: ${Number(syncStatus.queued) || 0}</p>
     <section class="panel">
@@ -139,7 +167,7 @@ export function renderDashboard(dashboard, locale = "uz", busy = false, syncStat
       <div class="section-heading"><h2>${escapeHtml(t.commands)}</h2></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>${escapeHtml(t.command)}</th><th>${escapeHtml(t.status)}</th><th>${escapeHtml(t.createdAt)}</th></tr></thead>
+          <thead><tr><th>${escapeHtml(t.command)}</th><th>${escapeHtml(t.status)}</th><th>${escapeHtml(t.createdAt)}</th><th>${escapeHtml(t.result)}</th></tr></thead>
           <tbody>${commands}</tbody>
         </table>
       </div>

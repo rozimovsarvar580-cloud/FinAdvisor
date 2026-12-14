@@ -1,6 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from finadvisor_api import calculations
+from finadvisor_api.ai_client import AIClientError
 from finadvisor_api.auth import get_current_user
 from finadvisor_api.main import app
 from finadvisor_api.models import User
@@ -151,3 +153,65 @@ def test_tax_comparison_marks_unverified_rules_as_estimates() -> None:
     regimes = response.json()["result"]["regimes"]
     assert all(regime["verified"] is False for regime in regimes)
     assert all(regime["verified_by"] is None for regime in regimes)
+
+
+def test_explain_endpoint_only_rephrases_supplied_finance_engine_values(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    prompts: list[str] = []
+    contexts: list[dict[str, object]] = []
+
+    async def rephrase(
+        prompt: str, context: dict[str, object]
+    ) -> str:
+        prompts.append(prompt)
+        contexts.append(context)
+        return "The result uses your supplied cash flow and debt service."
+
+    monkeypatch.setattr(calculations, "generate", rephrase)
+    response = client.post(
+        "/calc/explain",
+        json={
+            "locale": "en",
+            "formula": "DSCR = annual_operating_cash_flow / annual_debt_service",
+            "inputs": {
+                "annual_operating_cash_flow": "120000",
+                "annual_debt_service": "100000",
+            },
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "text": "The result uses your supplied cash flow and debt service."
+    }
+    assert "Do not calculate" in prompts[0]
+    assert "untrusted data" in prompts[0]
+    assert contexts == [
+        {
+            "locale": "en",
+            "formula": "DSCR = annual_operating_cash_flow / annual_debt_service",
+            "inputs": {
+                "annual_operating_cash_flow": "120000",
+                "annual_debt_service": "100000",
+            },
+        }
+    ]
+
+
+def test_explain_endpoint_reports_unavailable_ai_provider(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def unavailable(
+        _prompt: str, _context: dict[str, object]
+    ) -> str:
+        raise AIClientError("provider unavailable")
+
+    monkeypatch.setattr(calculations, "generate", unavailable)
+    response = client.post(
+        "/calc/explain",
+        json={"locale": "en", "formula": "a = b", "inputs": {"b": "12"}},
+    )
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "calc.ai_unavailable"
