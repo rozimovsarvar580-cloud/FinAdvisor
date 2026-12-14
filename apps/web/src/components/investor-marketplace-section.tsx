@@ -9,9 +9,9 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
+import { formatMoney } from "@/lib/format";
 import {
   filterListings,
-  formatMoneyString,
   paginateListings,
   summarizeListings,
   type ListingStage,
@@ -446,7 +446,7 @@ export function InvestorMarketplaceSection() {
                     {t("deal.ownerFundingTarget")}
                   </p>
                   <p className="mt-1 font-semibold">
-                    {formatMoneyString(listing.funding_target)} {listing.currency}
+                    {formatMoney(listing.funding_target, listing.currency, locale)}
                   </p>
                 </div>
                 <div className="mt-5">

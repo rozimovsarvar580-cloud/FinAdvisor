@@ -20,6 +20,7 @@ from finadvisor_api.database import get_db
 from finadvisor_api.models import AdvisorReport as AdvisorReportRecord
 from finadvisor_api.models import Competitor, User
 from finadvisor_api.research import is_public_research_url
+from finadvisor_api.safety import contains_guarantee_language
 from finadvisor_api.schemas import AdvisorReportResponse, AdvisorSource
 
 router = APIRouter(prefix="/advisor/competitors", tags=["advisor"])
@@ -510,6 +511,11 @@ def _parse_advice(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="advisor.competitor_advice_invalid",
         ) from error
+    if contains_guarantee_language(draft.model_dump(mode="python")):
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="advisor.competitor_advice_invalid",
+        )
     record_map = {record.id: record for record in records}
     return (
         _gap_analysis_items(

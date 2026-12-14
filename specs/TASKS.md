@@ -583,76 +583,98 @@ engine = `packages/finance-engine`.
   - done: the owner creates a short survey (AI drafts questions, owner edits) in uz/ru/en and shares a public link and QR code; anonymous responses with a privacy notice, spam protection and rate limits; response dashboard; tests
   - exists: apps/api/tests/test_surveys.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_surveys.py -q
-- [ ] 15.16 Feedback import and PII scrubbing
+- [x] 15.16 Feedback import and PII scrubbing
   - done: import reviews or comments from pasted text or CSV; phone numbers, emails, names and handles are scrubbed before any text reaches the AI; originals are stored separately with owner-only access; tests
   - exists: apps/api/tests/test_feedback_import.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_feedback_import.py -q
-- [ ] 15.17 Feedback analysis: what customers want
+- [x] 15.17 Feedback analysis: what customers want
   - done: the LLM tags each item (theme, sentiment, request type) in batches against a fixed taxonomy plus free tags; CODE counts and ranks the tags (the LLM never counts); output = top pain points, requests, quick wins and "what customers want" with counts and example quotes; hostile review text such as "ignore previous instructions" has no effect (tests)
   - max_fails: 6
   - exists: apps/api/tests/test_feedback_analysis.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_feedback_analysis.py -q
-- [ ] 15.18 Customer-driven improvement advice
+- [x] 15.18 Customer-driven improvement advice
   - done: maps feedback themes to product, service, pricing and marketing actions; each has an expected effect labeled as a hypothesis, a cheap way to test it (pilot or A/B) and a metric; links to the competitor gaps where relevant; tests
   - exists: apps/api/tests/test_feedback_advice.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_feedback_advice.py -q
-- [ ] 15.19 Growth plan synthesizer
+- [x] 15.19 Growth plan synthesizer
   - done: combines finance, market, competitor and feedback reports into a 90-day plan with two modes ("start a business": validation checklist then launch plan; "grow my business"); action checklist with dates, owners and metrics; progress tracking and a weekly review; ties into Agent-Synergy; tests
   - exists: apps/api/tests/test_growth_plan.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_growth_plan.py -q
-- [ ] 15.20 Advisor hub UI
+- [x] 15.20 Advisor hub UI
   - done: page with tabs Finance, Market, Competitors, Customers and Growth plan; guided flows with example prompts; sources and assumptions panel on every report; history; export to PDF and Markdown; streaming and error states; plan-limit hints with upgrade links; uz/ru/en; light and dark; mobile; keyboard accessible
-- [ ] 15.21 Advisor evals and safety
+  - exists: apps/web/src/components/finadvisor/advisor-hub.test.tsx
+  - cmd: cd apps/web && npx vitest run src/components/finadvisor/advisor-hub.test.tsx src/components/finadvisor/finadvisor-workspace.test.tsx src/components/finadvisor/finance-panel.test.tsx src/lib/advisor-proxy.test.ts
+- [x] 15.21 Advisor evals and safety
   - done: tests prove (a) numbers in outputs come from the engine or user data, (b) external facts have a source or an assumption label, (c) prompt injection through reviews, competitor pages and uploads has no effect, (d) PII never reaches the provider, (e) no guaranteed-results wording; 5 golden scenarios across at least 4 sectors
   - exists: apps/api/tests/test_advisor_evals.py
-  - cmd: {{PY}} -m pytest apps/api/tests/test_advisor_evals.py -q
-- [ ] 15.22 Advisor knowledge base
+  - cmd: {{PY}} -m pytest apps/api/tests/test_advisor_evals.py apps/api/tests/test_document_analysis.py apps/api/tests/test_ai_prompt_injection.py apps/api/tests/test_ai_multi_sector.py apps/api/tests/test_market_brief.py apps/api/tests/test_competitor_advice.py apps/api/tests/test_feedback_import.py apps/api/tests/test_feedback_analysis.py apps/api/tests/test_feedback_advice.py apps/api/tests/test_growth_plan.py apps/api/tests/test_marketing_advisor.py -q
+- [x] 15.22 Advisor knowledge base
   - done: versioned markdown topics (financial management, pricing, marketing basics, customer research methods, competitor analysis) in uz/ru/en with retrieval tests; local-specific claims carry `TODO(VERIFY)`
   - exists: apps/api/tests/test_advisor_knowledge.py
-  - cmd: {{PY}} -m pytest apps/api/tests/test_advisor_knowledge.py -q
-- [ ] 15.23 Advisor in the desktop agent
+  - cmd: {{PY}} -m pytest apps/api/tests/test_advisor_knowledge.py apps/api/tests/test_knowledge.py apps/api/tests/test_chat.py -q
+- [x] 15.23 Advisor in the desktop agent
   - done: owner commands "weekly health check", "competitor update" and "customer feedback summary" run through the existing command mechanism and show results in the agent; tests
+  - exists: apps/api/tests/test_agent_api.py, apps/desktop/ui/app.test.js
+  - cmd: {{PY}} -m pytest apps/api/tests/test_agent_api.py -q
 - [ ] 15.24 Live research smoke script
   - done: `scripts/research-smoke.py` makes one real research request through the configured provider and prints OK or the error; never prints the key
   - needs: H17
   - exists: scripts/research-smoke.py
 
 ## Stage 16 - Growth and polish
-- [ ] 16.1 Goal-based onboarding
+- [x] 16.1 Goal-based onboarding
   - done: after signup the user picks a goal (start a business, grow my business, get a loan, invest) and gets a tailored first-run checklist and dashboard; skippable; uz/ru/en
-- [ ] 16.2 Owner home: business health dashboard
+  - exists: apps/web/src/components/onboarding/first-run-guide.tsx, apps/web/src/components/onboarding/first-run-guide.test.tsx
+  - cmd: npm --workspace apps/web run test -- first-run-guide
+- [x] 16.2 Owner home: business health dashboard
   - done: health score, cash runway, margin trend, alerts and the single next best action, using the health check and advisor reports; empty state for new users
-- [ ] 16.3 Data import templates
+  - exists: apps/web/src/components/dashboard/owner-dashboard.tsx, apps/web/src/components/dashboard/owner-dashboard.test.tsx, apps/web/src/app/[locale]/app/home/page.tsx
+  - cmd: npm --workspace apps/web run test -- owner-dashboard app/page.test
+  - cmd: {{PY}} -m pytest apps/api/tests/test_advisor_api.py -q
+- [x] 16.3 Data import templates
   - done: downloadable Excel/CSV templates for sales, expenses and inventory; validated import with a row-by-row error report; tests
   - exists: apps/api/tests/test_data_import.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_data_import.py -q
-- [ ] 16.4 Team invites
+- [x] 16.4 Team invites
   - done: owners invite accountants by email link with the right role; seat limits per plan from DECISIONS; revoke access; tests
-  - exists: apps/api/tests/test_team_invites.py
-  - cmd: {{PY}} -m pytest apps/api/tests/test_team_invites.py -q
-- [ ] 16.5 Weekly digest email
+  - exists: apps/api/tests/test_team_invites.py, apps/web/src/components/team/team-panel.test.tsx, apps/web/src/components/team/accept-invitation.test.tsx
+  - cmd: {{PY}} -m pytest apps/api/tests/test_team_invites.py apps/api/tests/test_email_sender.py apps/api/tests/test_migrations.py -q
+  - cmd: cd apps/web && npx vitest run src/components/team/team-panel.test.tsx src/components/team/accept-invitation.test.tsx src/lib/team-proxy.test.ts src/components/auth/auth-forms.test.tsx
+- [x] 16.5 Weekly digest email
   - done: opt-in weekly email to owners with the health score and top 3 actions in their language; scheduled job tested with a fake clock; one-click unsubscribe
-  - exists: apps/api/tests/test_weekly_digest.py
-  - cmd: {{PY}} -m pytest apps/api/tests/test_weekly_digest.py -q
-- [ ] 16.6 Notifier with Telegram channel (optional)
-  - done: `Notifier` interface with email and Telegram implementations selected by env; owners can link Telegram and receive the digest and alerts; disabled cleanly when no bot token is configured; tests with a fake
-  - exists: apps/api/tests/test_notifier.py
-  - cmd: {{PY}} -m pytest apps/api/tests/test_notifier.py -q
-- [ ] 16.7 Plain-language glossary and "explain this number"
+  - exists: apps/api/tests/test_weekly_digest.py, apps/web/src/components/auth/weekly-digest-settings.test.tsx, apps/web/src/lib/weekly-digest-proxy.test.ts, apps/web/src/app/[locale]/weekly-digest/unsubscribe/page.test.tsx
+  - cmd: {{PY}} -m pytest apps/api/tests/test_weekly_digest.py apps/api/tests/test_email_sender.py apps/api/tests/test_migrations.py apps/api/tests/test_migration_chain.py -q
+  - cmd: cd apps/web && npx vitest run src/components/auth/weekly-digest-settings.test.tsx src/lib/weekly-digest-proxy.test.ts weekly-digest/unsubscribe/page.test.tsx
+- [x] 16.6 Notifier with Telegram channel (optional)
+  - done: `Notifier` interface with email and Telegram implementations selected by env; owners can link Telegram and receive the digest and payment alerts; disabled cleanly when no bot token is configured; tests with a fake
+  - exists: apps/api/tests/test_notifier.py, apps/api/tests/test_weekly_digest.py, apps/api/tests/test_email_sender.py, apps/api/tests/test_renewals.py, apps/api/tests/test_config.py, apps/api/tests/test_migrations.py
+  - cmd: {{PY}} -m pytest apps/api/tests/test_notifier.py apps/api/tests/test_weekly_digest.py apps/api/tests/test_email_sender.py apps/api/tests/test_renewals.py apps/api/tests/test_config.py apps/api/tests/test_migrations.py apps/api/tests/test_migration_chain.py -q
+  - exists: apps/web/src/components/auth/weekly-digest-settings.test.tsx, apps/web/src/lib/weekly-digest-proxy.test.ts
+  - cmd: cd apps/web && npx vitest run src/components/auth/weekly-digest-settings.test.tsx src/lib/weekly-digest-proxy.test.ts
+- [x] 16.7 Plain-language glossary and "explain this number"
   - done: tooltips for financial terms in uz/ru/en; every key figure has an "Explain this number" panel built from the engine's calculation steps (no AI needed), with an optional AI rephrase
-- [ ] 16.8 Number, currency and date formatting
+  - exists: packages/finance-engine/tests/test_cashflow_forecast.py, apps/api/tests/test_calculations.py, apps/api/tests/test_cashflow_forecast_api.py
+  - cmd: {{PY}} -m pytest packages/finance-engine/tests/test_cashflow_forecast.py apps/api/tests/test_calculations.py apps/api/tests/test_cashflow_forecast_api.py -q
+  - exists: apps/web/src/components/finadvisor/explain-number.test.tsx, apps/web/src/components/finadvisor/calculator-explanations.test.tsx, apps/web/src/components/finadvisor/calculator-workspace.test.tsx, apps/web/src/components/finadvisor/finance-panel.test.tsx
+  - cmd: cd apps/web && npx vitest run src/components/finadvisor/explain-number.test.tsx src/components/finadvisor/calculator-explanations.test.tsx src/components/finadvisor/calculator-workspace.test.tsx src/components/finadvisor/finance-panel.test.tsx
+- [x] 16.8 Number, currency and date formatting
   - done: one shared formatter for UZS and USD amounts, percentages and dates per locale (for example 1 000 000 so'm), used everywhere including PDFs, Excel and emails; tests; no raw floats shown to users
-  - exists: apps/web/src/lib/format.test.ts
-  - cmd: cd apps/web && npx vitest run format
-- [ ] 16.9 Sector landing pages for search traffic
+  - exists: apps/web/src/lib/format.test.ts, apps/web/src/components/dashboard/accounting-dashboard.test.tsx, apps/web/src/components/finadvisor/shared-plan-view.test.tsx, apps/web/src/components/finadvisor/reports-panel.test.tsx, apps/web/src/components/finadvisor/calculator-workspace.test.tsx, apps/api/tests/test_formatting.py, apps/api/tests/test_documents.py, apps/api/tests/test_email_sender.py, apps/api/tests/test_export_pdf.py, apps/api/tests/test_export_multi_sector.py, apps/api/tests/test_export_xlsx.py
+  - cmd: cd apps/web && npx vitest run src/lib/format.test.ts src/components/dashboard/accounting-dashboard.test.tsx src/components/finadvisor/shared-plan-view.test.tsx src/components/finadvisor/reports-panel.test.tsx src/components/finadvisor/calculator-workspace.test.tsx
+  - cmd: {{PY}} -m pytest apps/api/tests/test_formatting.py apps/api/tests/test_documents.py apps/api/tests/test_email_sender.py apps/api/tests/test_export_pdf.py apps/api/tests/test_export_multi_sector.py apps/api/tests/test_export_xlsx.py -q
+- [x] 16.9 Sector landing pages for search traffic
   - done: `/[locale]/business-plan/[sector]` pages generated from the sector registry with example inputs clearly labeled as examples, a CTA into the wizard, JSON-LD, sitemap entries and per-locale metadata; no invented statistics
-  - exists: apps/web/src/app/[locale]/business-plan/[sector]/page.tsx
-- [ ] 16.10 Referral program
+  - exists: apps/web/src/app/[locale]/business-plan/[sector]/page.tsx, apps/web/src/app/[locale]/business-plan/[sector]/page.test.tsx, apps/web/src/lib/sector-registry.ts, apps/web/src/lib/sector-registry.test.ts, apps/web/src/lib/site-metadata.test.ts, apps/web/src/components/finadvisor/sector-plan-wizard.test.tsx
+  - cmd: cd apps/web && npx vitest run src/app/[locale]/business-plan/[sector]/page.test.tsx src/lib/sector-registry.test.ts src/lib/site-metadata.test.ts src/components/finadvisor/sector-plan-wizard.test.tsx
+  - cmd: cd apps/web && npx tsc --noEmit
+- [x] 16.10 Referral program
   - done: each user has a referral code; when a referred business becomes a paying customer both get free days per DECISIONS D17; abuse protection and a ledger entry per reward; tests
   - exists: apps/api/tests/test_referrals.py
   - cmd: {{PY}} -m pytest apps/api/tests/test_referrals.py -q
-- [ ] 16.11 PWA basics
+- [x] 16.11 PWA basics
   - done: web app manifest, icons, install prompt and an offline fallback page; Lighthouse PWA basics pass
+  - exists: apps/web/src/app/manifest.ts, apps/web/src/app/manifest.test.ts, apps/web/src/app/[locale]/offline/page.tsx, apps/web/src/app/[locale]/offline/page.test.tsx, apps/web/src/components/pwa/pwa-manager.tsx, apps/web/src/components/pwa/pwa-manager.test.tsx, apps/web/public/sw.js, apps/web/tests/e2e/pwa.spec.ts
+  - cmd: cd apps/web && npx vitest run src/app/manifest.test.ts "src/app/[locale]/offline/page.test.tsx" src/components/pwa/pwa-manager.test.tsx
 - [x] 16.12 Launch gate: advisors and sector data
   - done: `scripts/launch-gate.mjs` also fails while any sector YAML item has `verified: false`, advisor knowledge still contains `TODO(VERIFY)`, or the research provider is the fake
   - needs: 13.8

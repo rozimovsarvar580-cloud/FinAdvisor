@@ -42,6 +42,8 @@ class BudgetVsActualResult:
     profit_variance: Decimal
     revenue_favorable: bool
     expenses_favorable: bool
+    formula: str
+    inputs: dict[str, str]
 
 
 @dataclass(frozen=True)
@@ -75,6 +77,8 @@ class CashFlowForecastResult:
     best: CashFlowScenario
     expected: CashFlowScenario
     worst: CashFlowScenario
+    formula: str
+    inputs: dict[str, str]
 
 
 def calculate_budget_vs_actual(data: BudgetVsActualInput) -> BudgetVsActualResult:
@@ -120,6 +124,16 @@ def calculate_budget_vs_actual(data: BudgetVsActualInput) -> BudgetVsActualResul
         profit_variance=profit_variance,
         revenue_favorable=revenue_variance >= ZERO,
         expenses_favorable=expense_variance <= ZERO,
+        formula=(
+            "revenue_variance = actual_revenue - planned_revenue; "
+            "profit = revenue - expenses; profit_variance = actual_profit - planned_profit"
+        ),
+        inputs={
+            "planned_revenue": format(planned_revenue, "f"),
+            "actual_revenue": format(actual_revenue, "f"),
+            "planned_expenses": format(planned_expenses, "f"),
+            "actual_expenses": format(actual_expenses, "f"),
+        },
     )
 
 
@@ -173,6 +187,17 @@ def calculate_cashflow_forecast(data: CashFlowForecastInput) -> CashFlowForecast
         best=scenario("best", best_revenue / ONE_HUNDRED, best_expense / ONE_HUNDRED),
         expected=scenario("expected", Decimal(1), Decimal(1)),
         worst=scenario("worst", worst_revenue / ONE_HUNDRED, worst_expense / ONE_HUNDRED),
+        formula=(
+            "net_cash_flow = revenue - expenses; "
+            "closing_cash = opening_cash + net_cash_flow"
+        ),
+        inputs={
+            "opening_cash": format(opening, "f"),
+            "weekly_revenue": format(weekly_revenue, "f"),
+            "weekly_expenses": format(weekly_expenses, "f"),
+            "revenue_sensitivity_percent": format(revenue_sensitivity, "f"),
+            "expense_sensitivity_percent": format(expense_sensitivity, "f"),
+        },
     )
 
 

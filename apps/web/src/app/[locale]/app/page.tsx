@@ -23,8 +23,10 @@ export default function AppIndexClient({ params }: { params: { locale: string } 
       ? session.data?.user.role
       : undefined;
     const destination =
-      role === "buxgalter"
-        ? "/accounting"
+      role === "tadbirkor"
+        ? "/app/home"
+        : role === "buxgalter"
+          ? "/accounting"
         : role === "investor"
           ? "/investors"
           : role === "admin"

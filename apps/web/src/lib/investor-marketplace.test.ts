@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   filterListings,
-  formatMoneyString,
   paginateListings,
   summarizeListings,
   type MarketplaceListing
@@ -75,9 +74,3 @@ describe("summarizeListings", () => {
   });
 });
 
-describe("formatMoneyString", () => {
-  it("groups integer and fractional digits without converting to floating point", () => {
-    expect(formatMoneyString("1250000000.50")).toBe("1 250 000 000,50");
-    expect(formatMoneyString("250000000")).toBe("250 000 000");
-  });
-});

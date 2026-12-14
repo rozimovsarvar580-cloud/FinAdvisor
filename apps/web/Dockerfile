@@ -9,6 +9,7 @@ FROM node:20-alpine AS build
 WORKDIR /app
 COPY --from=build-dependencies /app/node_modules ./node_modules
 COPY apps/web ./
+COPY packages/finance-engine/src/finance_engine/sectors.yaml ./src/data/sectors.yaml
 ARG NEXT_PUBLIC_API_URL
 ARG NEXT_PUBLIC_SITE_URL
 ENV NEXT_TELEMETRY_DISABLED=1 \

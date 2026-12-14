@@ -146,6 +146,159 @@ def test_owner_commands_execute_and_return_persisted_results(client: TestClient,
     assert "accounting_report" in seen["context"]
 
 
+def test_advisor_commands_use_owner_data_and_persist_summaries(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from datetime import UTC, datetime
+
+    from finadvisor_api import agent
+    from finadvisor_api.models import (
+        AccountingRecord,
+        Competitor,
+        FeedbackImport,
+        FeedbackItem,
+    )
+
+    owner_headers = register_user(client, "advisor-owner@example.com")
+    register_user(client, "advisor-other@example.com")
+    with client.app.state.test_session_factory() as db:
+        owner = db.scalar(select(User).where(User.email == "advisor-owner@example.com"))
+        other = db.scalar(select(User).where(User.email == "advisor-other@example.com"))
+        assert owner is not None
+        assert other is not None
+        today = datetime.now(UTC).date().isoformat()
+        db.add_all(
+            [
+                AccountingRecord(
+                    id="advisor-owner-sale",
+                    owner_id=owner.id,
+                    resource="sales",
+                    client_id="owner-sale",
+                    data={"date": today, "amount": "100000"},
+                ),
+                AccountingRecord(
+                    id="advisor-other-sale",
+                    owner_id=other.id,
+                    resource="sales",
+                    client_id="other-sale",
+                    data={"date": today, "amount": "900000"},
+                ),
+                Competitor(
+                    id="advisor-owner-competitor",
+                    owner_id=owner.id,
+                    name="Alpha Business",
+                    url="https://example.com/alpha",
+                    location="Tashkent",
+                    offer="Published offer",
+                    notes="Source notes for the owner competitor.",
+                    price_points=[],
+                    strengths=[],
+                    weaknesses=[],
+                    source_refs=[],
+                ),
+                Competitor(
+                    id="advisor-other-competitor",
+                    owner_id=other.id,
+                    name="Other Business",
+                    url="https://example.com/other",
+                    location="Tashkent",
+                    offer="Other offer",
+                    notes="Must not be included.",
+                    price_points=[],
+                    strengths=[],
+                    weaknesses=[],
+                    source_refs=[],
+                ),
+                FeedbackImport(
+                    id="advisor-owner-feedback",
+                    owner_id=owner.id,
+                    source_format="text",
+                    original_content="Owner feedback",
+                ),
+                FeedbackItem(
+                    id="advisor-owner-feedback-item",
+                    import_id="advisor-owner-feedback",
+                    owner_id=owner.id,
+                    sanitized_text="Customers asked for clearer service updates.",
+                ),
+                FeedbackImport(
+                    id="advisor-other-feedback",
+                    owner_id=other.id,
+                    source_format="text",
+                    original_content="Other feedback",
+                ),
+                FeedbackItem(
+                    id="advisor-other-feedback-item",
+                    import_id="advisor-other-feedback",
+                    owner_id=other.id,
+                    sanitized_text="Other owner's private feedback.",
+                ),
+            ]
+        )
+        db.commit()
+
+    captures: list[tuple[str, dict[str, object]]] = []
+
+    async def fake_generate(prompt: str, context: dict[str, object]) -> str:
+        captures.append((prompt, context))
+        return "Summary of the supplied owner data."
+
+    monkeypatch.setattr(agent, "generate", fake_generate)
+
+    responses = [
+        client.post(
+            "/agent/commands",
+            headers=owner_headers,
+            json={"name": "weekly_health_check", "locale": "en"},
+        ),
+        client.post(
+            "/agent/commands",
+            headers=owner_headers,
+            json={"name": "competitor_update", "locale": "en"},
+        ),
+        client.post(
+            "/agent/commands",
+            headers=owner_headers,
+            json={"name": "customer_feedback_summary", "locale": "en"},
+        ),
+    ]
+
+    assert all(response.status_code == 201 for response in responses)
+    assert all(response.json()["status"] == "completed" for response in responses)
+    assert all(
+        response.json()["result"] == "Summary of the supplied owner data."
+        for response in responses
+    )
+    weekly_context = captures[0][1]
+    accounting_report = weekly_context["accounting_report"]
+    assert isinstance(accounting_report, dict)
+    assert accounting_report["period"] == "week"
+    assert accounting_report["revenue"] == "100000.00"
+    competitor_context = captures[1][1]
+    competitor_data = competitor_context["saved_competitors"]
+    assert isinstance(competitor_data, list)
+    assert len(competitor_data) == 1
+    assert isinstance(competitor_data[0], dict)
+    assert competitor_data[0]["url"] == "https://example.com/alpha"
+    assert "untrusted data" in captures[1][0]
+    feedback_context = captures[2][1]
+    assert feedback_context["item_count"] == 1
+    feedback_items = feedback_context["feedback_items"]
+    assert isinstance(feedback_items, list)
+    assert isinstance(feedback_items[0], dict)
+    assert feedback_items[0]["text"] == "Customers asked for clearer service updates."
+    assert "Other owner's private feedback." not in str(captures)
+
+    history = client.get("/agent/commands", headers=owner_headers).json()["items"]
+    assert {item["name"] for item in history} == {
+        "weekly_health_check",
+        "competitor_update",
+        "customer_feedback_summary",
+    }
+    assert all(item["result"] == "Summary of the supplied owner data." for item in history)
+
+
 def test_accountant_cannot_issue_owner_commands(client: TestClient) -> None:
     headers = register_user(client, "accountant-command@example.com", role="buxgalter")
     response = client.post("/agent/commands", headers=headers, json={"name": "generate_report"})

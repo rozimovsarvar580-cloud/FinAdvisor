@@ -3,8 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   buildMetadata,
   buildProductStructuredData,
+  buildSectorMetadata,
+  buildSectorStructuredData,
   buildSitemapEntries
 } from "./site-metadata";
+import { getSectorRegistry } from "./sector-registry";
 
 describe("buildMetadata", () => {
   it("includes locale-specific canonical metadata and alternates", () => {
@@ -31,9 +34,32 @@ describe("buildProductStructuredData", () => {
   });
 });
 
+describe("sector landing metadata", () => {
+  it("provides localized canonical metadata and page structured data", () => {
+    const metadata = buildSectorMetadata("ru", "retail_shop", "Розничный магазин");
+    const data = buildSectorStructuredData(
+      "ru",
+      "retail_shop",
+      "Розничный магазин"
+    );
+
+    expect(metadata.alternates?.canonical).toContain(
+      "/ru/business-plan/retail_shop"
+    );
+    expect(metadata.alternates?.languages?.en).toContain(
+      "/en/business-plan/retail_shop"
+    );
+    expect(metadata.description).toContain("Розничный магазин");
+    expect(data["@type"]).toBe("WebPage");
+    expect(data.inLanguage).toBe("ru");
+    expect(data.breadcrumb["@type"]).toBe("BreadcrumbList");
+  });
+});
+
 describe("buildSitemapEntries", () => {
   it("returns one sitemap entry per locale and route", () => {
-    const entries = buildSitemapEntries();
+    const sectors = getSectorRegistry();
+    const entries = buildSitemapEntries(sectors.map(({ id }) => id));
 
     expect(entries.length).toBeGreaterThan(6);
     expect(entries.some((entry) => entry.url.includes("/uz/"))).toBe(true);
@@ -41,5 +67,10 @@ describe("buildSitemapEntries", () => {
     expect(entries.some((entry) => entry.url.includes("/en/changelog"))).toBe(true);
     expect(entries.some((entry) => entry.url.includes("/uz/status"))).toBe(true);
     expect(entries.some((entry) => entry.url.includes("/ru/investor"))).toBe(true);
+    for (const sector of sectors) {
+      expect(entries.some((entry) =>
+        entry.url.includes(`/en/business-plan/${sector.id}`)
+      )).toBe(true);
+    }
   });
 });

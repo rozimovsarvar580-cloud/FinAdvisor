@@ -2,14 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Card } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
-import {
-  formatMoneyString,
-  type MarketplaceListingDetail
-} from "@/lib/investor-marketplace";
+import { formatMoney } from "@/lib/format";
+import { type MarketplaceListingDetail } from "@/lib/investor-marketplace";
 
 const calculationKeys = [
   "monthly_revenue",
@@ -39,6 +37,7 @@ export function InvestorMarketplaceListing({
 }) {
   const t = useTranslations("marketplace");
   const reports = useTranslations("finadvisor.reports");
+  const locale = useLocale();
   const [listing, setListing] = useState<ListingDetailResponse>();
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -120,7 +119,7 @@ export function InvestorMarketplaceListing({
             {t("deal.ownerFundingTarget")}
           </p>
           <p className="mt-1 text-xl font-semibold">
-            {formatMoneyString(listing.funding_target)} {listing.currency}
+            {formatMoney(listing.funding_target, listing.currency, locale)}
           </p>
         </div>
       </Card>

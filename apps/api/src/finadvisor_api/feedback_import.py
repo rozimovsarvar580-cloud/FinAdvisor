@@ -1,6 +1,5 @@
 import csv
 import io
-import re
 from datetime import datetime
 from typing import Annotated, Literal
 
@@ -14,6 +13,7 @@ from finadvisor_api.advisor import _require_owner
 from finadvisor_api.auth import get_current_user
 from finadvisor_api.database import get_db
 from finadvisor_api.models import FeedbackImport, FeedbackItem, User
+from finadvisor_api.pii_scrubbing import PII_COLUMN_TYPES, scrub_pii_text
 
 router = APIRouter(prefix="/feedback", tags=["feedback"])
 
@@ -21,48 +21,8 @@ MAX_IMPORT_CHARS = 250_000
 MAX_FEEDBACK_ITEMS = 500
 MAX_FEEDBACK_TEXT_CHARS = 5_000
 
-_EMAIL_PATTERN = re.compile(
-    r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"
-)
-_PHONE_PATTERN = re.compile(r"(?<!\w)\+?(?:\d[\s().-]?){8,14}\d(?!\w)")
-_HANDLE_PATTERN = re.compile(r"(?<!\w)@[A-Za-z0-9_.-]{2,64}\b")
-_NAME_WORD = r"[A-ZА-ЯЁЎҚҒҲ][a-zа-яёўқғҳ]+(?:['’][a-zа-яёўқғҳ]+)?"
-_PROPER_NAME_PATTERN = re.compile(
-    rf"(?<![\w@])(?:{_NAME_WORD}\s+){{1,2}}{_NAME_WORD}(?!\w)"
-)
-_LABELED_NAME_PATTERN = re.compile(
-    r"(?i:\b(?:reviewer|author|customer|name|by|from|review|от|автор|клиент|"
-    r"имя|ism|muallif|mijoz)\s*[:=-]?\s*)"
-    r"([A-ZА-ЯЁЎҚҒҲ][\w'’-]{1,40})"
-)
-_LEADING_NAME_PATTERN = re.compile(
-    r"(?m)^\s*([A-ZА-ЯЁЎҚҒҲ][a-zа-яёўқғҳ'’-]{1,40})"
-    r"(?=\s*(?:[,;:—-]|\s+(?i:says|said|wrote|ordered|left|commented|posted|"
-    r"reviewed|loved|liked|люблю|заказал|сказал|оставил|написал|yozdi|dedi|"
-    r"qoldirdi)\b))"
-)
-_CONTEXT_NAME_PATTERN = re.compile(
-    r"(?i:\b(?:to|from|with|by|met|contacted|от|к|с|у|bilan|uchun)\s+)"
-    r"([A-ZА-ЯЁЎҚҒҲ][a-zа-яёўқғҳ'’-]{1,40})"
-)
-
 _TEXT_COLUMNS = ("text", "review", "comment", "feedback")
-_PII_COLUMNS: dict[str, str] = {
-    "name": "name",
-    "full name": "name",
-    "author": "name",
-    "reviewer": "name",
-    "customer name": "name",
-    "email": "email",
-    "e-mail": "email",
-    "phone": "phone",
-    "phone number": "phone",
-    "mobile": "phone",
-    "handle": "handle",
-    "username": "handle",
-    "user name": "handle",
-    "social handle": "handle",
-}
+_PII_COLUMNS = PII_COLUMN_TYPES
 
 
 class FeedbackImportRequest(BaseModel):
@@ -111,33 +71,8 @@ def scrub_feedback_text(
     text: str,
     known_pii: list[tuple[str, str]] | None = None,
 ) -> FeedbackItemResult:
-    redacted: set[str] = set()
-    sanitized = text
-
-    def replace(pattern: re.Pattern[str], kind: str) -> None:
-        nonlocal sanitized
-        sanitized, count = pattern.subn(f"[REDACTED_{kind.upper()}]", sanitized)
-        if count:
-            redacted.add(kind)
-
-    for value, kind in known_pii or []:
-        normalized = value.strip()
-        if not normalized:
-            continue
-        pattern = re.compile(
-            rf"(?<!\w){re.escape(normalized)}(?!\w)",
-            re.IGNORECASE,
-        )
-        replace(pattern, kind)
-
-    replace(_EMAIL_PATTERN, "email")
-    replace(_PHONE_PATTERN, "phone")
-    replace(_HANDLE_PATTERN, "handle")
-    replace(_PROPER_NAME_PATTERN, "name")
-    replace(_LABELED_NAME_PATTERN, "name")
-    replace(_LEADING_NAME_PATTERN, "name")
-    replace(_CONTEXT_NAME_PATTERN, "name")
-    return FeedbackItemResult(text=sanitized, redacted_types=sorted(redacted))
+    sanitized, redacted_types = scrub_pii_text(text, known_pii)
+    return FeedbackItemResult(text=sanitized, redacted_types=redacted_types)
 
 
 def _extract_feedback(

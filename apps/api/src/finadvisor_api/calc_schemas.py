@@ -168,6 +168,12 @@ class ExplanationResponse(BaseModel):
     inputs: dict[str, str]
 
 
+class CalculationExplanationInput(StrictInput):
+    formula: str = Field(min_length=1, max_length=2000)
+    inputs: dict[str, str] = Field(max_length=32)
+    locale: Literal["uz", "ru", "en"]
+
+
 class LoanPaymentResponse(BaseModel):
     month: int
     payment: str

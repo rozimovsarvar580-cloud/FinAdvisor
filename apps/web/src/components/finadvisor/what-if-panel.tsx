@@ -1,12 +1,14 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { formatMoney } from "@/lib/format";
+import { ExplainNumber, GlossaryTerm } from "./explain-number";
 
 const reverseRevenueSchema = z.object({
   calculation_type: z.literal("reverse-revenue"),
@@ -23,6 +25,7 @@ const reverseRevenueSchema = z.object({
 export function WhatIfPanel() {
   const t = useTranslations("finadvisor.whatIf");
   const errors = useTranslations("errors");
+  const locale = useLocale();
   const [targetProfit, setTargetProfit] = useState("");
   const [fixedCosts, setFixedCosts] = useState("");
   const [variablePercent, setVariablePercent] = useState("");
@@ -124,13 +127,17 @@ export function WhatIfPanel() {
       ) : null}
       {result ? (
         <div aria-live="polite" className="mt-6 rounded-xl bg-muted p-5">
-          <p className="text-sm font-semibold">{t("requiredRevenue")}</p>
+          <p className="text-sm font-semibold">
+            <GlossaryTerm term="targetRevenue">{t("requiredRevenue")}</GlossaryTerm>
+          </p>
           <p className="mt-2 text-2xl font-semibold">
-            {result.result.required_revenue}
+            {formatMoney(result.result.required_revenue, "UZS", locale)}
           </p>
-          <p className="mt-3 text-xs leading-5 text-muted-foreground">
-            {t("formula")}: {result.explanation.formula}
-          </p>
+          <ExplainNumber
+            explanation={result.explanation}
+            label={t("requiredRevenue")}
+            value={formatMoney(result.result.required_revenue, "UZS", locale)}
+          />
         </div>
       ) : null}
     </Card>

@@ -10,7 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { PanelLoadingSkeleton } from "@/components/ui/route-states";
+import { formatMoney, formatNumber, formatPercent } from "@/lib/format";
 import { type PlanCalculations } from "./plan-wizard";
+import {
+  ExplainNumber,
+  GlossaryTerm
+} from "./explain-number";
 
 const AIChatPanel = dynamic(
   () => import("./ai-chat-panel").then((module) => module.AIChatPanel),
@@ -19,6 +24,10 @@ const AIChatPanel = dynamic(
 
 const forecastSchema = z.object({
   source: z.enum(["accounting", "plan"]),
+  explanation: z.object({
+    forecast: z.object({ formula: z.string(), inputs: z.record(z.string()) }),
+    budget: z.object({ formula: z.string(), inputs: z.record(z.string()) })
+  }),
   forecast: z.object({
     best: z.object({
       name: z.string(),
@@ -84,10 +93,18 @@ const healthSchema = z.object({
     rent_ratio_percent: z.string(),
     benchmark_verified: z.boolean()
   }),
+  explanation: z.object({
+    formula: z.string(),
+    inputs: z.record(z.string())
+  }),
   ai_explanation: z.string()
 });
 
 const pricingSchema = z.object({
+  explanation: z.object({
+    formula: z.string(),
+    inputs: z.record(z.string())
+  }),
   result: z.object({
     product_margin: z.object({
       margin_percent: z.string()
@@ -108,6 +125,10 @@ const pricingSchema = z.object({
 type Forecast = z.infer<typeof forecastSchema>;
 type Health = z.infer<typeof healthSchema>;
 type Pricing = z.infer<typeof pricingSchema>;
+export type FinancialAdviceContext = {
+  health_check?: Health["result"];
+  pricing?: Pricing["result"];
+};
 
 function chartPoints(weeks: Forecast["forecast"]["expected"]["weeks"]): string {
   const values = weeks.slice(0, 13).map((week) => Number(week.closing_cash));
@@ -125,9 +146,11 @@ function chartPoints(weeks: Forecast["forecast"]["expected"]["weeks"]): string {
 }
 
 export function FinancePanel({
-  calculations
+  calculations,
+  onAdviceContext
 }: {
   calculations?: PlanCalculations;
+  onAdviceContext?: (context: FinancialAdviceContext) => void;
 }) {
   const t = useTranslations("finadvisor.finance");
   const errors = useTranslations("errors");
@@ -214,7 +237,9 @@ export function FinancePanel({
         })
       });
       if (!response.ok) throw new Error("health");
-      setHealth(healthSchema.parse(await response.json()));
+      const parsed = healthSchema.parse(await response.json());
+      setHealth(parsed);
+      onAdviceContext?.({ health_check: parsed.result });
     } catch (error) {
       setErrorKey(error instanceof TypeError ? "calculatorUnavailable" : "calculationFailed");
     } finally {
@@ -240,7 +265,9 @@ export function FinancePanel({
         body: JSON.stringify(pricingPayload)
       });
       if (!response.ok) throw new Error("pricing");
-      setPricing(pricingSchema.parse(await response.json()));
+      const parsed = pricingSchema.parse(await response.json());
+      setPricing(parsed);
+      onAdviceContext?.({ pricing: parsed.result });
     } catch (error) {
       setErrorKey(error instanceof TypeError ? "calculatorUnavailable" : "calculationFailed");
     } finally {
@@ -260,19 +287,69 @@ export function FinancePanel({
         {health ? (
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Card className="bg-primary/5 p-5">
-              <p className="text-sm text-muted-foreground">{t("health.overall")}</p>
-              <p className="mt-2 text-3xl font-semibold">{health.result.overall_score}</p>
+              <p className="text-sm text-muted-foreground">
+                <GlossaryTerm term="overall">{t("health.overall")}</GlossaryTerm>
+              </p>
+              <p className="mt-2 text-3xl font-semibold">
+                {formatNumber(health.result.overall_score, locale)}
+              </p>
               <p className="mt-1 text-sm">{health.result.status}</p>
+              <ExplainNumber
+                explanation={health.explanation}
+                label={t("health.overall")}
+                value={health.result.overall_score}
+              />
             </Card>
             {[
-              ["runway", health.result.liquidity_runway_months],
-              ["grossMargin", health.result.gross_margin_percent],
-              ["breakEvenBuffer", health.result.break_even_buffer_percent],
-              ["dscr", health.result.dscr]
-            ].map(([label, value]) => (
-              <Card className="p-5" key={label}>
-                <p className="text-sm text-muted-foreground">{t(`health.${label}`)}</p>
-                <p className="mt-2 text-xl font-semibold">{value}</p>
+              {
+                key: "runway",
+                value: health.result.liquidity_runway_months,
+                glossary: "runway" as const,
+                formatValue: (value: string) => formatNumber(value, locale)
+              },
+              {
+                key: "grossMargin",
+                value: health.result.gross_margin_percent,
+                glossary: "grossMargin" as const,
+                formatValue: (value: string) => formatPercent(value, locale)
+              },
+              {
+                key: "breakEvenBuffer",
+                value: health.result.break_even_buffer_percent,
+                glossary: "breakEvenBuffer" as const,
+                formatValue: (value: string) => formatPercent(value, locale)
+              },
+              {
+                key: "dscr",
+                value: health.result.dscr,
+                glossary: "dscr" as const,
+                formatValue: (value: string) => formatNumber(value, locale)
+              },
+              {
+                key: "payrollRatio",
+                value: health.result.payroll_ratio_percent,
+                glossary: "payrollRatio" as const,
+                formatValue: (value: string) => formatPercent(value, locale)
+              },
+              {
+                key: "rentRatio",
+                value: health.result.rent_ratio_percent,
+                glossary: "rentRatio" as const,
+                formatValue: (value: string) => formatPercent(value, locale)
+              }
+            ].map(({ key, value, glossary, formatValue }) => (
+              <Card className="p-5" key={key}>
+                <p className="text-sm text-muted-foreground">
+                  <GlossaryTerm term={glossary}>
+                    {t(`health.${key}`)}
+                  </GlossaryTerm>
+                </p>
+                <p className="mt-2 text-xl font-semibold">{formatValue(value)}</p>
+                <ExplainNumber
+                  explanation={health.explanation}
+                  label={t(`health.${key}`)}
+                  value={formatValue(value)}
+                />
               </Card>
             ))}
             <p className="sm:col-span-2 lg:col-span-4 text-sm leading-6 text-muted-foreground">
@@ -332,7 +409,16 @@ export function FinancePanel({
                 return (
                   <div className="rounded-xl border border-border p-4" key={key}>
                     <p className="text-sm font-semibold">{t(`cashFlow.scenarios.${key}`)}</p>
-                    <p className="mt-2 text-2xl font-semibold">{scenario.closing_cash}</p>
+                    <p className="mt-2 text-2xl font-semibold">
+                      <GlossaryTerm term="cash">
+                        {formatMoney(scenario.closing_cash, "UZS", locale)}
+                      </GlossaryTerm>
+                    </p>
+                    <ExplainNumber
+                      explanation={forecast.explanation.forecast}
+                      label={`${t(`cashFlow.scenarios.${key}`)} · ${t("cashFlow.closingCash")}`}
+                      value={formatMoney(scenario.closing_cash, "UZS", locale)}
+                    />
                     <svg aria-label={t(`cashFlow.scenarios.${key}`)} className="mt-4 h-16 w-full" role="img" viewBox="0 0 130 40">
                       <polyline
                         fill="none"
@@ -344,7 +430,14 @@ export function FinancePanel({
                     </svg>
                     <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
                       {scenario.weeks.slice(0, 13).map((week) => (
-                        <span key={week.week}>{t("cashFlow.week")} {week.week}: {week.closing_cash}</span>
+                        <span className="flex items-center gap-1" key={week.week}>
+                          {t("cashFlow.week")} {week.week}: {formatMoney(week.closing_cash, "UZS", locale)}
+                          <ExplainNumber
+                            explanation={forecast.explanation.forecast}
+                            label={`${t("cashFlow.week")} ${week.week} · ${t("cashFlow.closingCash")}`}
+                            value={formatMoney(week.closing_cash, "UZS", locale)}
+                          />
+                        </span>
                       ))}
                     </div>
                   </div>
@@ -369,9 +462,30 @@ export function FinancePanel({
                   ].map(([label, planned, actual, variance]) => (
                     <tr className="border-t border-border" key={label}>
                       <td className="py-3 font-medium">{t(`budget.${label}`)}</td>
-                      <td className="py-3">{planned}</td>
-                      <td className="py-3">{actual}</td>
-                      <td className="py-3">{variance}</td>
+                      <td className="py-3">
+                        {formatMoney(planned, "UZS", locale)}
+                        <ExplainNumber
+                          explanation={forecast.explanation.budget}
+                          label={`${t(`budget.planned`)} · ${t(`budget.${label}`)}`}
+                          value={formatMoney(planned, "UZS", locale)}
+                        />
+                      </td>
+                      <td className="py-3">
+                        {formatMoney(actual, "UZS", locale)}
+                        <ExplainNumber
+                          explanation={forecast.explanation.budget}
+                          label={`${t(`budget.actual`)} · ${t(`budget.${label}`)}`}
+                          value={formatMoney(actual, "UZS", locale)}
+                        />
+                      </td>
+                      <td className="py-3">
+                        {formatMoney(variance, "UZS", locale)}
+                        <ExplainNumber
+                          explanation={forecast.explanation.budget}
+                          label={`${t(`budget.variance`)} · ${t(`budget.${label}`)}`}
+                          value={formatMoney(variance, "UZS", locale)}
+                        />
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -386,14 +500,43 @@ export function FinancePanel({
         {pricing ? (
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ["margin", pricing.result.product_margin.margin_percent],
-              ["profitChange", pricing.result.price_change.profit_change],
-              ["breakEvenUnits", pricing.result.break_even_volume.break_even_units],
-              ["minimumPrice", pricing.result.minimum_viable_price.minimum_viable_price]
-            ].map(([label, value]) => (
-              <Card className="p-4" key={label}>
-                <p className="text-sm text-muted-foreground">{t(`pricing.${label}`)}</p>
-                <p className="mt-2 text-lg font-semibold">{value}</p>
+              {
+                key: "margin",
+                value: pricing.result.product_margin.margin_percent,
+                glossary: "grossMargin" as const,
+                formatValue: (value: string) => formatPercent(value, locale)
+              },
+              {
+                key: "profitChange",
+                value: pricing.result.price_change.profit_change,
+                glossary: "profit" as const,
+                formatValue: (value: string) => formatMoney(value, "UZS", locale)
+              },
+              {
+                key: "breakEvenUnits",
+                value: pricing.result.break_even_volume.break_even_units,
+                glossary: "breakEvenUnits" as const,
+                formatValue: (value: string) => formatNumber(value, locale)
+              },
+              {
+                key: "minimumPrice",
+                value: pricing.result.minimum_viable_price.minimum_viable_price,
+                glossary: "minimumPrice" as const,
+                formatValue: (value: string) => formatMoney(value, "UZS", locale)
+              }
+            ].map(({ key, value, glossary, formatValue }) => (
+              <Card className="p-4" key={key}>
+                <p className="text-sm text-muted-foreground">
+                  <GlossaryTerm term={glossary}>
+                    {t(`pricing.${key}`)}
+                  </GlossaryTerm>
+                </p>
+                <p className="mt-2 text-lg font-semibold">{formatValue(value)}</p>
+                <ExplainNumber
+                  explanation={pricing.explanation}
+                  label={t(`pricing.${key}`)}
+                  value={formatValue(value)}
+                />
               </Card>
             ))}
           </div>

@@ -54,7 +54,7 @@ describe("localized app index", () => {
   });
 
   it.each([
-    ["tadbirkor", "/en/app/finadvisor"],
+    ["tadbirkor", "/en/app/home"],
     ["buxgalter", "/en/accounting"],
     ["investor", "/en/investors"],
     ["admin", "/en/admin"]

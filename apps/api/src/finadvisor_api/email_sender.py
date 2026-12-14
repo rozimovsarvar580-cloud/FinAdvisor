@@ -9,11 +9,12 @@ from urllib.parse import urlencode
 import httpx
 
 from finadvisor_api.config import Settings, get_settings
+from finadvisor_api.formatting import format_money, format_percent
 
 EmailTemplate = Literal[
     "verify", "reset", "welcome", "payment_retry", "receipt",
     "payment_failed", "subscription_ended", "investor_contact_request",
-    "support_contact_request",
+    "support_contact_request", "team_invite", "weekly_digest",
 ]
 _MESSAGES = json.loads(
     files("finadvisor_api")
@@ -165,23 +166,128 @@ def send_welcome_email(recipient: str, locale: str, name: str) -> None:
     _send_template_email(recipient, locale, "welcome", {"name": name})
 
 
-def send_payment_retry_email(
-    recipient: str, locale: str, amount: str, currency: str
+def send_team_invite_email(
+    recipient: str, locale: str, inviter: str, token: str
 ) -> None:
+    settings = get_settings()
+    base_url = (settings.nextauth_url or "http://localhost:3000").rstrip("/")
+    link = f"{base_url}/{locale}/team/invitations/accept?{urlencode({'token': token})}"
     _send_template_email(
         recipient,
         locale,
-        "payment_retry",
-        {"amount": amount, "currency": currency},
+        "team_invite",
+        {"inviter": inviter, "link": link},
     )
+
+
+def send_weekly_digest_email(
+    recipient: str,
+    locale: str,
+    health_score: str,
+    actions: tuple[str, str, str],
+    unsubscribe_url: str,
+    one_click_url: str,
+) -> None:
+    settings = get_settings()
+    message = _build_message(
+        recipient,
+        locale,
+        "weekly_digest",
+        settings.email_from or "FinAdvisor",
+        {
+            "health_score": format_percent(health_score, locale),
+            "action_1": actions[0],
+            "action_2": actions[1],
+            "action_3": actions[2],
+            "unsubscribe_link": unsubscribe_url,
+        },
+    )
+    message["List-Unsubscribe"] = f"<{one_click_url}>"
+    message["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
+    get_email_sender(settings).send(message)
+
+
+def weekly_digest_telegram_text(
+    locale: str, health_score: str, actions: tuple[str, str, str]
+) -> str:
+    localized = _MESSAGES.get(locale, _MESSAGES["uz"])["weekly_digest_telegram"]
+    return localized["body"].format(
+        health_score=format_percent(health_score, locale),
+        action_1=actions[0],
+        action_2=actions[1],
+        action_3=actions[2],
+    )
+
+
+def send_payment_retry_email(
+    recipient: str,
+    locale: str,
+    amount: str,
+    currency: str,
+    chat_id: str | None = None,
+) -> None:
+    context = _format_email_money_context(
+        locale, {"amount": amount, "currency": currency}
+    )
+    if _send_notifier_alert_if_selected(
+        recipient, locale, "payment_retry", context, chat_id
+    ):
+        return
+    _send_template_email(recipient, locale, "payment_retry", context)
 
 
 def send_transactional_email(
     recipient: str, locale: str, template: Literal[
         "receipt", "payment_failed", "subscription_ended", "investor_contact_request"
-    ], **context: str,
+    ], chat_id: str | None = None, **context: str,
 ) -> None:
+    context = _format_email_money_context(locale, context)
+    if template in {"payment_failed", "subscription_ended"} and (
+        _send_notifier_alert_if_selected(
+            recipient, locale, template, context, chat_id
+        )
+    ):
+        return
     _send_template_email(recipient, locale, template, context)
+
+
+def _format_email_money_context(
+    locale: str, context: dict[str, str]
+) -> dict[str, str]:
+    amount = context.get("amount")
+    currency = context.get("currency")
+    if amount is None or currency is None:
+        return context
+    formatted = dict(context)
+    formatted["amount"] = format_money(amount, currency, locale)
+    formatted.pop("currency")
+    return formatted
+
+
+def _send_notifier_alert_if_selected(
+    recipient: str,
+    locale: str,
+    template: EmailTemplate,
+    context: dict[str, str],
+    chat_id: str | None,
+) -> bool:
+    settings = get_settings()
+    from finadvisor_api.notifier import get_notifier
+
+    notifier = get_notifier(settings)
+    if notifier is None:
+        return True
+    if notifier.requires_chat_id and chat_id is None:
+        return True
+    localized = _MESSAGES.get(locale, _MESSAGES["uz"])[template]
+    notifier.send_alert(
+        email=recipient,
+        chat_id=chat_id,
+        locale=locale,
+        subject=localized["subject"].format(**context),
+        body=localized["body"].format(**context),
+    )
+    return True
 
 
 def send_investor_contact_request_email(

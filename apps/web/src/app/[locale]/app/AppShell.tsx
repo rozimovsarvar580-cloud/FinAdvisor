@@ -83,6 +83,13 @@ export default function AppShell({
           </Link>
           <Link
             className={appNavigationLinkClassName}
+            href={`/${locale}/app/team`}
+            onClick={() => setOpen(false)}
+          >
+            {t("common.team")}
+          </Link>
+          <Link
+            className={appNavigationLinkClassName}
             href={`/${locale}/app/settings`}
             onClick={() => setOpen(false)}
           >

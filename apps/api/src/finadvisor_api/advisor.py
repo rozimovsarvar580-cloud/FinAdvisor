@@ -48,6 +48,7 @@ from finadvisor_api.schemas import (
     AdvisorReportResponse,
     AdvisorSessionCreateRequest,
     AdvisorSessionResponse,
+    AdvisorSource,
 )
 
 router = APIRouter(prefix="/advisor", tags=["advisor"])
@@ -608,6 +609,7 @@ def list_advisor_reports(
     plan_id: str | None = Query(default=None, max_length=64),
     type: str | None = Query(default=None, max_length=64),
     report_type: str | None = Query(default=None, max_length=64),
+    limit: int | None = Query(default=None, ge=1, le=50),
 ) -> dict[str, list[AdvisorReportRecord]]:
     _require_owner(user)
     statement = select(AdvisorReportRecord).where(AdvisorReportRecord.user_id == user.id)
@@ -616,7 +618,10 @@ def list_advisor_reports(
     selected_type = type or report_type
     if selected_type is not None:
         statement = statement.where(AdvisorReportRecord.type == selected_type)
-    reports = db.scalars(statement.order_by(AdvisorReportRecord.created_at.desc())).all()
+    statement = statement.order_by(AdvisorReportRecord.created_at.desc())
+    if limit is not None:
+        statement = statement.limit(limit)
+    reports = db.scalars(statement).all()
     return {"items": list(reports)}
 
 
@@ -659,14 +664,112 @@ def _owned_renderable_report(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="advisor.report_not_found",
         )
+    rendered = _renderable_report(report, locale)
+    return rendered, locale
+
+
+_EXPORT_SUMMARIES: dict[str, dict[str, str]] = {
+    "market_brief": {
+        "uz": "Bozor sharhi",
+        "ru": "Обзор рынка",
+        "en": "Market brief",
+    },
+    "competitor_advice": {
+        "uz": "Raqobatchilar taqqoslanishi",
+        "ru": "Сравнение конкурентов",
+        "en": "Competitor comparison",
+    },
+    "growth_plan": {
+        "uz": "Rivojlanish rejasi",
+        "ru": "План роста",
+        "en": "Growth plan",
+    },
+}
+_EXPORT_DISCLAIMERS: dict[str, str] = {
+    "uz": "Bu material qaror qabul qilishga yordam beradi, moliyaviy, soliq yoki yuridik maslahat emas.",
+    "ru": "Этот материал помогает принимать решения, но не является финансовой, налоговой или юридической консультацией.",
+    "en": "This material supports decision-making and is not financial, tax, or legal advice.",
+}
+_GROWTH_ASSUMPTIONS: dict[str, tuple[str, str]] = {
+    "uz": (
+        "Bu reja natija va’dasi emas, ko‘rib chiqish uchun taxminlar va harakatlardan iborat.",
+        "Harakatlarning muddati siz kiritgan boshlanish sanasidan hisoblanadi.",
+    ),
+    "ru": (
+        "Этот план содержит гипотезы и действия для рассмотрения, а не обещание результата.",
+        "Сроки действий рассчитаны от указанной вами даты начала.",
+    ),
+    "en": (
+        "This plan is a set of hypotheses and actions to review, not a promise of results.",
+        "Action due dates are calculated from the start date you supplied.",
+    ),
+}
+
+
+def _renderable_report(
+    report: AdvisorReportRecord,
+    locale: Literal["uz", "ru", "en"],
+) -> AdvisorReport:
     try:
-        rendered = AdvisorReport.model_validate(report.output)
+        return AdvisorReport.model_validate(report.output)
+    except ValidationError as error:
+        if report.type not in _EXPORT_SUMMARIES or not isinstance(report.output, dict):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="advisor.report_output_invalid",
+            ) from error
+
+    raw_output = report.output
+    raw_summary = raw_output.get("summary")
+    summary = (
+        raw_summary
+        if isinstance(raw_summary, str) and raw_summary.strip()
+        else _EXPORT_SUMMARIES[report.type][locale]
+    )
+
+    def collect_text(value: object) -> list[str]:
+        if isinstance(value, str):
+            if value and not value.startswith(("market_brief.", "growthPlan.")):
+                return [value]
+            return []
+        if isinstance(value, list):
+            return [text for item in value for text in collect_text(item)]
+        if isinstance(value, dict):
+            return [
+                text
+                for key, item in value.items()
+                if key not in {"sources", "source_urls", "url", "retrieved_at"}
+                for text in collect_text(item)
+            ]
+        return []
+
+    assumptions = (
+        list(_GROWTH_ASSUMPTIONS[locale])
+        if report.type == "growth_plan"
+        else [item for item in report.assumptions if isinstance(item, str)]
+    )
+    findings = list(
+        dict.fromkeys(
+            item
+            for item in collect_text(raw_output)
+            if item != summary and item not in assumptions
+        )
+    )
+    try:
+        sources = [AdvisorSource.model_validate(source) for source in report.sources]
     except ValidationError as error:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="advisor.report_output_invalid",
         ) from error
-    return rendered, locale
+    return AdvisorReport(
+        summary=summary,
+        findings=findings,
+        assumptions=assumptions,
+        sources=sources,
+        confidence="medium",
+        disclaimers=[_EXPORT_DISCLAIMERS[locale]],
+    )
 
 
 @router.get("/reports/{report_id}/markdown")

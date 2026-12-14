@@ -127,6 +127,21 @@ describe("login form", () => {
 });
 
 describe("signup form", () => {
+  it("preselects accountant role when following a team invitation", () => {
+    renderWithMessages(
+      <SignupForm
+        callbackUrl="/en/team/invitations/accept"
+        initialRole="buxgalter"
+        providersAvailable={{ google: true, facebook: true }}
+      />
+    );
+
+    expect(screen.getByLabelText("Account type")).toHaveProperty(
+      "value",
+      "buxgalter"
+    );
+  });
+
   it("toggles password visibility and enforces terms before social sign-in", () => {
     renderWithMessages(
       <SignupForm

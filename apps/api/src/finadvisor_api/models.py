@@ -34,10 +34,15 @@ class User(Base):
             "provider_user_id",
             unique=True,
         ),
+        Index("ix_users_weekly_digest_opt_in", "weekly_digest_opt_in"),
+        Index("uq_users_referral_code", "referral_code", unique=True),
     )
 
     id: Mapped[str] = mapped_column(
         String(36), primary_key=True, default=lambda: str(uuid.uuid4())
+    )
+    referral_code: Mapped[str] = mapped_column(
+        String(12), nullable=False, default=lambda: uuid.uuid4().hex[:12].upper()
     )
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(200))
@@ -56,6 +61,21 @@ class User(Base):
         Boolean, default=False, server_default="false"
     )
     locale: Mapped[str] = mapped_column(String(5), default="uz", server_default="uz")
+    weekly_digest_opt_in: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    weekly_digest_last_sent_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    telegram_chat_id: Mapped[str | None] = mapped_column(
+        String(64), unique=True, nullable=True
+    )
+    telegram_link_token_hash: Mapped[str | None] = mapped_column(
+        String(64), nullable=True
+    )
+    telegram_link_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     deletion_requested_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
@@ -428,6 +448,58 @@ class AccountingPreference(Base):
     )
     business_type: Mapped[str] = mapped_column(
         String(16), nullable=False, default="goods", server_default="goods"
+    )
+
+
+class TeamInvitation(Base):
+    __tablename__ = "team_invitations"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending', 'accepted', 'revoked', 'expired')",
+            name="ck_team_invitations_status",
+        ),
+        UniqueConstraint("token_hash", name="uq_team_invitations_token_hash"),
+        Index("ix_team_invitations_owner_status", "owner_id", "status"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    owner_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    email: Mapped[str] = mapped_column(String(320), nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    status: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="pending", server_default="pending"
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    accepted_user_id: Mapped[str | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    accepted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
+class TeamMembership(Base):
+    __tablename__ = "team_memberships"
+    __table_args__ = (
+        UniqueConstraint("accountant_user_id", name="uq_team_memberships_accountant"),
+        CheckConstraint(
+            "owner_id != accountant_user_id", name="ck_team_memberships_distinct_users"
+        ),
+    )
+
+    owner_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    accountant_user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
     )
 
 
@@ -929,6 +1001,85 @@ class PaymentEvent(Base):
     )
     processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     last_error: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
+
+class Referral(Base):
+    __tablename__ = "referrals"
+    __table_args__ = (
+        CheckConstraint(
+            "referrer_user_id != referred_user_id",
+            name="ck_referrals_distinct_users",
+        ),
+        UniqueConstraint("referred_user_id", name="uq_referrals_referred_user"),
+        UniqueConstraint(
+            "first_paid_invoice_id", name="uq_referrals_first_paid_invoice"
+        ),
+        Index("ix_referrals_referrer_created", "referrer_user_id", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(
+        String(36), primary_key=True, default=lambda: str(uuid.uuid4())
+    )
+    referrer_user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    referred_user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    referral_code: Mapped[str] = mapped_column(String(12), nullable=False)
+    first_paid_invoice_id: Mapped[str | None] = mapped_column(
+        ForeignKey("invoices.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    rewarded_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
+class ReferralReward(Base):
+    __tablename__ = "referral_rewards"
+    __table_args__ = (
+        CheckConstraint("days > 0", name="ck_referral_rewards_days_positive"),
+        CheckConstraint(
+            "status IN ('pending', 'applied')",
+            name="ck_referral_rewards_status",
+        ),
+        UniqueConstraint(
+            "referral_id",
+            "beneficiary_user_id",
+            name="uq_referral_rewards_referral_beneficiary",
+        ),
+        Index(
+            "ix_referral_rewards_beneficiary_status",
+            "beneficiary_user_id",
+            "status",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(
+        String(36), primary_key=True, default=lambda: str(uuid.uuid4())
+    )
+    referral_id: Mapped[str] = mapped_column(
+        ForeignKey("referrals.id", ondelete="CASCADE"), nullable=False
+    )
+    beneficiary_user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    days: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="pending", server_default="pending"
+    )
+    applied_subscription_id: Mapped[str | None] = mapped_column(
+        ForeignKey("subscriptions.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    applied_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
 
 class CommissionLedger(Base):

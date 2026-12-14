@@ -18,7 +18,7 @@ describe("accounting dashboard", () => {
     render(<NextIntlClientProvider locale="en" messages={messages as unknown as AbstractIntlMessages}><AccountingDashboard /></NextIntlClientProvider>);
     expect(await screen.findByText("Revenue by period")).toBeDefined();
     expect(screen.getByText("Stock overview")).toBeDefined();
-    expect(screen.getAllByText("1,000 UZS").length).toBe(4);
+    expect(screen.getAllByText(/UZS\s+1,000/).length).toBe(8);
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
@@ -27,6 +27,6 @@ describe("accounting dashboard", () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
     render(<NextIntlClientProvider locale="en" messages={messages as unknown as AbstractIntlMessages}><AccountingDashboard /></NextIntlClientProvider>);
     expect(await screen.findByText("Offline: showing saved reports.")).toBeDefined();
-    expect(screen.getByText("1,000 UZS")).toBeDefined();
+    expect(screen.getAllByText(/UZS\s+1,000/).length).toBe(2);
   });
 });

@@ -34,10 +34,6 @@ const ReportsPanel = dynamic(
   () => import("./reports-panel").then((module) => module.ReportsPanel),
   { loading: () => <PanelLoadingSkeleton /> }
 );
-const FinancePanel = dynamic(
-  () => import("./finance-panel").then((module) => module.FinancePanel),
-  { loading: () => <PanelLoadingSkeleton /> }
-);
 const InvestorMarketplaceSection = dynamic(
   () =>
     import("@/components/investor-marketplace-section").then(
@@ -52,6 +48,10 @@ const DesktopAgentPanel = dynamic(
     ),
   { loading: () => <PanelLoadingSkeleton /> }
 );
+const AdvisorHub = dynamic(
+  () => import("./advisor-hub").then((module) => module.AdvisorHub),
+  { loading: () => <PanelLoadingSkeleton /> }
+);
 
 const tabKeys = [
   "businessPlan",
@@ -59,7 +59,7 @@ const tabKeys = [
   "whatIf",
   "analyzer",
   "chat",
-  "finance",
+  "advisorHub",
   "reports",
   "investorMarketplace",
   "desktopAgent"
@@ -67,7 +67,11 @@ const tabKeys = [
 
 type TabKey = (typeof tabKeys)[number];
 
-export function FinAdvisorWorkspace() {
+export function FinAdvisorWorkspace({
+  initialSectorId
+}: {
+  initialSectorId?: string;
+}) {
   const t = useTranslations("finadvisor");
   const billing = useTranslations("billing");
   const common = useTranslations("common");
@@ -166,6 +170,7 @@ export function FinAdvisorWorkspace() {
         >
           {activeTab === "businessPlan" ? (
             <PlanWizard
+              initialSectorId={initialSectorId}
               onGenerated={(result) => {
                 setPlanResult(result);
                 setActiveTab("reports");
@@ -178,8 +183,8 @@ export function FinAdvisorWorkspace() {
           {activeTab === "chat" ? (
             <AIChatPanel calculations={planResult?.calculations} />
           ) : null}
-          {activeTab === "finance" ? (
-            <FinancePanel calculations={planResult?.calculations} />
+          {activeTab === "advisorHub" ? (
+            <AdvisorHub calculations={planResult?.calculations} />
           ) : null}
           {activeTab === "reports" ? (
             <ReportsPanel

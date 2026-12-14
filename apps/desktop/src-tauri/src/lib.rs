@@ -101,6 +101,7 @@ struct Command {
     status: String,
     device_id: Option<String>,
     created_at: String,
+    result: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -140,6 +141,13 @@ struct OwnerChatRequest<'a> {
     locale: &'a str,
     message: &'a str,
     conversation_id: Option<&'a str>,
+}
+
+#[derive(Serialize)]
+struct AdvisorCommandRequest<'a> {
+    name: &'a str,
+    period: &'a str,
+    locale: &'a str,
 }
 
 #[derive(Serialize)]
@@ -415,6 +423,56 @@ async fn queue_statement_sync(
 }
 
 #[tauri::command]
+async fn run_advisor_command(
+    state: State<'_, AgentState>,
+    client: State<'_, Client>,
+    name: String,
+    locale: String,
+) -> Result<Command, String> {
+    if ![
+        "weekly_health_check",
+        "competitor_update",
+        "customer_feedback_summary",
+    ]
+    .contains(&name.as_str())
+        || !["uz", "ru", "en"].contains(&locale.as_str())
+    {
+        return Err("invalid_input".to_string());
+    }
+
+    let period = if name == "weekly_health_check" {
+        "week"
+    } else {
+        "month"
+    };
+    let session = active_session(&state)?;
+    let command = send_authenticated(
+        &session,
+        client
+            .post(api_v1_url(&session, "/agent/commands"))
+            .json(&AdvisorCommandRequest {
+                name: &name,
+                period,
+                locale: &locale,
+            }),
+    )
+    .await?
+    .json::<Command>()
+    .await
+    .map_err(|_| "invalid_api_response".to_string())?;
+    if !["completed", "failed"].contains(&command.status.as_str())
+        || (command.status == "completed"
+            && !matches!(
+                command.result.as_deref(),
+                Some(result) if !result.trim().is_empty()
+            ))
+    {
+        return Err("invalid_api_response".to_string());
+    }
+    Ok(command)
+}
+
+#[tauri::command]
 async fn send_owner_chat(
     state: State<'_, AgentState>,
     client: State<'_, Client>,
@@ -502,6 +560,7 @@ pub fn run() {
             update_accounting_preferences,
             register_device,
             queue_statement_sync,
+            run_advisor_command,
             send_owner_chat,
             logout,
             restore_session

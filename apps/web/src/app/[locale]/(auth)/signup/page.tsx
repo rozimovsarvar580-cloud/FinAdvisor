@@ -7,7 +7,7 @@ export default function SignupPage({
   searchParams
 }: {
   params: { locale: string };
-  searchParams: { callbackUrl?: string };
+  searchParams: { callbackUrl?: string; role?: string };
 }) {
   const fallback = `/${params.locale}/app`;
   const requested = searchParams.callbackUrl;
@@ -20,6 +20,9 @@ export default function SignupPage({
     <AuthShell>
       <SignupForm
         callbackUrl={callbackUrl}
+        initialRole={
+          searchParams.role === "buxgalter" ? "buxgalter" : "tadbirkor"
+        }
         providersAvailable={getSocialProviderAvailability()}
       />
     </AuthShell>

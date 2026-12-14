@@ -277,7 +277,12 @@ def stream_chat(
         .limit(MAX_HISTORY_MESSAGES)
     ).all()
     history.reverse()
-    knowledge = search_knowledge(db, payload.message, payload.top_k)
+    knowledge = search_knowledge(
+        db,
+        payload.message,
+        payload.top_k,
+        locale=payload.locale,
+    )
     intent = detect_chat_intent(payload.message)
     context = _chat_context(payload, intent, history, knowledge)
     if payload.plan_id is not None:

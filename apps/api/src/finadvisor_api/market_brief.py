@@ -26,6 +26,7 @@ from finadvisor_api.research import (
     enforce_research_rate_limit,
     get_research_provider,
 )
+from finadvisor_api.safety import contains_guarantee_language
 from finadvisor_api.schemas import AdvisorReportResponse
 
 router = APIRouter(prefix="/advisor", tags=["advisor"])
@@ -41,6 +42,7 @@ Only cite exact URLs present in research_sources. Never invent sources, market f
 statistics, legal requirements or regulations. Include an external factual claim only when
 supported by a supplied source. If sources are absent or do not support a useful statement,
 write a clearly framed hypothesis based on the user inputs and leave source_urls empty.
+Do not promise or guarantee business results.
 Include numeric price ranges only when the exact numbers appear in cited source content.
 For regulations, state items to verify with relevant authorities, not legal advice.
 Answer in the requested locale. Return empty lists when no useful claim can be made.
@@ -208,6 +210,11 @@ def _parse_market_brief(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="market_brief.invalid_ai_response",
         ) from error
+    if contains_guarantee_language(draft.model_dump(mode="python")):
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="market_brief.invalid_ai_response",
+        )
     return _postprocess_market_brief(
         draft,
         sources,

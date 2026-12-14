@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
+import { formatDateTime } from "@/lib/format";
 import {
   DocumentExportError,
   requestPlanDocument,
@@ -607,7 +608,7 @@ export function ReportsPanel({
                     className="text-sm text-muted-foreground"
                     dateTime={item.created_at}
                   >
-                    {new Date(item.created_at).toLocaleString(locale)}
+                    {formatDateTime(item.created_at, locale)}
                   </time>
                   <p className="mt-1 text-sm text-muted-foreground">{item.summary}</p>
                 </div>

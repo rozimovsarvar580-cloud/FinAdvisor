@@ -24,6 +24,10 @@ class Settings:
     email_username: str | None
     email_password: str | None
     email_from: str | None
+    notifier_provider: str
+    telegram_bot_token: str | None
+    telegram_bot_username: str | None
+    telegram_webhook_secret: str | None
     support_email: str
     resend_api_key: str | None
     payment_provider: str
@@ -91,6 +95,10 @@ def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
     if openai_timeout_seconds <= 0:
         raise ValueError("OPENAI_TIMEOUT_SECONDS must be greater than zero")
 
+    notifier_provider = values.get("NOTIFIER_PROVIDER", "email").strip().lower()
+    if notifier_provider not in {"email", "telegram", "disabled"}:
+        raise ValueError("NOTIFIER_PROVIDER must be email, telegram, or disabled")
+
     nextauth_url = _optional(values, "NEXTAUTH_URL")
     sentry_dsn = _optional(values, "SENTRY_DSN")
     redis_url = values.get("REDIS_URL", "redis://localhost:6379/0").strip()
@@ -140,6 +148,10 @@ def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
         email_username=_optional(values, "EMAIL_USERNAME"),
         email_password=_optional(values, "EMAIL_PASSWORD"),
         email_from=_optional(values, "EMAIL_FROM"),
+        notifier_provider=notifier_provider,
+        telegram_bot_token=_optional(values, "TELEGRAM_BOT_TOKEN"),
+        telegram_bot_username=_optional(values, "TELEGRAM_BOT_USERNAME"),
+        telegram_webhook_secret=_optional(values, "TELEGRAM_WEBHOOK_SECRET"),
         support_email=values.get("SUPPORT_EMAIL", "hello@finadvisor.uz").strip()
         or "hello@finadvisor.uz",
         resend_api_key=_optional(values, "RESEND_API_KEY"),

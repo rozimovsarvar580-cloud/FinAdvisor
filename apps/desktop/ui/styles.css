@@ -307,6 +307,22 @@ footer {
   flex: 1;
 }
 
+.advisor-command-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.command-result {
+  max-width: 34rem;
+  min-width: 14rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font: inherit;
+}
+
 .table-wrap {
   overflow-x: auto;
   margin-top: 16px;

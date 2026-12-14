@@ -42,7 +42,7 @@ def _as_utc(value: datetime) -> datetime:
 def _expire_subscription(
     db: Session,
     subscription: Subscription,
-    send_ended_email: Callable[[str, str], None] | None = None,
+    send_ended_email: Callable[[str, str, str | None], None] | None = None,
 ) -> None:
     subscription.status = "expired"
     user = db.get(User, subscription.user_id)
@@ -57,7 +57,7 @@ def _expire_subscription(
     db.commit()
     if user is not None and send_ended_email is not None:
         try:
-            send_ended_email(user.email, user.locale)
+            send_ended_email(user.email, user.locale, user.telegram_chat_id)
         except EmailDeliveryError:
             pass
 
@@ -176,7 +176,7 @@ def _start_or_resume_attempt(
     attempt: Payment,
     now: datetime,
     provider: PaymentProvider,
-    send_retry_email: Callable[[str, str, str, str], None],
+    send_retry_email: Callable[[str, str, str, str, str | None], None],
 ) -> tuple[bool, bool]:
     if attempt.status != "pending":
         return False, False
@@ -212,6 +212,7 @@ def _start_or_resume_attempt(
             user.locale,
             minor_units_to_decimal_string(invoice.amount_minor),
             invoice.currency,
+            user.telegram_chat_id,
         )
         attempt.retry_email_sent_at = now
         db.commit()
@@ -224,8 +225,10 @@ def run_renewals(
     *,
     now: datetime,
     provider: PaymentProvider,
-    send_retry_email: Callable[[str, str, str, str], None] = send_payment_retry_email,
-    send_ended_email: Callable[[str, str], None] | None = None,
+    send_retry_email: Callable[
+        [str, str, str, str, str | None], None
+    ] = send_payment_retry_email,
+    send_ended_email: Callable[[str, str, str | None], None] | None = None,
 ) -> RenewalRunResult:
     if now.tzinfo is None:
         raise ValueError("Renewal job clock must be timezone-aware")
@@ -338,8 +341,12 @@ def run_renewals(
     )
 
 
-def _send_subscription_ended_email(recipient: str, locale: str) -> None:
-    send_transactional_email(recipient, locale, "subscription_ended")
+def _send_subscription_ended_email(
+    recipient: str, locale: str, chat_id: str | None
+) -> None:
+    send_transactional_email(
+        recipient, locale, "subscription_ended", chat_id=chat_id
+    )
 
 
 def main() -> None:
