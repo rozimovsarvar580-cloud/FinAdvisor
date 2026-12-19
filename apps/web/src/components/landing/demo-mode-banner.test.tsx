@@ -30,7 +30,9 @@ describe("demo mode banner", () => {
       </NextIntlClientProvider>
     );
 
-    expect(screen.getByRole("status").textContent).toContain(
+    const banner = screen.getByRole("status");
+    expect(banner.className).toContain("demo-mode-banner");
+    expect(banner.textContent).toContain(
       enMessages.landing.hero.demoReadOnlyBanner
     );
   });

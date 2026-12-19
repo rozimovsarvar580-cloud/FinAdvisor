@@ -10,7 +10,8 @@ vi.mock("next/dynamic", () => ({ default: () => () => null }));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ children, href }: { children: ReactNode; href: string }) => (
     <a href={href}>{children}</a>
-  )
+  ),
+  useRouter: () => ({ push: vi.fn() })
 }));
 
 import { FinAdvisorWorkspace } from "./finadvisor-workspace";
@@ -33,7 +34,7 @@ describe("FinAdvisor workspace", () => {
     ).toBeDefined();
   });
 
-  it("includes the new Advisor hub tab", () => {
+  it("shows a dedicated business-plan page instead of transient tool tabs", () => {
     render(
       <NextIntlClientProvider
         locale="en"
@@ -43,6 +44,9 @@ describe("FinAdvisor workspace", () => {
       </NextIntlClientProvider>
     );
 
-    expect(screen.getByRole("tab", { name: "Advisor hub" })).toBeDefined();
+    expect(
+      screen.getByRole("heading", { name: "Create a business plan" })
+    ).toBeDefined();
+    expect(screen.queryByRole("tablist")).toBeNull();
   });
 });

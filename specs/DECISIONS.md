@@ -55,8 +55,9 @@ Free (data kept). Marker: `TODO(DECISION D6)`.
 No trial; the Free plan is the trial. Marker: `TODO(DECISION D7)`.
 
 ## D8 AI provider
-OpenAI, model configurable in `apps/api/ai.config.json`; default `gpt-4o-mini`. The provider sits behind the
-`AIProvider` interface so it can be swapped.
+Gemini, model configurable in `apps/api/ai.config.json`; default `gemini-2.5-flash`. The provider sits behind
+the `AIProvider` interface. The legacy OpenAI implementation remains available for compatibility, but
+new deployments should configure Gemini and not use ChatGPT.
 
 ## D9 Languages
 Locales: uz (Latin script, default), ru, en. Formal register in uz and ru.

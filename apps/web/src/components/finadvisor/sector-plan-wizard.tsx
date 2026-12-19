@@ -236,6 +236,8 @@ export function SectorPlanWizard({
   }, [draftReady, draft]);
 
   const selectedSector = sectors.find((sector) => sector.id === draft.sectorId);
+  const creatorName =
+    session?.user.name?.trim() || session?.user.email?.trim();
   const filteredSectors = useMemo(() => {
     const query = search.trim().toLocaleLowerCase(locale);
     return sectors.filter((sector) =>
@@ -442,6 +444,11 @@ export function SectorPlanWizard({
         <p aria-live="polite" className="mt-2 text-xs text-muted-foreground">
           {draftError ? errors(draftError) : wizard("draftSaved")}
         </p>
+        {creatorName ? (
+          <p className="mt-2 text-xs text-muted-foreground">
+            {t("createdBy", { name: creatorName })}
+          </p>
+        ) : null}
       </div>
       <div
         aria-label={wizard("progress", { current: draft.step + 1, total: steps.length })}

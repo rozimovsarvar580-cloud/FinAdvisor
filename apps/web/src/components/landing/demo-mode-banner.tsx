@@ -13,7 +13,7 @@ export function DemoModeBanner() {
 
   return (
     <aside
-      className="border-b border-primary/30 bg-primary/5 px-page py-3 text-center text-sm text-foreground"
+      className="demo-mode-banner border-b border-primary/30 bg-primary/5 px-page py-3 text-center text-sm text-foreground"
       role="status"
     >
       {t("demoReadOnlyBanner")}

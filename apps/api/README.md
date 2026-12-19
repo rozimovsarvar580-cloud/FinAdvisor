@@ -39,15 +39,28 @@ unavailable. Production readiness requires Redis.
 
 For AI features, copy `apps/api/ai.config.example.json` to
 `apps/api/ai.config.json` and set the server-side provider, API key, and model.
-The backend reads this file before falling back to `OPENAI_API_KEY`; the real
-config file is git-ignored. Do not put the key in the web app or desktop agent.
-AI calls use the `AIProvider` interface with an OpenAI implementation. Provider
+The example uses Gemini (`gemini-2.5-flash`). The backend reads this file before
+falling back to `GEMINI_API_KEY` or the legacy `OPENAI_API_KEY`; the real config
+file is git-ignored. Do not put the key in the web app or desktop agent.
+AI calls use the `AIProvider` interface with a Gemini implementation. Provider
 timeouts and retryable failures are mapped to `AIClientError`; retry backoff
 is bounded, and streamed output is not retried after content has been emitted.
 All AI context is sent in an escaped `<untrusted_data>` block, and a system
 policy instructs the model to treat its contents as data rather than
 instructions. Uploaded documents, user messages, and retrieved references must
 remain data and must never be promoted into system instructions.
+
+Tavily research can use `TAVILY_API_KEY` as an environment fallback when the
+`research` section is absent from `apps/api/ai.config.json`. The config file,
+when present, remains the first source of provider configuration.
+
+For regulatory-source review, run
+`python -m finadvisor_api.regulatory_review --file ... --rule-path ... --query ...`
+with one or more `--official-domain` values and an `--output` proposal path.
+The command uses configured Tavily and Gemini providers to create a JSON proposal
+from official-source evidence. It never edits YAML, sets `verified: true`, or
+sets `verified_by`; a qualified human must review and approve the proposal before
+the versioned YAML is changed.
 
 Authentication routes include `POST /auth/register`, `/auth/login`,
 `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`,

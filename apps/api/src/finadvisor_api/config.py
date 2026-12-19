@@ -38,6 +38,10 @@ class Settings:
     finadvisor_api_url: str
     next_public_api_url: str
     cors_allowed_origins: tuple[str, ...]
+    tavily_api_key: str | None
+    gemini_api_key: str | None
+    gemini_model: str
+    gemini_timeout_seconds: float
     openai_api_key: str | None
     openai_model: str
     openai_timeout_seconds: float
@@ -94,6 +98,13 @@ def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
         raise ValueError("OPENAI_TIMEOUT_SECONDS must be a number") from error
     if openai_timeout_seconds <= 0:
         raise ValueError("OPENAI_TIMEOUT_SECONDS must be greater than zero")
+
+    try:
+        gemini_timeout_seconds = float(values.get("GEMINI_TIMEOUT_SECONDS") or "30")
+    except ValueError as error:
+        raise ValueError("GEMINI_TIMEOUT_SECONDS must be a number") from error
+    if gemini_timeout_seconds <= 0:
+        raise ValueError("GEMINI_TIMEOUT_SECONDS must be greater than zero")
 
     notifier_provider = values.get("NOTIFIER_PROVIDER", "email").strip().lower()
     if notifier_provider not in {"email", "telegram", "disabled"}:
@@ -163,6 +174,10 @@ def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
         finadvisor_api_url=finadvisor_api_url,
         next_public_api_url=next_public_api_url,
         cors_allowed_origins=cors_allowed_origins,
+        tavily_api_key=_optional(values, "TAVILY_API_KEY"),
+        gemini_api_key=_optional(values, "GEMINI_API_KEY"),
+        gemini_model=values.get("GEMINI_MODEL", "gemini-2.5-flash").strip(),
+        gemini_timeout_seconds=gemini_timeout_seconds,
         openai_api_key=_optional(values, "OPENAI_API_KEY"),
         openai_model=values.get("OPENAI_MODEL", "gpt-4o-mini").strip(),
         openai_timeout_seconds=openai_timeout_seconds,

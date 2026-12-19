@@ -8,7 +8,12 @@ import ruMessages from "@/messages/ru.json";
 import uzMessages from "@/messages/uz.json";
 
 const { useSession } = vi.hoisted(() => ({
-  useSession: vi.fn(() => ({ data: { accessToken: "owner-access-token" } }))
+  useSession: vi.fn(() => ({
+    data: {
+      accessToken: "owner-access-token",
+      user: { name: "Test Owner", email: "owner@example.com" }
+    }
+  }))
 }));
 
 vi.mock("next-auth/react", () => ({ useSession }));
@@ -58,7 +63,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
   window.localStorage.clear();
   useSession.mockReset();
-  useSession.mockReturnValue({ data: { accessToken: "owner-access-token" } });
+  useSession.mockReturnValue({
+    data: {
+      accessToken: "owner-access-token",
+      user: { name: "Test Owner", email: "owner@example.com" }
+    }
+  });
 });
 
 describe("sector-aware plan wizard", () => {
@@ -72,6 +82,14 @@ describe("sector-aware plan wizard", () => {
     renderWizard(locale);
 
     expect(await screen.findByRole("heading", { name: title })).toBeTruthy();
+  });
+
+  it("shows the signed-in plan creator name automatically", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(sectors)));
+
+    renderWizard();
+
+    expect(await screen.findByText("Plan created by Test Owner")).toBeTruthy();
   });
 
   it("searches sectors and collects the Other description and business stage", async () => {

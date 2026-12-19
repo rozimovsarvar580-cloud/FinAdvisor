@@ -1,8 +1,26 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
+  pathname: "/pricing",
   replace: vi.fn(),
+  session: {
+    status: "unauthenticated",
+    data: null as
+      | {
+          accessToken?: string;
+          user: {
+            name?: string | null;
+            email?: string | null;
+            role?: "tadbirkor" | "buxgalter" | "investor" | "admin";
+          };
+        }
+      | null
+  },
+  signOut: vi.fn(),
   resolvedTheme: "light" as string | undefined,
   setTheme: vi.fn()
 }));
@@ -12,11 +30,20 @@ vi.mock("next-intl", () => ({
   useTranslations: (namespace: string) => (key: string) => `${namespace}:${key}`
 }));
 
+vi.mock("next-auth/react", () => ({
+  useSession: () => mocks.session,
+  signOut: mocks.signOut
+}));
+
 vi.mock("next-themes", () => ({
   useTheme: () => ({
     resolvedTheme: mocks.resolvedTheme,
     setTheme: mocks.setTheme
   })
+}));
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => mocks.pathname
 }));
 
 vi.mock("@/i18n/navigation", async () => {
@@ -40,18 +67,23 @@ vi.mock("@/i18n/navigation", async () => {
           event.preventDefault();
         }
       } as React.AnchorHTMLAttributes<HTMLAnchorElement>),
-    usePathname: () => "/pricing",
+    usePathname: () => mocks.pathname,
     useRouter: () => ({ replace: mocks.replace })
   };
 });
 
 import { Header } from "@/components/layout/header";
+import { Footer } from "@/components/layout/footer";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 describe("header interactions", () => {
   beforeEach(() => {
+    mocks.pathname = "/pricing";
     mocks.replace.mockReset();
+    mocks.session.status = "unauthenticated";
+    mocks.session.data = null;
+    mocks.signOut.mockReset();
     mocks.setTheme.mockReset();
     mocks.resolvedTheme = "light";
     Object.defineProperty(window, "scrollY", { configurable: true, value: 0 });
@@ -60,6 +92,151 @@ describe("header interactions", () => {
       configurable: true,
       value: 768
     });
+  });
+
+  it("omits public navigation on product routes", () => {
+    mocks.pathname = "/uz/app/home";
+
+    render(<Header />);
+
+    expect(screen.queryByTestId("scroll-progress")).toBeNull();
+    expect(
+      screen.queryByRole("navigation", { name: "nav:primaryNavigation" })
+    ).toBeNull();
+    expect(
+      screen.getByRole("navigation", { name: "nav:productNavigation" })
+    ).toBeDefined();
+    expect(screen.getByRole("button", { name: "nav:tools" })).toBeDefined();
+    expect(document.querySelector("header")?.className).toContain(
+      "max-[240px]:h-12"
+    );
+  });
+
+  it("keeps public navigation available on marketing routes", () => {
+    render(<Header />);
+
+    expect(
+      screen.getByRole("navigation", { name: "nav:primaryNavigation" })
+    ).toBeDefined();
+  });
+
+  it("uses the product header on calculator and dashboard routes", () => {
+    mocks.pathname = "/uz/calculators/startup-cost";
+    const calculatorView = render(<Header />);
+
+    expect(
+      screen.getByRole("navigation", { name: "nav:productNavigation" })
+    ).toBeDefined();
+    expect(screen.queryByRole("navigation", { name: "nav:primaryNavigation" })).toBeNull();
+    calculatorView.unmount();
+
+    mocks.pathname = "/uz/dashboard/settings";
+    render(<Header />);
+    expect(
+      screen.getByRole("navigation", { name: "nav:productNavigation" })
+    ).toBeDefined();
+  });
+
+  it("opens the tools menu with dedicated links on click", () => {
+    render(<Header />);
+
+    const toggle = screen.getByRole("button", { name: "nav:tools" });
+    fireEvent.click(toggle);
+
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    const toolsMenu = screen.getByRole("navigation", {
+      name: "nav:toolsNavigation"
+    });
+    expect(
+      within(toolsMenu).getByRole("link", {
+        name: "finadvisor:tabs.whatIf"
+      }).getAttribute("href")
+    ).toBe("/app/tools/what-if");
+    expect(
+      within(toolsMenu).getByRole("link", {
+        name: "finadvisor:tabs.analyzer"
+      }).getAttribute("href")
+    ).toBe("/app/tools/plan-analysis");
+    const expectedLinks = [
+      ["finadvisor:tabs.businessPlan", "/app/finadvisor"],
+      ["finadvisor:tabs.calculators", "/calculators"],
+      ["finadvisor:tabs.whatIf", "/app/tools/what-if"],
+      ["finadvisor:tabs.analyzer", "/app/tools/plan-analysis"],
+      ["finadvisor:tabs.chat", "/app/tools/ai-chat"],
+      ["finadvisor:tabs.advisorHub", "/app/tools/advisor-hub"],
+      ["finadvisor:tabs.reports", "/app/reports"],
+      ["finadvisor:tabs.investorMarketplace", "/investors"],
+      ["finadvisor:tabs.desktopAgent", "/desktop-agent"]
+    ] as const;
+    for (const [label, href] of expectedLinks) {
+      expect(
+        within(toolsMenu).getByRole("link", { name: label }).getAttribute("href")
+      ).toBe(href);
+    }
+  });
+
+  it("opens the tools menu on hover", () => {
+    render(<Header />);
+
+    fireEvent.mouseEnter(screen.getByTestId("tools-menu-toggle"));
+
+    expect(
+      screen.getByRole("navigation", { name: "nav:toolsNavigation" })
+    ).toBeDefined();
+  });
+
+  it("closes the tools menu with Escape and returns focus to its toggle", () => {
+    render(<Header />);
+
+    const toggle = screen.getByRole("button", { name: "nav:tools" });
+    fireEvent.click(toggle);
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    expect(screen.queryByTestId("tools-menu")).toBeNull();
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it("shows account details and settings from the circular profile control", () => {
+    mocks.session.status = "authenticated";
+    mocks.session.data = {
+      accessToken: "session-token",
+      user: {
+        name: "Test User",
+        email: "test@example.com",
+        role: "tadbirkor"
+      }
+    };
+
+    render(<Header />);
+
+    const toggle = screen.getByRole("button", { name: "nav:account" });
+    expect(toggle.textContent).toBe("T");
+    fireEvent.click(toggle);
+
+    const menu = screen.getByRole("region", {
+      name: "nav:accountNavigation"
+    });
+    expect(within(menu).getByText("test@example.com")).toBeDefined();
+    expect(within(menu).getByText("auth.roles:tadbirkor")).toBeDefined();
+    expect(
+      within(menu).getByRole("link", { name: "nav:profile" }).getAttribute("href")
+    ).toBe("/dashboard/settings");
+  });
+
+  it("keeps the legal disclaimer and policy links in a compact product footer", () => {
+    mocks.pathname = "/uz/app/home";
+
+    render(<Footer />);
+
+    expect(screen.getByRole("contentinfo").textContent).toContain(
+      "common:disclaimer"
+    );
+    expect(
+      screen.getByRole("link", { name: "common.footer:terms" }).getAttribute("href")
+    ).toBe("/terms");
+    expect(
+      screen.getByRole("link", { name: "common.footer:privacy" }).getAttribute("href")
+    ).toBe("/privacy");
   });
 
   afterEach(() => {
@@ -182,5 +359,35 @@ describe("header interactions", () => {
     expect(mocks.setTheme).toHaveBeenLastCalledWith("light");
     expect(document.documentElement.classList.contains("theme-transition")).toBe(true);
     vi.advanceTimersByTime(300);
+  });
+
+  it("hydrates consistently when the saved theme is dark", async () => {
+    mocks.resolvedTheme = undefined;
+    const markup = renderToString(<ThemeToggle />);
+    const container = document.createElement("div");
+    container.innerHTML = markup;
+    document.body.append(container);
+
+    mocks.resolvedTheme = "dark";
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, <ThemeToggle />);
+      });
+
+      expect(consoleError.mock.calls.flat().join(" ")).not.toMatch(
+        /did not match|hydration failed|server rendered/i
+      );
+      expect(
+        screen
+          .getByRole("button", { name: "common:theme" })
+          .getAttribute("aria-pressed")
+      ).toBe("true");
+    } finally {
+      if (root) await act(async () => root?.unmount());
+      container.remove();
+      consoleError.mockRestore();
+    }
   });
 });

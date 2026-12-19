@@ -6,7 +6,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import enMessages from "@/messages/en.json";
 
 const session = {
-  data: { user: { role: "tadbirkor" }, accessToken: "test-token" },
+  data: {
+    user: {
+      role: "tadbirkor",
+      name: "Test Owner",
+      email: "owner@example.com"
+    },
+    accessToken: "test-token"
+  },
   status: "authenticated"
 };
 
@@ -59,6 +66,7 @@ describe("investor marketplace empty states", () => {
       screen.getByRole("link", { name: "Create a business plan" }).getAttribute("href")
     ).toBe("/en/app/finadvisor");
     expect(screen.getByRole("button", { name: "Refresh listings" })).toBeTruthy();
+    expect(screen.getByDisplayValue("Test Owner")).toBeTruthy();
   });
 
   it("does not mistake a failed list request for an empty collection", async () => {

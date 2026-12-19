@@ -167,6 +167,16 @@ class SavedPlanGenerateResponse(PlanGenerateResponse):
     version: int = Field(ge=1)
 
 
+class SavedPlanDetailsResponse(StrictInput):
+    plan_id: str
+    business_name: str
+    location: str
+    sector_id: str
+    inputs: dict[str, object]
+    created_at: datetime
+    generated_plan: SavedPlanGenerateResponse | None
+
+
 CalculatorType = Literal[
     "annuity",
     "differential",

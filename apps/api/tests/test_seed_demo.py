@@ -43,6 +43,7 @@ def test_seed_demo_is_repeatable_and_creates_readonly_sample_data(
     assert user is not None
     assert user.is_demo is True
     assert user.password_hash is None
+    assert user.subscription_plan == "business"
 
     plan = db_session.get(SavedBusinessPlan, "plan-demo-restaurant")
     assert plan is not None

@@ -18,7 +18,8 @@ configuration, or desktop builds.
 | `JWT_SECRET` | API; web middleware only as a legacy NextAuth fallback | Signs and verifies API bearer tokens. |
 | `NEXTAUTH_SECRET` | Web server and middleware | Protects NextAuth JWT session cookies. Configure it independently from `JWT_SECRET`; the current web code falls back to `JWT_SECRET` if it is absent. |
 | `INTERNAL_API_KEY` | Web server and API | Authenticates the server-to-server OAuth exchange using the `X-Internal-Key` header. The API rejects the request if the key is missing or does not match. |
-| AI provider key | API only | Read by the API from `apps/api/ai.config.json`; `OPENAI_API_KEY` is the fallback when that file is absent. A present config file takes precedence over the environment fallback. |
+| AI provider key | API only | Read by the API from `apps/api/ai.config.json`; `GEMINI_API_KEY` is the preferred fallback when that file is absent. The legacy `OPENAI_API_KEY` fallback remains available for compatibility. A present config file takes precedence over environment fallbacks. |
+| Tavily research key | API only | Read by the API from the `research` section of `apps/api/ai.config.json`; `TAVILY_API_KEY` is the environment fallback when that section is absent. |
 
 `apps/web/src/lib/auth.ts` and `apps/web/src/middleware.ts` read secrets only in server-side
 authentication code. Client components import only the `UserRole` type from the auth module, which is
@@ -50,8 +51,11 @@ verifying a deployment.
    both. Verify the OAuth exchange succeeds after both sides use the new key; the API does not accept
    two keys concurrently.
 4. **AI provider key** — update the API's secret-managed `ai.config.json` mount, or update
-   `OPENAI_API_KEY` when no config file is mounted. Restart the API, verify a controlled AI request,
+   `GEMINI_API_KEY` when no config file is mounted. Restart the API, verify a controlled AI request,
    then revoke the former provider key. Never send this key to the web or desktop.
+5. **Tavily research key** — update the API's secret-managed `ai.config.json` mount, or update
+   `TAVILY_API_KEY` when no research section is mounted. Restart the API, verify a controlled
+   research request, then revoke the former provider key. Never expose it in web or desktop code.
 
 After each rotation, check authentication, OAuth exchange, and the affected service without exposing
 environment values in logs. Revoke the old credential after successful cutover. If compromise is

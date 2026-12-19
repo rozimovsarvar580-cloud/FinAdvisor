@@ -395,6 +395,61 @@ def test_plan_history_and_sharing_are_owner_scoped(
     ]
 
 
+def test_saved_plan_can_be_reloaded_only_by_its_owner(
+    business_owner: User,
+    api_database,
+) -> None:
+    other_owner = User(
+        id="reload-private-owner",
+        email="reload-private-owner@example.com",
+        name="Private Plan Owner",
+        role="tadbirkor",
+    )
+    _save_plan_with_history(api_database, business_owner, "reload-owned-plan")
+    _save_plan_with_history(api_database, other_owner, "reload-private-plan")
+
+    owned_response = client.get("/plans/reload-owned-plan")
+    private_response = client.get("/plans/reload-private-plan")
+
+    assert owned_response.status_code == 200
+    assert owned_response.json()["plan_id"] == "reload-owned-plan"
+    assert owned_response.json()["generated_plan"]["version"] == 2
+    assert owned_response.json()["generated_plan"]["summary"] == "Current summary"
+    assert (
+        owned_response.json()["generated_plan"]["calculations"]["monthly_revenue"]
+        == "150000000.00"
+    )
+    assert private_response.status_code == 404
+
+
+def test_saved_plan_draft_can_be_reloaded_before_generation(
+    business_owner: User,
+    api_database,
+) -> None:
+    with api_database() as db:
+        db.add(business_owner)
+        db.add(
+            SavedBusinessPlan(
+                id="reload-draft-plan",
+                owner_id=business_owner.id,
+                business_name="Draft Bistro",
+                location="Tashkent",
+                sector_id="restaurant_cafe",
+                inputs={"stage": "idea"},
+                request_payload=plan_payload,
+                generated_plan={},
+            )
+        )
+        db.commit()
+
+    response = client.get("/plans/reload-draft-plan")
+
+    assert response.status_code == 200
+    assert response.json()["business_name"] == "Draft Bistro"
+    assert response.json()["inputs"] == {"stage": "idea"}
+    assert response.json()["generated_plan"] is None
+
+
 def test_saved_plan_edits_cannot_access_another_owners_plan(
     business_owner: User,
     api_database,
