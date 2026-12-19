@@ -67,3 +67,12 @@ Har birini bajargach `specs/TASKS.md` da `[ ]` ni `[x]` qiling. Unga bog'liq vaz
 
 ## 7. Cheklov
 Bu komplekt ishni tartibga soladi va tezlashtiradi, lekin mahsulot sifati, bozor talabi va daromadni kafolatlamaydi. Vazifalarning "done" shartlari yaxshi, lekin har bosqich oxirida natijani o'zingiz ko'zdan kechiring.
+
+
+
+
+
+
+
+
+navbar yoq navbar kerak va #attachment:Pasted Image bu nima uchun #attachment:Pasted Image 2 #attachment:Pasted Image 3 #attachment:Pasted Image 4 #attachment:Pasted Image 5 #attachment:Pasted Image 6 #attachment:Pasted Image 7 #attachment:Pasted Image 8 #attachment:Pasted Image 9 #attachment:Pasted Image 10 #attachment:Pasted Image 11 #attachment:Pasted Image 12 #attachment:Pasted Image 13 #attachment:Pasted Image 14 #attachment:Pasted Image 15 #attachment:Pasted Image 16 #attachment:Pasted Image 17 #attachment:Pasted Image 18 rasmdagi hammasini ishlamaydi va style bolmaydi styleni yaxshila va planni yaratgan odam nomlasi auto emas va ai ishlamayabdi tuzat va vositalarni hammasini tuzat urlardan hech biri ishlamaydi tuzat va 13 haftalik pul oqimi prognozi yoq nima uchun tuzat uni ham va styleni yaxshila hamma pagelarda 

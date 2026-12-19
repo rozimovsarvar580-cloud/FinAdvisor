@@ -1,11 +1,17 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
+import { isProductRoutePath } from "@/lib/product-route";
 
 export function Footer() {
+  const pathname = usePathname();
   const nav = useTranslations("nav");
   const common = useTranslations("common");
   const footer = useTranslations("common.footer");
+  const isProductRoute = isProductRoutePath(pathname);
 
   const groups = [
     {
@@ -43,6 +49,35 @@ export function Footer() {
       ]
     }
   ];
+
+  if (isProductRoute) {
+    return (
+      <footer className="border-t border-border bg-background">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-page py-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-3xl text-xs leading-5 text-muted-foreground">
+            {common("disclaimer")}
+          </p>
+          <nav
+            aria-label={footer("resources")}
+            className="flex shrink-0 gap-4"
+          >
+            <Link
+              className="rounded-sm text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              href="/terms"
+            >
+              {footer("terms")}
+            </Link>
+            <Link
+              className="rounded-sm text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              href="/privacy"
+            >
+              {footer("privacy")}
+            </Link>
+          </nav>
+        </div>
+      </footer>
+    );
+  }
 
   return (
     <footer className="border-t border-border bg-card">

@@ -25,7 +25,7 @@ export function SupportFeedbackButton() {
     <Dialog.Root onOpenChange={setOpen} open={open}>
       <Dialog.Trigger asChild>
         <button
-          className="fixed bottom-24 right-4 z-40 rounded-full border border-border bg-card px-4 py-3 text-sm font-semibold text-card-foreground shadow-lg transition-colors hover:border-primary hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none"
+          className="support-feedback-button fixed bottom-4 right-4 z-40 rounded-full border border-border bg-card px-4 py-3 text-sm font-semibold text-card-foreground shadow-xl transition-all hover:-translate-y-0.5 hover:border-primary hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none sm:bottom-6 sm:right-6"
           type="button"
         >
           {t("feedbackButton")}

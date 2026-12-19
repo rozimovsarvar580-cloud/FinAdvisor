@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from finadvisor_api.ai_client import AI_CONFIG_PATH
 from finadvisor_api.auth import get_current_user
+from finadvisor_api.config import get_settings
 from finadvisor_api.database import get_db
 from finadvisor_api.legacy.rate_limit import rate_limiter
 from finadvisor_api.models import ResearchCacheEntry, User
@@ -92,34 +93,47 @@ class FakeResearchProvider:
 
 def _read_research_config() -> tuple[str, str] | None:
     path: Path = AI_CONFIG_PATH
+    config_text: str | None = None
     try:
         config_text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
-        return None
+        config = None
     except OSError as error:
         raise ResearchConfigurationError("Research configuration cannot be read") from error
 
-    try:
-        config = json.loads(config_text)
-    except json.JSONDecodeError as error:
-        raise ResearchConfigurationError("Research configuration is not valid JSON") from error
-    if not isinstance(config, dict):
-        raise ResearchConfigurationError("Research configuration must be a JSON object")
+    if config_text is not None:
+        try:
+            config = json.loads(config_text)
+        except json.JSONDecodeError as error:
+            raise ResearchConfigurationError(
+                "Research configuration is not valid JSON"
+            ) from error
+        if not isinstance(config, dict):
+            raise ResearchConfigurationError(
+                "Research configuration must be a JSON object"
+            )
 
-    research = config.get("research")
+    research = config.get("research") if config is not None else None
     if research is None:
-        return None
+        api_key = get_settings().tavily_api_key
+        return ("tavily", api_key) if api_key else None
     if not isinstance(research, dict):
         raise ResearchConfigurationError("Research configuration must be an object")
 
     provider = research.get("provider")
     api_key = research.get("api_key")
     if provider is None and api_key is None:
-        return None
+        environment_key = get_settings().tavily_api_key
+        return ("tavily", environment_key) if environment_key else None
     if not isinstance(provider, str) or not provider.strip():
         return None
     if not isinstance(api_key, str) or not api_key.strip():
-        return None
+        environment_key = get_settings().tavily_api_key
+        return (
+            (provider.strip().lower(), environment_key)
+            if environment_key
+            else None
+        )
     return provider.strip().lower(), api_key
 
 

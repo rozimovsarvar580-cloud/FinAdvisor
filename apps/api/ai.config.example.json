@@ -1,5 +1,9 @@
 {
-  "provider": "openai",
+  "provider": "gemini",
   "api_key": "replace-with-your-server-side-api-key",
-  "model": "gpt-4o-mini"
+  "model": "gemini-2.5-flash",
+  "research": {
+    "provider": "tavily",
+    "api_key": "replace-with-your-server-side-research-key"
+  }
 }

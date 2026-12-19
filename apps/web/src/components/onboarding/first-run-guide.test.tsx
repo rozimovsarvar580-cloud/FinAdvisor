@@ -66,9 +66,15 @@ describe("first-run guide", () => {
     sessionState.data.user.role = role;
     renderGuide();
 
-    expect(screen.getByRole("checkbox", { name: checklist })).toBeDefined();
+    const checklistInput = screen.getByRole("checkbox", { name: checklist });
+    expect(checklistInput).toBeDefined();
+    expect(checklistInput.closest("li")?.className).toContain("rounded-xl");
     fireEvent.click(screen.getByRole("button", { name: "Start the tour" }));
     expect(screen.getByRole("heading", { name: tour, level: 4 })).toBeDefined();
+    const tourCard = screen
+      .getAllByRole("region", { name: "Product tour" })
+      .find((region) => region.className.includes("border-primary/20"));
+    expect(tourCard?.className).toContain("border-primary/20");
   });
 
   it("uses a selected goal to tailor the dashboard and first checklist step", () => {
@@ -88,6 +94,9 @@ describe("first-run guide", () => {
       screen.getByRole("heading", { name: "Prepare to discuss a business loan" })
     ).toBeDefined();
     expect(
+      screen.getByRole("region", { name: "Prepare to discuss a business loan" }).className
+    ).toContain("bg-primary/5");
+    expect(
       screen.getByRole("checkbox", { name: "Estimate loan affordability" })
     ).toBeDefined();
     expect(
@@ -98,6 +107,22 @@ describe("first-run guide", () => {
     expect(
       window.localStorage.getItem("finadvisor:first-run-goal:v1:first-run-user")
     ).toBe("get_loan");
+  });
+
+  it("visually distinguishes the selected goal card", () => {
+    window.localStorage.removeItem(
+      "finadvisor:first-run-goal:v1:first-run-user"
+    );
+    renderGuide();
+
+    const loanGoal = screen.getByRole("radio", { name: "Get a business loan" });
+    const businessGoal = screen.getByRole("radio", { name: "Start a business" });
+    fireEvent.click(loanGoal);
+
+    expect(loanGoal instanceof HTMLInputElement && loanGoal.checked).toBe(true);
+    expect(loanGoal.closest("label")?.className).toContain("border-primary");
+    expect(loanGoal.closest("label")?.className).toContain("bg-primary/10");
+    expect(businessGoal.closest("label")?.className).toContain("border-border");
   });
 
   it("lets a user skip goal selection and keeps the role-based checklist", () => {
@@ -129,6 +154,10 @@ describe("first-run guide", () => {
       fireEvent.click(screen.getByRole("checkbox", { name: label }));
     }
 
+    expect(
+      screen.getByRole("checkbox", { name: "Draft a business plan" }).closest("li")
+        ?.className
+    ).toContain("border-success/30");
     fireEvent.click(screen.getByRole("button", { name: "Mark checklist complete" }));
 
     expect(

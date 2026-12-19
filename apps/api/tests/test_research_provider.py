@@ -138,11 +138,24 @@ def test_unconfigured_provider_returns_unavailable(research_database, monkeypatc
         research.get_research_provider,
     )
     monkeypatch.setattr(research, "AI_CONFIG_PATH", tmp_path / "missing-config.json")
+    monkeypatch.delenv("TAVILY_API_KEY", raising=False)
 
     response = client.post("/research/search", json={"query": "market"})
 
     assert response.status_code == 503
     assert response.json()["detail"] == "research.not_configured"
+
+
+def test_tavily_environment_key_is_used_when_config_file_is_missing(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
+) -> None:
+    monkeypatch.setattr(research, "AI_CONFIG_PATH", tmp_path / "missing-config.json")
+    monkeypatch.setenv("TAVILY_API_KEY", "environment-test-key")
+
+    provider = research.get_research_provider()
+
+    assert isinstance(provider, research.TavilyResearchProvider)
 
 
 def test_rate_limit_returns_retry_after(research_database, monkeypatch):

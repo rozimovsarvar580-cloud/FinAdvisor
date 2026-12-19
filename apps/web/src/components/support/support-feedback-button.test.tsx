@@ -29,7 +29,11 @@ function renderButton() {
 describe("support feedback button", () => {
   it("shows the feedback form only on an authenticated product page", () => {
     const view = renderButton();
-    fireEvent.click(screen.getByRole("button", { name: "Send feedback" }));
+    const feedbackButton = screen.getByRole("button", { name: "Send feedback" });
+    expect(feedbackButton.className).toContain("support-feedback-button");
+    expect(feedbackButton.className).toContain("bottom-4");
+    expect(feedbackButton.className).toContain("right-4");
+    fireEvent.click(feedbackButton);
 
     expect(screen.getByRole("heading", { name: "Share product feedback" })).toBeTruthy();
     expect(

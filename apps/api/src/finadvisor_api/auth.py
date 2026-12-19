@@ -688,6 +688,21 @@ def get_current_user_allow_pending_role(
 
 def _enforce_demo_read_only(user: User, request: Request) -> None:
     if user.is_demo and request.method not in {"GET", "HEAD"}:
+        path = request.url.path
+        demo_safe_post = (
+            request.method == "POST"
+            and (
+                path.startswith("/calc/")
+                or path in {
+                    "/chat/stream",
+                    "/plans",
+                    "/plans/analyze",
+                    "/plans/generate-and-save/stream",
+                }
+            )
+        )
+        if demo_safe_post:
+            return
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="auth.demo_read_only",

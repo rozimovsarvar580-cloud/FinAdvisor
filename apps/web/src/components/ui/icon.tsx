@@ -4,6 +4,7 @@ export type IconName =
   | "briefcase"
   | "chart"
   | "check"
+  | "chevronDown"
   | "close"
   | "coins"
   | "document"
@@ -38,6 +39,7 @@ const iconPaths: Record<IconName, readonly string[]> = {
   ],
   chart: ["M4 19V5", "M4 19h16", "m7 15 4-4 3 2 5-7"],
   check: ["m5 12 4 4L19 6"],
+  chevronDown: ["m6 9 6 6 6-6"],
   close: ["m6 6 12 12", "M18 6 6 18"],
   coins: [
     "M12 6c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3Z",

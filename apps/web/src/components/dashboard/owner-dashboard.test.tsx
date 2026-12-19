@@ -125,7 +125,11 @@ describe("owner dashboard", () => {
 
     expect(await screen.findByText("82")).toBeDefined();
     expect(
-      screen.getByRole("heading", { name: "Cash runway" }).parentElement?.textContent
+      screen.getByRole("heading", { name: "Business health" }).parentElement
+        ?.parentElement?.parentElement?.className
+    ).toContain("max-[240px]:p-3");
+    expect(
+      screen.getByRole("group", { name: "Cash runway" }).textContent
     ).toMatch(/4\s*months/);
     expect(screen.getByRole("heading", { name: "Top action" })).toBeDefined();
     expect(screen.getByRole("heading", { name: "Follow-up action" })).toBeDefined();

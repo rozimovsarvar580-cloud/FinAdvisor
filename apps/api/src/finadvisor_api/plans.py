@@ -53,6 +53,7 @@ from finadvisor_api.plan_schemas import (
     PublicPlanDetails,
     SaveCalculatorRequest,
     SaveCalculatorResponse,
+    SavedPlanDetailsResponse,
     SavedPlanGenerateResponse,
     SavedPlanSummary,
     SectorGeneratedPlanContent,
@@ -613,6 +614,16 @@ def create_sector_plan(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="plans.invalid_sector_inputs",
         ) from error
+
+    if user.is_demo:
+        return SectorPlanCreateResponse(
+            id=f"demo-plan-{uuid4().hex}",
+            business_name=payload.business_name,
+            location=payload.location,
+            sector_id=sector.id,
+            inputs=payload.inputs,
+            created_at=datetime.now(UTC),
+        )
 
     reserve_lifetime_quota(db, user, "saved_plans")
     saved = SavedBusinessPlan(
@@ -1212,25 +1223,34 @@ def generate_and_save_plan_stream(
 ) -> StreamingResponse:
     _require_business_owner(user)
     calculations, context = _plan_context(payload)
-    usage_date = reserve_ai_request(db, user)
+    usage_date = None if user.is_demo else reserve_ai_request(db, user)
 
     async def event_stream():
         yield _sse("progress", {"phase": "calculating", "chunks": 0})
         yield _sse("progress", {"phase": "writing", "chunks": 0})
         content_parts: list[str] = []
         try:
-            with capture_user_ai_usage(
-                db,
-                user,
-                usage_date,
-                get_ai_provider_status().model,
-            ):
+            if user.is_demo:
                 async for part in stream(PLAN_PROMPT, context):
                     content_parts.append(part)
                     yield _sse(
                         "progress",
                         {"phase": "writing", "chunks": len(content_parts)},
                     )
+            else:
+                assert usage_date is not None
+                with capture_user_ai_usage(
+                    db,
+                    user,
+                    usage_date,
+                    get_ai_provider_status().model,
+                ):
+                    async for part in stream(PLAN_PROMPT, context):
+                        content_parts.append(part)
+                        yield _sse(
+                            "progress",
+                            {"phase": "writing", "chunks": len(content_parts)},
+                        )
         except AIClientError:
             yield _sse(
                 "error",
@@ -1247,15 +1267,22 @@ def generate_and_save_plan_stream(
             )
             return
 
-        try:
-            result = _save_plan(payload, generated, user, db)
-        except SQLAlchemyError:
-            db.rollback()
-            yield _sse(
-                "error",
-                {"detail": "plans.save_failed", "status_code": 500},
+        if user.is_demo:
+            result = SavedPlanGenerateResponse(
+                plan_id=f"demo-plan-{uuid4().hex}",
+                version=1,
+                **generated.model_dump(mode="json"),
             )
-            return
+        else:
+            try:
+                result = _save_plan(payload, generated, user, db)
+            except SQLAlchemyError:
+                db.rollback()
+                yield _sse(
+                    "error",
+                    {"detail": "plans.save_failed", "status_code": 500},
+                )
+                return
 
         yield _sse("complete", result.model_dump(mode="json"))
 
@@ -1290,3 +1317,30 @@ async def my_plans(
             for plan in plans
         ]
     }
+
+
+@router.get("/{plan_id}", response_model=SavedPlanDetailsResponse)
+def read_saved_plan(
+    plan_id: str,
+    user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> SavedPlanDetailsResponse:
+    saved_plan = _owned_saved_plan(plan_id, user, db)
+    generated_plan = None
+    if saved_plan.generated_plan:
+        current_plan = _saved_plan_content(saved_plan)
+        version, _ = _plan_version_snapshots(saved_plan, current_plan)
+        generated_plan = SavedPlanGenerateResponse(
+            plan_id=saved_plan.id,
+            version=version,
+            **current_plan.model_dump(mode="json"),
+        )
+    return SavedPlanDetailsResponse(
+        plan_id=saved_plan.id,
+        business_name=saved_plan.business_name,
+        location=saved_plan.location,
+        sector_id=saved_plan.sector_id,
+        inputs=saved_plan.inputs,
+        created_at=saved_plan.created_at,
+        generated_plan=generated_plan,
+    )

@@ -12,6 +12,7 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/en/terms",
   useRouter: () => ({ replace: vi.fn() })
 }));
 

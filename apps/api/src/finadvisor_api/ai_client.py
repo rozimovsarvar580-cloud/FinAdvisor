@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
+from urllib.parse import quote
 
 import httpx
 
@@ -141,7 +142,7 @@ def get_ai_provider_config() -> AIProviderConfig:
         provider = config.get("provider")
         api_key = config.get("api_key")
         model = config.get("model")
-        if provider != "openai":
+        if provider not in {"gemini", "openai"}:
             raise AIClientError("The configured AI provider is not supported")
         if not isinstance(api_key, str) or not api_key.strip():
             raise AIClientError("The AI configuration file must contain an API key")
@@ -154,9 +155,15 @@ def get_ai_provider_config() -> AIProviderConfig:
         )
 
     settings = get_settings()
+    if settings.gemini_api_key:
+        return AIProviderConfig(
+            provider="gemini",
+            api_key=settings.gemini_api_key,
+            model=settings.gemini_model,
+        )
     if not settings.openai_api_key:
         raise AIClientError(
-            "Configure AI with apps/api/ai.config.json or OPENAI_API_KEY"
+            "Configure AI with apps/api/ai.config.json, GEMINI_API_KEY, or OPENAI_API_KEY"
         )
     return AIProviderConfig(
         provider="openai",
@@ -172,8 +179,8 @@ def get_ai_provider_status() -> AIProviderStatus:
     except AIClientError:
         return AIProviderStatus(
             connected=False,
-            provider="openai",
-            model=settings.openai_model,
+            provider="gemini",
+            model=settings.gemini_model,
         )
     return AIProviderStatus(
         connected=True,
@@ -324,9 +331,202 @@ class OpenAIClient:
             raise AIClientError(message) from error
 
 
+class GeminiClient:
+    def __init__(
+        self,
+        api_key: str,
+        *,
+        model: str = "gemini-2.5-flash",
+        timeout: float = 30,
+        max_attempts: int = 3,
+        transport: httpx.AsyncBaseTransport | None = None,
+        sleep: Callable[[float], Any] = asyncio.sleep,
+    ) -> None:
+        if not api_key:
+            raise ValueError("A Gemini API key is required")
+        self.api_key = api_key
+        self.model = model
+        self.timeout = timeout
+        self.max_attempts = max_attempts
+        self.transport = transport
+        self.sleep = sleep
+
+    def _endpoint(self, method: str) -> str:
+        model = quote(self.model, safe="")
+        return (
+            "https://generativelanguage.googleapis.com/v1beta/"
+            f"models/{model}:{method}"
+        )
+
+    def _request_body(self, prompt: str, context: dict[str, object]) -> dict[str, object]:
+        return {
+            "systemInstruction": {"parts": [{"text": _system_message(prompt)}]},
+            "contents": [
+                {
+                    "role": "user",
+                    "parts": [{"text": _untrusted_context_message(context)}],
+                }
+            ],
+            "generationConfig": {"temperature": 0.2},
+        }
+
+    def _headers(self) -> dict[str, str]:
+        return {"x-goog-api-key": self.api_key}
+
+    def _text(self, payload: object, *, require_text: bool) -> str:
+        if not isinstance(payload, dict):
+            raise AIClientError("The AI provider returned an invalid response")
+        candidates = payload.get("candidates")
+        if not isinstance(candidates, list) or not candidates:
+            if require_text:
+                raise AIClientError("The AI provider returned an empty response")
+            return ""
+        candidate = candidates[0]
+        if not isinstance(candidate, dict):
+            raise AIClientError("The AI provider returned an invalid response")
+        content = candidate.get("content")
+        if not isinstance(content, dict):
+            if require_text:
+                raise AIClientError("The AI provider returned an empty response")
+            return ""
+        parts = content.get("parts")
+        if not isinstance(parts, list):
+            if require_text:
+                raise AIClientError("The AI provider returned an empty response")
+            return ""
+        text_parts = [
+            part["text"]
+            for part in parts
+            if isinstance(part, dict)
+            and isinstance(part.get("text"), str)
+            and part["text"]
+        ]
+        text = "".join(text_parts)
+        if require_text and not text:
+            raise AIClientError("The AI provider returned an empty response")
+        return text
+
+    def _report_usage(self, payload: object) -> None:
+        if not isinstance(payload, dict):
+            return
+        usage = payload.get("usageMetadata")
+        if not isinstance(usage, dict):
+            return
+        prompt_tokens = usage.get("promptTokenCount")
+        output_tokens = usage.get("candidatesTokenCount")
+        if (
+            isinstance(prompt_tokens, int)
+            and not isinstance(prompt_tokens, bool)
+            and isinstance(output_tokens, int)
+            and not isinstance(output_tokens, bool)
+        ):
+            _report_token_usage(
+                {
+                    "prompt_tokens": prompt_tokens,
+                    "completion_tokens": output_tokens,
+                }
+            )
+
+    async def generate(self, prompt: str, context: dict[str, object]) -> str:
+        request_body = self._request_body(prompt, context)
+        for attempt in range(self.max_attempts):
+            try:
+                async with httpx.AsyncClient(
+                    timeout=self.timeout, transport=self.transport
+                ) as client:
+                    response = await client.post(
+                        self._endpoint("generateContent"),
+                        headers=self._headers(),
+                        json=request_body,
+                    )
+                response.raise_for_status()
+                payload = response.json()
+                text = self._text(payload, require_text=True)
+                self._report_usage(payload)
+                return text
+            except (httpx.TimeoutException, httpx.RequestError) as error:
+                if attempt + 1 == self.max_attempts:
+                    raise AIClientError("The AI provider could not be reached") from error
+            except httpx.HTTPStatusError as error:
+                retryable = error.response.status_code == 429 or error.response.status_code >= 500
+                if not retryable or attempt + 1 == self.max_attempts:
+                    raise AIClientError(
+                        f"The AI provider returned HTTP {error.response.status_code}"
+                    ) from error
+            except (ValueError, TypeError) as error:
+                raise AIClientError("The AI provider returned an invalid response") from error
+            await self.sleep(0.2 * (attempt + 1))
+        raise AIClientError("The AI provider could not complete the request")
+
+    async def stream(
+        self, prompt: str, context: dict[str, object]
+    ) -> AsyncIterator[str]:
+        yielded_content = False
+        for attempt in range(self.max_attempts):
+            try:
+                async for text in self._stream_once(prompt, context):
+                    yielded_content = True
+                    yield text
+                return
+            except _RetryableAIClientError:
+                if yielded_content or attempt + 1 == self.max_attempts:
+                    _report_unknown_token_usage()
+                    raise
+                await self.sleep(0.2 * (attempt + 1))
+            except AIClientError:
+                _report_unknown_token_usage()
+                raise
+
+    async def _stream_once(
+        self, prompt: str, context: dict[str, object]
+    ) -> AsyncIterator[str]:
+        try:
+            async with httpx.AsyncClient(
+                timeout=self.timeout, transport=self.transport
+            ) as client, client.stream(
+                "POST",
+                self._endpoint("streamGenerateContent"),
+                params={"alt": "sse"},
+                headers=self._headers(),
+                json=self._request_body(prompt, context),
+            ) as response:
+                response.raise_for_status()
+                async for line in response.aiter_lines():
+                    if not line.startswith("data:"):
+                        continue
+                    data = line.removeprefix("data:").strip()
+                    if not data:
+                        continue
+                    try:
+                        event = json.loads(data)
+                    except (json.JSONDecodeError, TypeError) as error:
+                        raise AIClientError(
+                            "The AI provider returned an invalid stream event"
+                        ) from error
+                    self._report_usage(event)
+                    text = self._text(event, require_text=False)
+                    if text:
+                        yield text
+        except (httpx.TimeoutException, httpx.RequestError) as error:
+            raise _RetryableAIClientError(
+                "The AI provider could not be reached"
+            ) from error
+        except httpx.HTTPStatusError as error:
+            message = f"The AI provider returned HTTP {error.response.status_code}"
+            if error.response.status_code == 429 or error.response.status_code >= 500:
+                raise _RetryableAIClientError(message) from error
+            raise AIClientError(message) from error
+
+
 def get_ai_provider() -> AIProvider:
     provider_config = get_ai_provider_config()
     settings = get_settings()
+    if provider_config.provider == "gemini":
+        return GeminiClient(
+            api_key=provider_config.api_key,
+            model=provider_config.model,
+            timeout=settings.gemini_timeout_seconds,
+        )
     if provider_config.provider == "openai":
         return OpenAIClient(
             api_key=provider_config.api_key,

@@ -110,7 +110,7 @@ def seed_demo(db: Session) -> None:
             role="tadbirkor",
             is_demo=True,
             is_suspended=False,
-            subscription_plan="free",
+            subscription_plan="business",
             saved_plan_count=1,
             marketplace_listing_count=1,
             needs_role=False,
@@ -125,7 +125,7 @@ def seed_demo(db: Session) -> None:
         user.role = "tadbirkor"
         user.is_demo = True
         user.is_suspended = False
-        user.subscription_plan = "free"
+        user.subscription_plan = "business"
         user.saved_plan_count = 1
         user.marketplace_listing_count = 1
         user.needs_role = False

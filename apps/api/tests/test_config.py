@@ -13,6 +13,9 @@ def test_development_settings_have_local_defaults() -> None:
     assert settings.notifier_provider == "email"
     assert settings.payment_provider == "disabled"
     assert settings.email_port == 587
+    assert settings.gemini_model == "gemini-2.5-flash"
+    assert settings.gemini_timeout_seconds == 30
+    assert settings.tavily_api_key is None
     assert settings.openai_timeout_seconds == 30
     assert settings.cors_allowed_origins == (
         "http://localhost:3000",
@@ -52,6 +55,9 @@ def test_settings_load_optional_integrations_and_api_urls() -> None:
             "PAYMENT_SECRET_KEY": "payment-secret-placeholder",
             "PAYMENT_WEBHOOK_SECRET": "webhook-secret-placeholder",
             "SENTRY_DSN": "https://public@example.test/1",
+            "GEMINI_API_KEY": "gemini-key-placeholder",
+            "GEMINI_MODEL": "gemini-test-model",
+            "TAVILY_API_KEY": "tavily-key-placeholder",
         }
     )
 
@@ -74,6 +80,9 @@ def test_settings_load_optional_integrations_and_api_urls() -> None:
     assert settings.payment_secret_key == "payment-secret-placeholder"
     assert settings.payment_webhook_secret == "webhook-secret-placeholder"
     assert settings.sentry_dsn == "https://public@example.test/1"
+    assert settings.gemini_api_key == "gemini-key-placeholder"
+    assert settings.gemini_model == "gemini-test-model"
+    assert settings.tavily_api_key == "tavily-key-placeholder"
     assert settings.finadvisor_api_url == "http://127.0.0.1:8000"
     assert settings.next_public_api_url == "http://127.0.0.1:8000"
 
@@ -97,6 +106,7 @@ def test_production_loads_configured_settings() -> None:
             "FINADVISOR_API_URL": "https://api.example",
             "NEXT_PUBLIC_API_URL": "https://api.example",
             "OPENAI_TIMEOUT_SECONDS": "12.5",
+            "GEMINI_TIMEOUT_SECONDS": "8.5",
         }
     )
 
@@ -106,6 +116,7 @@ def test_production_loads_configured_settings() -> None:
     assert settings.email_port == 2525
     assert settings.finadvisor_api_url == "https://api.example"
     assert settings.next_public_api_url == "https://api.example"
+    assert settings.gemini_timeout_seconds == 8.5
     assert settings.openai_timeout_seconds == 12.5
 
 
@@ -118,6 +129,7 @@ def test_production_loads_configured_settings() -> None:
         ("EMAIL_PORT", "not-a-port", "EMAIL_PORT must be an integer"),
         ("EMAIL_PORT", "70000", "EMAIL_PORT must be between"),
         ("OPENAI_TIMEOUT_SECONDS", "0", "OPENAI_TIMEOUT_SECONDS"),
+        ("GEMINI_TIMEOUT_SECONDS", "0", "GEMINI_TIMEOUT_SECONDS"),
         ("NOTIFIER_PROVIDER", "sms", "NOTIFIER_PROVIDER"),
     ],
 )

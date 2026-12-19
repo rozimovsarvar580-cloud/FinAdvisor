@@ -130,3 +130,10 @@ a:hover {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media (max-height: 180px) {
+  .demo-mode-banner,
+  .support-feedback-button {
+    display: none !important;
+  }
+}

@@ -57,6 +57,8 @@ export function InvestorMarketplaceSection() {
 
   const ownerToken =
     session?.user.role === "tadbirkor" ? session.accessToken : undefined;
+  const ownerName =
+    session?.user.name?.trim() || session?.user.email?.trim() || "";
 
   const loadListings = useCallback(async () => {
     setLoading(true);
@@ -275,6 +277,14 @@ export function InvestorMarketplaceSection() {
               {t("form.disclaimer")}
             </p>
             <form className="mt-5 grid gap-4 md:grid-cols-2" id="investor-listing-form" onSubmit={publishListing}>
+              <label className="grid gap-2 text-sm font-medium md:col-span-2">
+                {t("form.ownerName")}
+                <input
+                  className="h-11 rounded-md border border-input bg-muted px-3 font-normal text-muted-foreground"
+                  readOnly
+                  value={ownerName}
+                />
+              </label>
               <label className="grid gap-2 text-sm font-medium md:col-span-2">
                 {t("form.savedPlan")}
                 <select

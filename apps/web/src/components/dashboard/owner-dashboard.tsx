@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
+import { Icon } from "@/components/ui/icon";
 import { Link } from "@/i18n/navigation";
 import { formatDate, formatNumber, formatPercent } from "@/lib/format";
 
@@ -143,11 +143,36 @@ export function OwnerDashboard() {
     };
   }, [accessToken, retryCount, sessionStatus]);
 
+  const pageHeader = (
+    <header className="relative isolate overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/5 p-5 shadow-sm max-[240px]:p-3 sm:p-7">
+      <div
+        aria-hidden="true"
+        className="absolute -right-10 -top-14 size-40 rounded-full bg-primary/10 blur-3xl"
+      />
+      <div className="relative flex items-start gap-4">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary max-[240px]:hidden">
+          <Icon className="size-5" name="chart" />
+        </span>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold tracking-tight max-[240px]:text-lg sm:text-3xl">
+            {t("title")}
+          </h1>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground max-[240px]:mt-1 max-[240px]:text-xs max-[240px]:leading-4">
+            {t("description")}
+          </p>
+        </div>
+      </div>
+    </header>
+  );
+
   if (state.status === "loading") {
     return (
-      <main className="mx-auto w-full max-w-6xl space-y-5 px-4 py-8 sm:px-6">
-        <h1 className="text-3xl font-semibold">{t("title")}</h1>
-        <Card className="p-5">
+      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 max-[240px]:space-y-3 max-[240px]:px-2 max-[240px]:py-2 sm:px-6 sm:py-8">
+        {pageHeader}
+        <Card className="flex min-h-32 items-center gap-4 p-6">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <Icon className="size-5" name="chart" />
+          </span>
           <p role="status">{t("loading")}</p>
         </Card>
       </main>
@@ -156,9 +181,9 @@ export function OwnerDashboard() {
 
   if (state.status === "error") {
     return (
-      <main className="mx-auto w-full max-w-6xl space-y-5 px-4 py-8 sm:px-6">
-        <h1 className="text-3xl font-semibold">{t("title")}</h1>
-        <Card className="space-y-4 p-5">
+      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 max-[240px]:space-y-3 max-[240px]:px-2 max-[240px]:py-2 sm:px-6 sm:py-8">
+        {pageHeader}
+        <Card className="space-y-4 border-destructive/30 p-6">
           <p className="text-sm text-destructive" role="alert">
             {t(`errors.${state.errorKey}`)}
           </p>
@@ -173,20 +198,36 @@ export function OwnerDashboard() {
   const latest = state.reports[0];
   if (!latest) {
     return (
-      <main className="mx-auto w-full max-w-6xl space-y-5 px-4 py-8 sm:px-6">
-        <header>
-          <h1 className="text-3xl font-semibold">{t("title")}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{t("description")}</p>
-        </header>
-        <EmptyState
-          action={
-            <Button asChild>
+      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 max-[240px]:space-y-3 max-[240px]:px-2 max-[240px]:py-2 sm:px-6 sm:py-8">
+        {pageHeader}
+        <section
+          aria-labelledby="dashboard-empty-title"
+          className="relative isolate overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
+        >
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary/70 via-primary/30 to-transparent"
+          />
+          <div className="flex flex-col gap-5 p-5 pt-7 sm:flex-row sm:items-center sm:gap-6 sm:p-7 sm:pt-8">
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <Icon className="size-7" name="fileCheck" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2
+                className="text-lg font-semibold tracking-tight"
+                id="dashboard-empty-title"
+              >
+                {t("emptyTitle")}
+              </h2>
+              <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
+                {t("emptyDescription")}
+              </p>
+            </div>
+            <Button asChild className="shrink-0">
               <Link href="/app/finadvisor">{t("openWorkspace")}</Link>
             </Button>
-          }
-          description={t("emptyDescription")}
-          title={t("emptyTitle")}
-        />
+          </div>
+        </section>
       </main>
     );
   }
@@ -195,18 +236,27 @@ export function OwnerDashboard() {
   const [nextAction, ...alerts] = latest.recommendations;
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-5 px-4 py-8 sm:px-6">
-      <header>
-        <h1 className="text-3xl font-semibold">{t("title")}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{t("description")}</p>
-      </header>
+    <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 max-[240px]:space-y-3 max-[240px]:px-2 max-[240px]:py-2 sm:px-6 sm:py-8">
+      {pageHeader}
 
       <section aria-label={t("healthSummary")} className="grid gap-4 sm:grid-cols-2">
-        <Card className="p-5">
-          <h2 className="text-sm font-medium text-muted-foreground">
-            {t("healthScore")}
-          </h2>
-          <p className="mt-2 text-3xl font-semibold">
+        <Card
+          aria-labelledby="health-score-title"
+          className="relative overflow-hidden p-5 sm:p-6"
+          role="group"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <h2
+              className="text-sm font-medium text-muted-foreground"
+              id="health-score-title"
+            >
+              {t("healthScore")}
+            </h2>
+            <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Icon className="size-4" name="chart" />
+            </span>
+          </div>
+          <p className="mt-3 text-3xl font-semibold tracking-tight">
             {formatNumber(latest.health.overall_score, locale)}
           </p>
           {!latest.health.benchmark_verified ? (
@@ -215,11 +265,23 @@ export function OwnerDashboard() {
             </p>
           ) : null}
         </Card>
-        <Card className="p-5">
-          <h2 className="text-sm font-medium text-muted-foreground">
-            {t("cashRunway")}
-          </h2>
-          <p className="mt-2 text-3xl font-semibold">
+        <Card
+          aria-labelledby="cash-runway-title"
+          className="relative overflow-hidden p-5 sm:p-6"
+          role="group"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <h2
+              className="text-sm font-medium text-muted-foreground"
+              id="cash-runway-title"
+            >
+              {t("cashRunway")}
+            </h2>
+            <span className="flex size-9 items-center justify-center rounded-xl bg-success/10 text-success">
+              <Icon className="size-4" name="wallet" />
+            </span>
+          </div>
+          <p className="mt-3 text-3xl font-semibold tracking-tight">
             {formatNumber(latest.health.liquidity_runway_months, locale)}
             <span className="ml-2 text-base font-normal text-muted-foreground">
               {t("months")}
@@ -228,7 +290,7 @@ export function OwnerDashboard() {
         </Card>
       </section>
 
-      <Card className="p-5">
+      <Card className="p-5 sm:p-6">
         <h2 className="text-lg font-semibold">{t("marginTrend")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {t("marginTrendDescription")}
@@ -257,7 +319,7 @@ export function OwnerDashboard() {
       </Card>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <Card className="p-5">
+        <Card className="p-5 sm:p-6">
           <h2 className="text-lg font-semibold">{t("nextBestAction")}</h2>
           {nextAction ? (
             <>
@@ -283,7 +345,7 @@ export function OwnerDashboard() {
           )}
         </Card>
 
-        <Card className="p-5">
+        <Card className="p-5 sm:p-6">
           <h2 className="text-lg font-semibold">{t("alerts")}</h2>
           {alerts.length ? (
             <ul className="mt-4 space-y-3">
