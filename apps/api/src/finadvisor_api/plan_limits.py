@@ -24,6 +24,7 @@ TIERS = ("free", "pro", "business")
 
 @dataclass(frozen=True)
 class PlanLimits:
+    businesses: int
     saved_plans: int
     ai_requests_per_day: int
     plan_analysis_uploads_per_day: int
@@ -75,6 +76,9 @@ def load_plan_limits() -> dict[str, PlanLimits]:
         else:
             raise ValueError(f"Plan limits calculators for {tier} are invalid")
         parsed[tier] = PlanLimits(
+            businesses=_non_negative_integer(
+                raw.get("businesses"), f"{tier}.businesses"
+            ),
             saved_plans=_non_negative_integer(raw.get("saved_plans"), f"{tier}.saved_plans"),
             ai_requests_per_day=_non_negative_integer(
                 raw.get("ai_requests_per_day"), f"{tier}.ai_requests_per_day"

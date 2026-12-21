@@ -102,3 +102,7 @@ until the provider confirms the scheduled change; do not calculate or charge pro
 Default: a deletion request is purged after 30 days; account owners may cancel the request during that
 period. This is an operational placeholder, not a verified legal retention period. Marker:
 `TODO(DECISION D16)`.
+
+## D18 Business limits
+Default: Free users may create 1 business, Pro users 3, and Business users 10. These are placeholders
+pending product-owner approval. Marker: `TODO(DECISION D18)`.

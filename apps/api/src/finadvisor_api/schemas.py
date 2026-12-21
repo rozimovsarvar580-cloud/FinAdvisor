@@ -276,6 +276,7 @@ class MarketplaceListingDetailResponse(MarketplaceListingResponse):
 
 
 class LedgerEntryCreateRequest(StrictInput):
+    business_id: str | None = Field(default=None, min_length=1, max_length=36)
     entry_date: date = Field(strict=False)
     category: str = Field(min_length=1, max_length=64)
     amount: Annotated[SignedDecimal, Field(max_digits=20, decimal_places=2)]
@@ -284,6 +285,7 @@ class LedgerEntryCreateRequest(StrictInput):
 
 class LedgerEntryResponse(BaseModel):
     id: str
+    business_id: str | None = None
     entry_date: date
     category: str
     amount: str

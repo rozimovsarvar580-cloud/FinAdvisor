@@ -14,6 +14,7 @@ from finadvisor_api.advisor_context import build_advisor_context
 from finadvisor_api.ai_client import AIClientError, get_ai_provider_status, stream
 from finadvisor_api.ai_metering import capture_user_ai_usage, reserve_ai_request
 from finadvisor_api.auth import get_current_user
+from finadvisor_api.businesses import require_owned_business
 from finadvisor_api.calc_schemas import StrictInput
 from finadvisor_api.database import get_db
 from finadvisor_api.knowledge import KnowledgeResult, search_knowledge
@@ -99,6 +100,7 @@ INTENT_KEYWORDS: dict[ChatIntent, tuple[str, ...]] = {
 class ChatRequest(StrictInput):
     locale: Literal["uz", "ru", "en"]
     message: str = Field(min_length=1, max_length=4_000)
+    business_id: str | None = Field(default=None, min_length=1, max_length=36)
     plan_calculations: PlanCalculations | None = None
     plan_id: str | None = Field(default=None, min_length=1, max_length=64)
     sector_id: str | None = Field(default=None, min_length=1, max_length=64)
@@ -116,6 +118,7 @@ class ChatMessageResponse(BaseModel):
 
 class ChatConversationSummary(BaseModel):
     id: str
+    business_id: str | None = None
     title: str
     created_at: datetime
     updated_at: datetime
@@ -228,6 +231,7 @@ def list_conversations(
     return [
         ChatConversationSummary(
             id=conversation.id,
+            business_id=conversation.business_id,
             title=conversation.title,
             created_at=conversation.created_at,
             updated_at=conversation.updated_at,
@@ -255,6 +259,7 @@ def get_conversation(
     messages.reverse()
     return ChatConversationResponse(
         id=conversation.id,
+        business_id=conversation.business_id,
         title=conversation.title,
         created_at=conversation.created_at,
         updated_at=conversation.updated_at,
@@ -276,16 +281,27 @@ def stream_chat(
     db: Annotated[Session, Depends(get_db)],
 ) -> StreamingResponse:
     is_demo = user.is_demo
+    business = require_owned_business(db, payload.business_id, user.id)
     is_new_conversation = payload.conversation_id is None or is_demo
     conversation = (
         ChatConversation(
             id=str(uuid4()),
             owner_id=user.id,
+            business_id=business.id if business is not None else None,
             title=payload.message[:200],
         )
         if is_demo or payload.conversation_id is None
         else _get_owned_conversation(payload.conversation_id, user, db)
     )
+    if (
+        not is_new_conversation
+        and payload.business_id is not None
+        and conversation.business_id != payload.business_id
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="chat.business_mismatch",
+        )
     if is_new_conversation and not is_demo:
         db.add(conversation)
         db.flush()

@@ -36,6 +36,7 @@ from finadvisor_api.ai_client import (
 )
 from finadvisor_api.ai_metering import capture_user_ai_usage, reserve_ai_request
 from finadvisor_api.auth import get_current_user
+from finadvisor_api.businesses import require_owned_business
 from finadvisor_api.calculations import calculate as run_calculator
 from finadvisor_api.database import get_db
 from finadvisor_api.models import SavedBusinessPlan, User
@@ -557,6 +558,7 @@ def _save_plan(
     user: User,
     db: Session,
 ) -> SavedPlanGenerateResponse:
+    business = require_owned_business(db, payload.business_id, user.id)
     reserve_lifetime_quota(db, user, "saved_plans")
     version = 1
     version_snapshot = {
@@ -574,6 +576,7 @@ def _save_plan(
     saved = SavedBusinessPlan(
         id=f"plan-{uuid4().hex}",
         owner_id=user.id,
+        business_id=business.id if business is not None else None,
         business_name=payload.business_name,
         location=payload.location,
         sector_id=payload.sector_id,
@@ -585,6 +588,7 @@ def _save_plan(
     db.commit()
     return SavedPlanGenerateResponse(
         plan_id=saved.id,
+        business_id=saved.business_id,
         version=version,
         summary=generated.summary,
         sections=generated.sections,
@@ -607,6 +611,7 @@ def create_sector_plan(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="plans.invalid_sector",
         )
+    business = require_owned_business(db, payload.business_id, user.id)
     try:
         validate_sector_inputs(sector, payload.inputs)
     except ValueError as error:
@@ -618,6 +623,7 @@ def create_sector_plan(
     if user.is_demo:
         return SectorPlanCreateResponse(
             id=f"demo-plan-{uuid4().hex}",
+            business_id=business.id if business is not None else None,
             business_name=payload.business_name,
             location=payload.location,
             sector_id=sector.id,
@@ -629,6 +635,7 @@ def create_sector_plan(
     saved = SavedBusinessPlan(
         id=f"plan-{uuid4().hex}",
         owner_id=user.id,
+        business_id=business.id if business is not None else None,
         business_name=payload.business_name,
         location=payload.location,
         sector_id=sector.id,
@@ -647,6 +654,7 @@ def create_sector_plan(
         ) from error
     return SectorPlanCreateResponse(
         id=saved.id,
+        business_id=saved.business_id,
         business_name=saved.business_name,
         location=saved.location,
         sector_id=saved.sector_id,
@@ -766,6 +774,7 @@ def _save_plan_revision(
     db.commit()
     return SavedPlanGenerateResponse(
         plan_id=saved_plan.id,
+        business_id=saved_plan.business_id,
         version=next_version,
         summary=updated.summary,
         sections=updated.sections,
@@ -991,6 +1000,7 @@ def duplicate_saved_plan(
     duplicate = SavedBusinessPlan(
         id=f"plan-{uuid4().hex}",
         owner_id=user.id,
+        business_id=saved_plan.business_id,
         business_name=saved_plan.business_name,
         location=saved_plan.location,
         sector_id=saved_plan.sector_id,
@@ -1007,6 +1017,7 @@ def duplicate_saved_plan(
     db.commit()
     return SavedPlanGenerateResponse(
         plan_id=duplicate.id,
+        business_id=duplicate.business_id,
         version=1,
         **current_plan.model_dump(mode="json"),
     )
@@ -1308,6 +1319,7 @@ async def my_plans(
         "items": [
             SavedPlanSummary(
                 id=plan.id,
+                business_id=plan.business_id,
                 business_name=plan.business_name,
                 location=plan.location,
                 sector_id=plan.sector_id,
@@ -1332,11 +1344,13 @@ def read_saved_plan(
         version, _ = _plan_version_snapshots(saved_plan, current_plan)
         generated_plan = SavedPlanGenerateResponse(
             plan_id=saved_plan.id,
+            business_id=saved_plan.business_id,
             version=version,
             **current_plan.model_dump(mode="json"),
         )
     return SavedPlanDetailsResponse(
         plan_id=saved_plan.id,
+        business_id=saved_plan.business_id,
         business_name=saved_plan.business_name,
         location=saved_plan.location,
         sector_id=saved_plan.sector_id,

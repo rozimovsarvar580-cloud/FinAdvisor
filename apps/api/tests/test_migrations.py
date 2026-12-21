@@ -21,7 +21,7 @@ def test_migrations_form_one_chain_and_upgrade_fresh_sqlite(
 
     assert sum(revision.down_revision is None for revision in revisions) == 1
     assert all(not isinstance(revision.down_revision, tuple) for revision in revisions)
-    assert script.get_heads() == ["20261215_35"]
+    assert script.get_heads() == ["20261216_36"]
 
     engine = create_engine(f"sqlite:///{database_path.as_posix()}")
     try:
@@ -114,6 +114,16 @@ def test_migrations_form_one_chain_and_upgrade_fresh_sqlite(
             plan_columns = {
                 column["name"]
                 for column in inspect(connection).get_columns("saved_business_plans")
+            }
+            business_columns = {
+                column["name"] for column in inspect(connection).get_columns("businesses")
+            }
+            chat_columns = {
+                column["name"]
+                for column in inspect(connection).get_columns("chat_conversations")
+            }
+            ledger_columns = {
+                column["name"] for column in inspect(connection).get_columns("ledger_entries")
             }
             accounting_columns = {
                 column["name"]
@@ -235,7 +245,22 @@ def test_migrations_form_one_chain_and_upgrade_fresh_sqlite(
                 "unit",
                 "service_duration_minutes",
                 "tracks_inventory",
+                "business_id",
             } <= accounting_columns
+            assert {
+                "id",
+                "owner_id",
+                "name",
+                "sector_id",
+                "stage",
+                "short_description",
+                "location",
+                "currency",
+                "archived_at",
+            } <= business_columns
+            assert "business_id" in plan_columns
+            assert "business_id" in chat_columns
+            assert "business_id" in ledger_columns
             assert {"owner_id", "business_type"} <= accounting_preferences
             assert {
                 "owner_id",
@@ -308,5 +333,91 @@ def test_referral_migration_backfills_existing_users(
             )
         assert isinstance(referral_code, str)
         assert len(referral_code) == 12
+    finally:
+        engine.dispose()
+
+
+def test_business_migration_backfills_existing_resources(
+    monkeypatch, tmp_path
+) -> None:
+    api_root = Path(__file__).resolve().parents[1]
+    config = Config(str(api_root / "alembic.ini"))
+    config.set_main_option("script_location", str(api_root / "migrations"))
+    database_path = tmp_path / "existing-business-data.sqlite"
+    database_url = f"sqlite:///{database_path.as_posix()}"
+    config.set_main_option("sqlalchemy.url", database_url)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+
+    command.upgrade(config, "20261215_35")
+    engine = create_engine(database_url)
+    try:
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "INSERT INTO users "
+                    "(id, email, name, role, auth_provider, email_verified, referral_code) "
+                    "VALUES ('legacy-business-owner', 'legacy-business@example.com', "
+                    "'Legacy Business Owner', 'tadbirkor', 'credentials', 0, 'LEGACYBIZ01')"
+                )
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO saved_business_plans "
+                    "(id, owner_id, business_name, location, sector_id, inputs, "
+                    "request_payload, generated_plan) "
+                    "VALUES ('legacy-business-plan', 'legacy-business-owner', "
+                    "'Legacy Bakery', 'Tashkent', 'retail_shop', '{}', '{}', '{}')"
+                )
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO chat_conversations "
+                    "(id, owner_id, title) "
+                    "VALUES ('legacy-business-chat', 'legacy-business-owner', 'Legacy chat')"
+                )
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO ledger_entries "
+                    "(id, owner_id, entry_date, category, amount, currency) "
+                    "VALUES ('legacy-business-ledger', 'legacy-business-owner', "
+                    "'2026-01-01', 'sales', 100, 'UZS')"
+                )
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO accounting_records "
+                    "(id, owner_id, resource, client_id, data) "
+                    "VALUES ('legacy-business-record', 'legacy-business-owner', "
+                    "'sales', 'legacy-client', '{}')"
+                )
+            )
+        command.upgrade(config, "head")
+
+        with engine.connect() as connection:
+            business = connection.execute(
+                text(
+                    "SELECT id, name, sector_id, stage, location, currency "
+                    "FROM businesses WHERE owner_id = 'legacy-business-owner'"
+                )
+            ).one()
+            linked_business_ids = [
+                connection.scalar(
+                    text(f"SELECT business_id FROM {table} WHERE id = :id"),
+                    {"id": row_id},
+                )
+                for table, row_id in (
+                    ("saved_business_plans", "legacy-business-plan"),
+                    ("chat_conversations", "legacy-business-chat"),
+                    ("ledger_entries", "legacy-business-ledger"),
+                    ("accounting_records", "legacy-business-record"),
+                )
+            ]
+        assert business.name == "Legacy Bakery"
+        assert business.sector_id == "retail_shop"
+        assert business.stage == "idea"
+        assert business.location == "Tashkent"
+        assert business.currency == "UZS"
+        assert linked_business_ids == [business.id] * 4
     finally:
         engine.dispose()

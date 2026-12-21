@@ -14,6 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from finadvisor_api.auth import get_current_user
+from finadvisor_api.businesses import require_owned_business
 from finadvisor_api.database import get_db
 from finadvisor_api.models import (
     AccountingPreference,
@@ -124,6 +125,7 @@ def _build_report(db: Session, user: User, period: str, today: date) -> dict[str
 class AccountingSyncRequest(BaseModel):
     client_id: str = Field(min_length=1, max_length=128)
     data: dict[str, Any]
+    business_id: str | None = Field(default=None, min_length=1, max_length=36)
 
 
 class AccountingPreferenceRequest(BaseModel):
@@ -146,6 +148,7 @@ def _require_accounting_role(user: User) -> None:
 def _entry_response(entry: LedgerEntry) -> LedgerEntryResponse:
     return LedgerEntryResponse(
         id=entry.id,
+        business_id=entry.business_id,
         entry_date=entry.entry_date,
         category=entry.category,
         amount=format(entry.amount, "f"),
@@ -158,14 +161,17 @@ def _entry_response(entry: LedgerEntry) -> LedgerEntryResponse:
 def list_entries(
     user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
+    business_id: str | None = None,
 ) -> dict[str, list[LedgerEntryResponse]]:
     _require_accounting_role(user)
     owner_id = resolve_accounting_owner_id(db, user)
-    entries = db.scalars(
-        select(LedgerEntry)
-        .where(LedgerEntry.owner_id == owner_id)
-        .order_by(LedgerEntry.entry_date.desc(), LedgerEntry.created_at.desc())
-    ).all()
+    require_owned_business(db, business_id, owner_id)
+    query = select(LedgerEntry).where(LedgerEntry.owner_id == owner_id)
+    if business_id is not None:
+        query = query.where(LedgerEntry.business_id == business_id)
+    entries = db.scalars(query.order_by(
+        LedgerEntry.entry_date.desc(), LedgerEntry.created_at.desc()
+    )).all()
     return {"items": [_entry_response(entry) for entry in entries]}
 
 
@@ -181,9 +187,11 @@ def create_entry(
 ) -> LedgerEntryResponse:
     _require_accounting_role(user)
     owner_id = resolve_accounting_owner_id(db, user)
+    business = require_owned_business(db, payload.business_id, owner_id)
     entry = LedgerEntry(
         id=f"ledger-{uuid4().hex}",
         owner_id=owner_id,
+        business_id=business.id if business is not None else None,
         entry_date=payload.entry_date,
         category=payload.category,
         amount=payload.amount,
@@ -232,20 +240,26 @@ def list_resource(
     resource: str,
     user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
+    business_id: str | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     _require_role(user, ACCOUNTING_ROLES)
     if resource not in RESOURCES:
         raise HTTPException(status_code=404, detail="accounting.resource_not_found")
     owner_id = resolve_accounting_owner_id(db, user)
-    records = db.scalars(select(AccountingRecord).where(
+    require_owned_business(db, business_id, owner_id)
+    query = select(AccountingRecord).where(
         AccountingRecord.owner_id == owner_id, AccountingRecord.resource == resource
-    ).order_by(AccountingRecord.created_at)).all()
+    )
+    if business_id is not None:
+        query = query.where(AccountingRecord.business_id == business_id)
+    records = db.scalars(query.order_by(AccountingRecord.created_at)).all()
     return {
         "items": [
             {
                 "id": record.id,
                 "client_id": record.client_id,
                 "data": record.data,
+                "business_id": record.business_id,
                 **(
                     {
                         "item_type": record.item_type,
@@ -387,6 +401,7 @@ async def import_accounting_rows(
     user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
     file: Annotated[UploadFile, File()],
+    business_id: str | None = None,
 ) -> dict[str, Any]:
     _require_role(user, {"buxgalter"})
     if resource not in IMPORT_TEMPLATE_COLUMNS:
@@ -418,6 +433,7 @@ async def import_accounting_rows(
         raise HTTPException(status_code=422, detail={"code": "accounting.import_headers_invalid"})
 
     owner_id = resolve_accounting_owner_id(db, user)
+    business = require_owned_business(db, business_id, owner_id)
     preference = db.get(AccountingPreference, owner_id)
     business_type = preference.business_type if preference else "goods"
     records: list[AccountingRecord] = []
@@ -480,6 +496,7 @@ async def import_accounting_rows(
             AccountingRecord(
                 id=f"accounting-{uuid4().hex}",
                 owner_id=owner_id,
+                business_id=business.id if business is not None else None,
                 resource=resource,
                 client_id=f"import-{uuid4().hex}",
                 data=data,
@@ -511,6 +528,7 @@ def sync_resource(
     if resource not in RESOURCES:
         raise HTTPException(status_code=404, detail="accounting.resource_not_found")
     owner_id = resolve_accounting_owner_id(db, user)
+    business = require_owned_business(db, payload.business_id, owner_id)
     preference = db.get(AccountingPreference, owner_id)
     business_type = preference.business_type if preference else "goods"
     if resource == "stock-movements" and business_type == "services":
@@ -525,17 +543,30 @@ def sync_resource(
         AccountingRecord.client_id == payload.client_id,
     ))
     if record is not None:
-        if record.data != payload.data:
+        if record.data != payload.data or record.business_id != (
+            business.id if business is not None else None
+        ):
             raise HTTPException(status_code=409, detail="accounting.client_id_conflict")
-        return {"id": record.id, "client_id": record.client_id, "data": record.data}
+        return {
+            "id": record.id,
+            "client_id": record.client_id,
+            "data": record.data,
+            "business_id": record.business_id,
+        }
     record = AccountingRecord(id=f"accounting-{uuid4().hex}", owner_id=owner_id,
+        business_id=business.id if business is not None else None,
         resource=resource, client_id=payload.client_id, data=payload.data,
         item_type=metadata[0], unit=metadata[1],
         service_duration_minutes=metadata[2], tracks_inventory=metadata[3])
     db.add(record)
     db.commit()
     db.refresh(record)
-    return {"id": record.id, "client_id": record.client_id, "data": record.data}
+    return {
+        "id": record.id,
+        "client_id": record.client_id,
+        "data": record.data,
+        "business_id": record.business_id,
+    }
 
 
 @reports_router.get("/{period}")

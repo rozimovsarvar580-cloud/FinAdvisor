@@ -20,6 +20,7 @@ ClarificationText = Annotated[
 
 class PlanGenerateRequest(StrictInput):
     locale: Literal["uz", "ru", "en"]
+    business_id: str | None = Field(default=None, min_length=1, max_length=36)
     sector_id: str = Field(default="restaurant_cafe", min_length=1, max_length=64)
     inputs: dict[str, object] = Field(default_factory=dict)
     business_name: str = Field(min_length=1, max_length=200)
@@ -81,6 +82,7 @@ class PlanGenerateResponse(StrictInput):
 
 class SectorPlanGenerateRequest(StrictInput):
     locale: Literal["uz", "ru", "en"]
+    business_id: str | None = Field(default=None, min_length=1, max_length=36)
     business_name: str = Field(min_length=1, max_length=200)
     location: str = Field(min_length=1, max_length=300)
     sector_id: str = Field(min_length=1, max_length=64)
@@ -121,6 +123,7 @@ class SectorPlanGenerateResponse(StrictInput):
 
 class SavedPlanSummary(StrictInput):
     id: str
+    business_id: str | None = None
     business_name: str
     location: str
     sector_id: str
@@ -129,6 +132,7 @@ class SavedPlanSummary(StrictInput):
 
 
 class SectorPlanCreateRequest(StrictInput):
+    business_id: str | None = Field(default=None, min_length=1, max_length=36)
     business_name: str = Field(min_length=1, max_length=200)
     location: str = Field(min_length=1, max_length=300)
     sector_id: str = Field(min_length=1, max_length=64)
@@ -137,6 +141,7 @@ class SectorPlanCreateRequest(StrictInput):
 
 class SectorPlanCreateResponse(StrictInput):
     id: str
+    business_id: str | None = None
     business_name: str
     location: str
     sector_id: str
@@ -164,11 +169,13 @@ class PlanShareResponse(StrictInput):
 
 class SavedPlanGenerateResponse(PlanGenerateResponse):
     plan_id: str
+    business_id: str | None = None
     version: int = Field(ge=1)
 
 
 class SavedPlanDetailsResponse(StrictInput):
     plan_id: str
+    business_id: str | None = None
     business_name: str
     location: str
     sector_id: str

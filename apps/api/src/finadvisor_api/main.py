@@ -29,6 +29,7 @@ from finadvisor_api.analysis import router as analysis_router
 from finadvisor_api.analytics import router as analytics_router
 from finadvisor_api.auth import router as auth_router
 from finadvisor_api.billing import router as billing_router
+from finadvisor_api.businesses import router as businesses_router
 from finadvisor_api.calculations import router as calculations_router
 from finadvisor_api.chat import router as chat_router
 from finadvisor_api.commission import router as commission_router
@@ -129,6 +130,7 @@ app.include_router(auth_router)
 app.include_router(advisor_router)
 app.include_router(advisor_router, prefix="/advisors")
 app.include_router(billing_router)
+app.include_router(businesses_router)
 app.include_router(admin_api_router)
 app.include_router(analytics_router)
 app.include_router(accounting_api_router)

@@ -88,6 +88,46 @@ class User(Base):
     )
 
 
+class Business(Base):
+    __tablename__ = "businesses"
+    __table_args__ = (
+        CheckConstraint("stage IN ('idea', 'running')", name="ck_businesses_stage"),
+        CheckConstraint(
+            "length(currency) = 3 AND currency = upper(currency)",
+            name="ck_businesses_currency",
+        ),
+        Index("ix_businesses_owner_archived", "owner_id", "archived_at"),
+    )
+
+    id: Mapped[str] = mapped_column(
+        String(36), primary_key=True, default=lambda: str(uuid.uuid4())
+    )
+    owner_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    sector_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    stage: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="idea", server_default="idea"
+    )
+    short_description: Mapped[str | None] = mapped_column(String(2000), nullable=True)
+    location: Mapped[str] = mapped_column(
+        String(300), nullable=False, default="", server_default=""
+    )
+    currency: Mapped[str] = mapped_column(
+        String(3), nullable=False, default="UZS", server_default="UZS"
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+    archived_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
 class AuditLog(Base):
     __tablename__ = "audit_logs"
     __table_args__ = (Index("ix_audit_logs_created_at", "created_at"), Index("ix_audit_logs_actor_id", "actor_id"))
@@ -263,6 +303,9 @@ class SavedBusinessPlan(Base):
     owner_id: Mapped[str] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
+    business_id: Mapped[str | None] = mapped_column(
+        ForeignKey("businesses.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     business_name: Mapped[str] = mapped_column(String(200))
     location: Mapped[str] = mapped_column(String(300))
     sector_id: Mapped[str] = mapped_column(
@@ -401,6 +444,9 @@ class LedgerEntry(Base):
     owner_id: Mapped[str] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
+    business_id: Mapped[str | None] = mapped_column(
+        ForeignKey("businesses.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     entry_date: Mapped[date] = mapped_column(Date, index=True)
     category: Mapped[str] = mapped_column(String(64))
     amount: Mapped[Decimal] = mapped_column(Numeric(20, 2))
@@ -424,6 +470,9 @@ class AccountingRecord(Base):
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     owner_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    business_id: Mapped[str | None] = mapped_column(
+        ForeignKey("businesses.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     resource: Mapped[str] = mapped_column(String(32), nullable=False)
     client_id: Mapped[str] = mapped_column(String(128), nullable=False)
     data: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False)
@@ -511,6 +560,9 @@ class ChatConversation(Base):
     )
     owner_id: Mapped[str] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    business_id: Mapped[str | None] = mapped_column(
+        ForeignKey("businesses.id", ondelete="SET NULL"), nullable=True, index=True
     )
     title: Mapped[str] = mapped_column(String(200))
     created_at: Mapped[datetime] = mapped_column(

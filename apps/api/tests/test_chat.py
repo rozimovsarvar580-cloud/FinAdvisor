@@ -92,12 +92,22 @@ def test_chat_stream_includes_retrieved_sources_and_prepared_plan(
 
     monkeypatch.setattr(chat, "search_knowledge", fake_search)
     monkeypatch.setattr(chat, "stream", fake_stream)
+    business_response = client.post(
+        "/businesses",
+        json={
+            "name": "Chat bakery",
+            "sector_id": "retail_shop",
+            "location": "Tashkent",
+        },
+    )
+    assert business_response.status_code == 201
 
     response = client.post(
         "/chat/stream",
         json={
             "locale": "en",
             "message": "How should I handle taxes?",
+            "business_id": business_response.json()["id"],
             "plan_calculations": {
                 "monthly_revenue": "1000",
                 "monthly_payroll": "100",
@@ -151,6 +161,7 @@ def test_chat_stream_includes_retrieved_sources_and_prepared_plan(
     assert messages[0].content == "How should I handle taxes?"
     assert messages[1].content == "Answer stream"
     assert conversation.owner_id == chat_database[1].id
+    assert conversation.business_id == business_response.json()["id"]
 
 
 def test_plan_builder_mode_uses_the_plan_builder_prompt(
