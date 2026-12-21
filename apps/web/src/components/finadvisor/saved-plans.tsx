@@ -20,13 +20,36 @@ const savedPlanSchema = z.object({
 });
 const savedPlansSchema = z.object({ items: z.array(savedPlanSchema) });
 
-export function SavedPlans() {
+export function SavedPlans({
+  embedded = false,
+  onCreatePlan
+}: {
+  embedded?: boolean;
+  onCreatePlan?: () => void;
+}) {
   const t = useTranslations("routeCopy");
   const locale = useLocale();
   const { data: session, status } = useSession();
   const [plans, setPlans] = useState<z.infer<typeof savedPlanSchema>[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const Container = embedded ? "section" : "main";
+
+  function createPlanAction() {
+    if (onCreatePlan) {
+      return (
+        <Button onClick={onCreatePlan} type="button">
+          {t("common.createPlan")}
+        </Button>
+      );
+    }
+
+    return (
+      <Button asChild>
+        <Link href="/app/finadvisor">{t("common.createPlan")}</Link>
+      </Button>
+    );
+  }
 
   useEffect(() => {
     const accessToken = session?.accessToken;
@@ -101,7 +124,13 @@ export function SavedPlans() {
   }
 
   return (
-    <main className="mx-auto min-h-[calc(100vh-4rem)] max-w-5xl py-5 sm:py-8">
+    <Container
+      className={`w-full ${
+        embedded
+          ? "min-h-0"
+          : "mx-auto min-h-[calc(100vh-4rem)] max-w-5xl py-5 sm:py-8"
+      }`}
+    >
       <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
@@ -114,9 +143,7 @@ export function SavedPlans() {
             {t("plans.description")}
           </p>
         </div>
-        <Button asChild>
-          <Link href="/app/finadvisor">{t("common.createPlan")}</Link>
-        </Button>
+        {createPlanAction()}
       </header>
       {hasError ? (
         <p className="mb-5 text-sm text-destructive" role="alert">
@@ -147,15 +174,11 @@ export function SavedPlans() {
         </ul>
       ) : (
         <EmptyState
-          action={
-            <Button asChild>
-              <Link href="/app/finadvisor">{t("common.createPlan")}</Link>
-            </Button>
-          }
+          action={createPlanAction()}
           description={t("plans.emptyDescription")}
           title={t("plans.emptyTitle")}
         />
       )}
-    </main>
+    </Container>
   );
 }

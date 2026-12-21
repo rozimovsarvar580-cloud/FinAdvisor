@@ -113,4 +113,172 @@ describe("AI chat panel", () => {
       await screen.findByRole("button", { name: "Response copied" })
     ).toBeDefined();
   });
+
+  it("uses the plan-builder mode and its polished prompts", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        responseForConversation("7c35cb41-6bdc-4c92-82af-a0a453ab7e6d")
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    render(
+      <NextIntlClientProvider
+        locale="en"
+        messages={enMessages as unknown as AbstractIntlMessages}
+      >
+        <AIChatPanel mode="plan-builder" />
+      </NextIntlClientProvider>
+    );
+
+    expect(
+      screen.getByRole("heading", {
+        name: "Turn your idea into a practical business plan"
+      })
+    ).toBeDefined();
+    expect(
+      screen.getByRole("button", {
+        name: "I want to open a neighborhood bakery"
+      })
+    ).toBeDefined();
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "Your message" }),
+      { target: { value: "I want to open a bakery." } }
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const request = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    expect(request.mode).toBe("plan_builder");
+  });
+
+  it("renders an AI-created schedule and persists completed days", async () => {
+    const body = [
+      'event: metadata\ndata: {"conversation_id":"7c35cb41-6bdc-4c92-82af-a0a453ab7e6d","intent":"general","sources":[]}\n\n',
+      `data: ${JSON.stringify({
+        text: JSON.stringify({
+          title: "Neighborhood bakery",
+          summary: "A practical launch plan.",
+          schedule: [
+            {
+              day: 1,
+              action: "Interview five local customers",
+              why: "Validate demand",
+              impact: "Focus the offer"
+            }
+          ],
+          next_question: "Which customer group should you test first?"
+        })
+      })}\n\n`
+    ].join("");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(new TextEncoder().encode(body));
+              controller.close();
+            }
+          }),
+          { status: 200, headers: { "Content-Type": "text/event-stream" } }
+        )
+      )
+    );
+    render(
+      <NextIntlClientProvider
+        locale="en"
+        messages={enMessages as unknown as AbstractIntlMessages}
+      >
+        <AIChatPanel mode="plan-builder" />
+      </NextIntlClientProvider>
+    );
+
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "Your message" }),
+      { target: { value: "Create a 30-day plan." } }
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+
+    expect(await screen.findByText("Neighborhood bakery")).toBeDefined();
+    const dayToggle = screen.getByRole("button", {
+      name: "Mark day 1 complete"
+    });
+    fireEvent.click(dayToggle);
+    await waitFor(() =>
+      expect(window.localStorage.getItem(
+        "finadvisor.plan-tracker.Neighborhood bakery"
+      )).toBe("[1]")
+    );
+  });
+
+  it("runs an AI-selected calculation through the finance-engine API", async () => {
+    const body = [
+      'event: metadata\ndata: {"conversation_id":"7c35cb41-6bdc-4c92-82af-a0a453ab7e6d","intent":"general","sources":[]}\n\n',
+      `data: ${JSON.stringify({
+        text: JSON.stringify({
+          title: "Revenue plan",
+          summary: "The finance engine will calculate the requested scenario.",
+          schedule: [],
+          calculator: {
+            type: "reverse-revenue",
+            inputs: {
+              target_profit: "100000",
+              fixed_costs: "50000",
+              variable_cost_ratio_percent: "20"
+            }
+          },
+          next_question: ""
+        })
+      })}\n\n`
+    ].join("");
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(new TextEncoder().encode(body));
+              controller.close();
+            }
+          }),
+          { status: 200, headers: { "Content-Type": "text/event-stream" } }
+        )
+      )
+      .mockResolvedValueOnce(
+        Response.json({
+          calculation_type: "reverse-revenue",
+          result: {
+            required_revenue: "187500",
+            contribution_margin_ratio: "0.8"
+          }
+        })
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    render(
+      <NextIntlClientProvider
+        locale="en"
+        messages={enMessages as unknown as AbstractIntlMessages}
+      >
+        <AIChatPanel mode="plan-builder" />
+      </NextIntlClientProvider>
+    );
+
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "Your message" }),
+      { target: { value: "Calculate the required revenue." } }
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+
+    expect(await screen.findByText("Finance-engine result")).toBeDefined();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/calc/reverse-revenue",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({
+          target_profit: "100000",
+          fixed_costs: "50000",
+          variable_cost_ratio_percent: "20"
+        })
+      })
+    );
+  });
 });

@@ -152,6 +152,14 @@ def test_demo_login_issues_a_session_that_cannot_write(client: TestClient) -> No
     assert write.status_code == 403
     assert write.json()["detail"] == "auth.demo_read_only"
 
+    calculator = client.post(
+        "/calc/cashflow-forecast",
+        json={},
+        headers=headers,
+    )
+    assert calculator.status_code == 200
+    assert calculator.json()["calculation_type"] == "cashflow-forecast"
+
 
 def test_logout_revokes_refresh_token(client: TestClient) -> None:
     tokens = register(client)

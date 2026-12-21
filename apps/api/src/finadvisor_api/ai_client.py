@@ -336,7 +336,7 @@ class GeminiClient:
         self,
         api_key: str,
         *,
-        model: str = "gemini-2.5-flash",
+        model: str = "gemini-3.5-flash-lite",
         timeout: float = 30,
         max_attempts: int = 3,
         transport: httpx.AsyncBaseTransport | None = None,

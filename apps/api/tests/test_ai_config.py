@@ -51,7 +51,7 @@ def test_gemini_file_configuration_is_supported(
             {
                 "provider": "gemini",
                 "api_key": "gemini-file-test-key",
-                "model": "gemini-2.5-flash",
+                "model": "gemini-3.5-flash-lite",
             }
         ),
         encoding="utf-8",
@@ -62,7 +62,7 @@ def test_gemini_file_configuration_is_supported(
 
     assert loaded.provider == "gemini"
     assert loaded.api_key == "gemini-file-test-key"
-    assert loaded.model == "gemini-2.5-flash"
+    assert loaded.model == "gemini-3.5-flash-lite"
     assert "gemini-file-test-key" not in repr(loaded)
 
 

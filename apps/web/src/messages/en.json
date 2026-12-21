@@ -1468,6 +1468,12 @@
   "finadvisor": {
     "title": "Your financial plan",
     "navigationLabel": "FinAdvisor sections",
+    "workspace": {
+      "productLabel": "FinAdvisor AI",
+      "breadcrumb": "AI business-plan builder",
+      "upgrade": "Upgrade plan",
+      "closeBuilder": "Close plan builder"
+    },
     "loading": "Loading",
     "glossary": {
       "overall": "A 0–100 summary of the supplied liquidity, margin, break-even, debt, payroll, and rent metrics. It is not a credit decision.",
@@ -1554,6 +1560,7 @@
       "whatIf": "What-if scenario",
       "analyzer": "Plan analyzer",
       "chat": "AI chat",
+      "finadvisor": "FinAdvisor",
       "finance": "Finance",
       "advisorHub": "Advisor hub",
       "reports": "Reports",
@@ -1821,7 +1828,25 @@
       "sending": "Sending...",
       "sourcesTitle": "Sources",
       "copyResponse": "Copy response",
-      "responseCopied": "Response copied"
+      "responseCopied": "Response copied",
+      "planBuilder": {
+        "eyebrow": "AI business-plan builder",
+        "title": "Turn your idea into a practical business plan",
+        "description": "Describe your business, how you expect to earn money, and what you want to accomplish. The AI will organize the plan and teach you the next steps.",
+        "emptyTitle": "Start with your idea",
+        "empty": "Write in your own words. You can describe the customer, offer, location, budget, and the result you want.",
+        "placeholder": "Describe your business idea and how you want to earn money...",
+        "resultLabel": "AI-created plan",
+        "savePlan": "Save plan",
+        "saved": "Plan saved",
+        "toggleDay": "Mark day {day} complete",
+        "calculatorResult": "Finance-engine result",
+        "quickPrompts": {
+          "businessIdea": "I want to open a neighborhood bakery",
+          "earnMoney": "How can I earn money from a small delivery service?",
+          "firstSteps": "Turn my idea into a 30-day launch plan"
+        }
+      }
     },
     "reports": {
       "eyebrow": "Results",

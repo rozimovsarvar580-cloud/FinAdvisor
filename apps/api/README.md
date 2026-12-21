@@ -39,7 +39,7 @@ unavailable. Production readiness requires Redis.
 
 For AI features, copy `apps/api/ai.config.example.json` to
 `apps/api/ai.config.json` and set the server-side provider, API key, and model.
-The example uses Gemini (`gemini-2.5-flash`). The backend reads this file before
+The example uses Gemini (`gemini-3.5-flash-lite`). The backend reads this file before
 falling back to `GEMINI_API_KEY` or the legacy `OPENAI_API_KEY`; the real config
 file is git-ignored. Do not put the key in the web app or desktop agent.
 AI calls use the `AIProvider` interface with a Gemini implementation. Provider

@@ -23,7 +23,7 @@ from finadvisor_api.config import load_settings
 async def test_gemini_generate_sends_server_side_context_and_returns_content() -> None:
     async def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.path.endswith(
-            "/v1beta/models/gemini-2.5-flash:generateContent"
+            "/v1beta/models/gemini-3.5-flash-lite:generateContent"
         )
         assert request.headers["x-goog-api-key"] == "test-key"
         body = json.loads(request.content)

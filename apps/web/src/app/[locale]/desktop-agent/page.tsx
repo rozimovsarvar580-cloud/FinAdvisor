@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,8 @@ import { Card } from "@/components/ui/card";
 import {
   detectDesktopPlatform,
   getDesktopDownloadLinks,
-  type DesktopDownload
+  type DesktopDownload,
+  type DesktopPlatform
 } from "@/lib/desktop-agent";
 
 function DownloadButton({ item }: { item: DesktopDownload }) {
@@ -23,9 +24,13 @@ function DownloadButton({ item }: { item: DesktopDownload }) {
 
 export default function DesktopAgentPage() {
   const t = useTranslations("desktopAgent");
-  const platform = useMemo(() => detectDesktopPlatform(), []);
+  const [platform, setPlatform] = useState<DesktopPlatform>("unknown");
   const downloads = useMemo(() => getDesktopDownloadLinks(platform), [platform]);
   const preferred = downloads[0];
+
+  useEffect(() => {
+    setPlatform(detectDesktopPlatform());
+  }, []);
 
   return (
     <section className="mx-auto flex max-w-5xl flex-col gap-8 py-12">

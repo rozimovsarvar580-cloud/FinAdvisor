@@ -5,13 +5,9 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 
-import { Footer } from "@/components/layout/footer";
-import { Header } from "@/components/layout/header";
-import { AnalyticsConsentBanner } from "@/components/legal/analytics-consent-banner";
+import { SiteFrame } from "@/components/layout/site-frame";
 import { DemoModeBanner } from "@/components/landing/demo-mode-banner";
-import { FirstRunGuide } from "@/components/onboarding/first-run-guide";
 import { PwaManager } from "@/components/pwa/pwa-manager";
-import { SupportFeedbackButton } from "@/components/support/support-feedback-button";
 import { ThemeProvider } from "@/components/theme-provider";
 import { isSupportedLocale } from "@/lib/locales";
 import { buildMetadata, buildProductStructuredData } from "@/lib/site-metadata";
@@ -80,12 +76,7 @@ export default async function LocaleLayout({
           <ThemeProvider>
             <PwaManager />
             <DemoModeBanner />
-            <Header />
-            <FirstRunGuide />
-            <SupportFeedbackButton />
-            {children}
-            <Footer />
-            <AnalyticsConsentBanner />
+            <SiteFrame>{children}</SiteFrame>
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

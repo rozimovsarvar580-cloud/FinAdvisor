@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { AbstractIntlMessages } from "use-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -102,5 +102,25 @@ describe("saved plans", () => {
       await screen.findByText("Sign in to view business plans saved to your account.")
     ).toBeDefined();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("runs the inline create-plan action when embedded in the FinAdvisor workspace", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ items: [] }));
+    const onCreatePlan = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <NextIntlClientProvider
+        locale="en"
+        messages={enMessages as unknown as AbstractIntlMessages}
+      >
+        <SavedPlans embedded onCreatePlan={onCreatePlan} />
+      </NextIntlClientProvider>
+    );
+
+    fireEvent.click(
+      (await screen.findAllByRole("button", { name: "Create new plan" }))[0]
+    );
+    expect(onCreatePlan).toHaveBeenCalledOnce();
   });
 });

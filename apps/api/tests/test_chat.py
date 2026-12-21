@@ -153,6 +153,43 @@ def test_chat_stream_includes_retrieved_sources_and_prepared_plan(
     assert conversation.owner_id == chat_database[1].id
 
 
+def test_plan_builder_mode_uses_the_plan_builder_prompt(
+    monkeypatch: pytest.MonkeyPatch,
+    chat_database,
+) -> None:
+    captured: dict[str, object] = {}
+
+    monkeypatch.setattr(
+        chat,
+        "search_knowledge",
+        lambda db, query, top_k, locale: [],
+    )
+
+    async def fake_stream(prompt: str, context: dict[str, object]):
+        captured["prompt"] = prompt
+        captured["context"] = context
+        yield "Plan draft."
+
+    monkeypatch.setattr(chat, "stream", fake_stream)
+
+    response = client.post(
+        "/chat/stream",
+        json={
+            "locale": "en",
+            "message": "I want to open a neighborhood bakery.",
+            "mode": "plan_builder",
+        },
+    )
+
+    assert response.status_code == 200
+    assert "Plan draft." in response.text
+    assert "Act as a practical business-plan builder" in captured["prompt"]
+    assert "Never calculate the result yourself" in captured["prompt"]
+    assert captured["context"]["question"] == (
+        "I want to open a neighborhood bakery."
+    )
+
+
 def test_chat_reuses_owner_history_and_exposes_saved_conversation(
     monkeypatch: pytest.MonkeyPatch,
     chat_database,
@@ -229,6 +266,36 @@ def test_chat_stream_surfaces_ai_errors_as_sse_event(
     assert response.status_code == 200
     assert "event: error" in response.text
     assert "chat.ai_unavailable" in response.text
+
+
+def test_demo_chat_stream_does_not_persist_conversation(
+    monkeypatch: pytest.MonkeyPatch,
+    chat_database,
+) -> None:
+    session_factory, user = chat_database
+    user.is_demo = True
+    monkeypatch.setattr(
+        chat,
+        "search_knowledge",
+        lambda db, query, top_k, locale: [],
+    )
+
+    async def fake_stream(prompt: str, context: dict[str, object]):
+        assert context["conversation_history"] == []
+        yield "Demo answer."
+
+    monkeypatch.setattr(chat, "stream", fake_stream)
+
+    response = client.post(
+        "/chat/stream",
+        json={"locale": "en", "message": "How do I plan?"},
+    )
+
+    assert response.status_code == 200
+    assert "Demo answer." in response.text
+    with session_factory() as db:
+        assert db.scalar(select(ChatConversation)) is None
+        assert db.scalar(select(ChatMessage)) is None
 
 
 def test_chat_conversation_history_is_owner_scoped(

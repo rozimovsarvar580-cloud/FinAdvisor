@@ -11,6 +11,7 @@ from finadvisor_api import plans
 from finadvisor_api.database import Base, get_db
 from finadvisor_api.main import app
 from finadvisor_api.models import MarketplaceListing, SavedBusinessPlan, User
+from finadvisor_api.seed_demo import seed_demo
 
 
 @pytest.fixture
@@ -192,6 +193,64 @@ def test_plan_generation_streams_progress_and_saves_json_and_markdown(
         {"role": "Cook", "employee_count": 10},
         {"role": "Server", "employee_count": 20},
     ]
+
+
+def test_demo_plan_generation_streams_without_persisting(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with client.app.state.test_session_factory() as db:
+        seed_demo(db)
+
+    async def fake_stream(prompt: str, context: dict[str, object]):
+        yield '{"summary":"Demo plan summary.","sections":['
+        yield '{"title":"Operations","content":"Demo operations."}]}'
+
+    monkeypatch.setattr(plans, "stream", fake_stream)
+    login = client.post("/auth/demo")
+    assert login.status_code == 200
+    headers = {
+        "Authorization": f"Bearer {login.json()['access_token']}"
+    }
+    payload = {
+        "locale": "en",
+        "business_name": "Demo generated restaurant",
+        "restaurant_format": "family",
+        "location": "Tashkent",
+        "seats": 40,
+        "menu_summary": "Local menu details",
+        "average_check": "100000",
+        "daily_customers": 50,
+        "operating_days_per_month": 30,
+        "monthly_rent": "10000000",
+        "monthly_utilities": "1000000",
+        "variable_cost_ratio_percent": "30",
+        "staff": [
+            {"role": "Cook", "employee_count": 10, "monthly_salary": "3000000"}
+        ],
+        "equipment": [],
+        "other_startup_cost": "0",
+        "loan_amount": "0",
+        "annual_interest_rate_percent": "0",
+        "loan_term_months": 0,
+        "target_monthly_profit": "10000000",
+    }
+
+    response = client.post(
+        "/plans/generate-and-save/stream",
+        json=payload,
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert "Demo plan summary." in response.text
+    assert "event: complete" in response.text
+    with client.app.state.test_session_factory() as db:
+        demo_plan = db.get(SavedBusinessPlan, "plan-demo-restaurant")
+        assert demo_plan is not None
+        assert demo_plan.generated_plan["summary"] == (
+            "Namoyish uchun tayyorlangan namunaviy restoran rejasi."
+        )
 
 
 def test_listings_carry_sector_and_support_sector_and_text_filters(

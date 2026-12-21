@@ -13,7 +13,7 @@ def test_development_settings_have_local_defaults() -> None:
     assert settings.notifier_provider == "email"
     assert settings.payment_provider == "disabled"
     assert settings.email_port == 587
-    assert settings.gemini_model == "gemini-2.5-flash"
+    assert settings.gemini_model == "gemini-3.5-flash-lite"
     assert settings.gemini_timeout_seconds == 30
     assert settings.tavily_api_key is None
     assert settings.openai_timeout_seconds == 30

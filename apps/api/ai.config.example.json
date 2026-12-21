@@ -1,7 +1,7 @@
 {
   "provider": "gemini",
   "api_key": "replace-with-your-server-side-api-key",
-  "model": "gemini-2.5-flash",
+  "model": "gemini-3.5-flash-lite",
   "research": {
     "provider": "tavily",
     "api_key": "replace-with-your-server-side-research-key"

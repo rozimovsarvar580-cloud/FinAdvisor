@@ -1468,6 +1468,12 @@
   "finadvisor": {
     "title": "Moliyaviy rejangiz",
     "navigationLabel": "FinAdvisor bo‘limlari",
+    "workspace": {
+      "productLabel": "FinAdvisor sun’iy intellekt",
+      "breadcrumb": "AI biznes-reja tuzuvchisi",
+      "upgrade": "Tarifni yangilash",
+      "closeBuilder": "Reja tuzuvchini yopish"
+    },
     "loading": "Yuklanmoqda",
     "glossary": {
       "overall": "Kiritilgan likvidlik, marja, zararsizlik, qarz, ish haqi va ijara ko‘rsatkichlari bo‘yicha 0–100 oralig‘idagi umumiy natija. Bu bank qarori emas.",
@@ -1554,6 +1560,7 @@
       "whatIf": "What-if ssenariysi",
       "analyzer": "Reja tahlilchisi",
       "chat": "AI bilan suhbat",
+      "finadvisor": "FinAdvisor",
       "finance": "Moliya",
       "advisorHub": "Maslahatchi markazi",
       "reports": "Hisobotlar",
@@ -1821,7 +1828,25 @@
       "sending": "Yuborilmoqda...",
       "sourcesTitle": "Manbalar",
       "copyResponse": "Javobdan nusxa olish",
-      "responseCopied": "Javob nusxalandi"
+      "responseCopied": "Javob nusxalandi",
+      "planBuilder": {
+        "eyebrow": "AI biznes-reja tuzuvchisi",
+        "title": "G‘oyangizni amaliy biznes-rejaga aylantiring",
+        "description": "Biznesingizni, pul topish usulingizni va erishmoqchi bo‘lgan natijani o‘z so‘zlaringiz bilan yozing. AI rejani tartibga soladi va keyingi qadamlarni tushuntiradi.",
+        "emptyTitle": "G‘oyangizdan boshlang",
+        "empty": "Mijoz, taklif, joy, byudjet va xohlagan natijani yozishingiz mumkin.",
+        "placeholder": "Biznes g‘oyangizni va pul topish usulingizni yozing...",
+        "resultLabel": "AI yaratgan reja",
+        "savePlan": "Rejani saqlash",
+        "saved": "Reja saqlandi",
+        "toggleDay": "{day}-kunni bajarildi deb belgilash",
+        "calculatorResult": "Moliya dvigateli natijasi",
+        "quickPrompts": {
+          "businessIdea": "Mahalla uchun kichik nonvoyxonani ochmoqchiman",
+          "earnMoney": "Kichik yetkazib berish xizmatidan qanday pul topish mumkin?",
+          "firstSteps": "G‘oyamni 30 kunlik ish rejaga aylantir"
+        }
+      }
     },
     "reports": {
       "eyebrow": "Natijalar",

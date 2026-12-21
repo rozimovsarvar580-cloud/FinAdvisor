@@ -52,27 +52,36 @@ export function Footer() {
 
   if (isProductRoute) {
     return (
-      <footer className="border-t border-border bg-background">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-page py-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-3xl text-xs leading-5 text-muted-foreground">
-            {common("disclaimer")}
-          </p>
+      <footer className="border-t border-border/70 bg-gradient-to-r from-background via-card to-background">
+        <div className="mx-auto grid max-w-7xl gap-5 px-page py-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <div className="flex items-start gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary">
+              F
+            </span>
+            <div>
+              <p className="text-sm font-semibold">FinAdvisor</p>
+              <p className="mt-1 max-w-3xl text-xs leading-5 text-muted-foreground">
+                {common("disclaimer")}
+              </p>
+            </div>
+          </div>
           <nav
             aria-label={footer("resources")}
-            className="flex shrink-0 gap-4"
+            className="flex flex-wrap gap-x-5 gap-y-2"
           >
-            <Link
-              className="rounded-sm text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              href="/terms"
-            >
-              {footer("terms")}
-            </Link>
-            <Link
-              className="rounded-sm text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              href="/privacy"
-            >
-              {footer("privacy")}
-            </Link>
+            {[
+              { href: "/terms", label: footer("terms") },
+              { href: "/privacy", label: footer("privacy") },
+              { href: "/ai-disclaimer", label: footer("aiDisclaimer") }
+            ].map((link) => (
+              <Link
+                className="rounded-sm text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                href={link.href}
+                key={link.href}
+              >
+                {link.label}
+              </Link>
+            ))}
           </nav>
         </div>
       </footer>

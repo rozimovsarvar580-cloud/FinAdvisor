@@ -106,7 +106,17 @@ describe("header interactions", () => {
     expect(
       screen.getByRole("navigation", { name: "nav:productNavigation" })
     ).toBeDefined();
-    expect(screen.getByRole("button", { name: "nav:tools" })).toBeDefined();
+    expect(
+      screen
+        .getAllByRole("link", { name: "finadvisor:tabs.finadvisor" })
+        .some((link) => link.getAttribute("href") === "/app/finadvisor")
+    ).toBe(true);
+    expect(
+      screen
+        .getAllByRole("link", { name: "finadvisor:tabs.desktopAgent" })
+        .some((link) => link.getAttribute("href") === "/desktop-agent")
+    ).toBe(true);
+    expect(screen.queryByRole("button", { name: "nav:tools" })).toBeNull();
     expect(document.querySelector("header")?.className).toContain(
       "max-[240px]:h-12"
     );
@@ -118,6 +128,16 @@ describe("header interactions", () => {
     expect(
       screen.getByRole("navigation", { name: "nav:primaryNavigation" })
     ).toBeDefined();
+  });
+
+  it("keeps the compact footer on product routes", () => {
+    mocks.pathname = "/en/app/finadvisor";
+
+    render(<Footer />);
+
+    expect(screen.getByRole("contentinfo").textContent).toContain(
+      "common:disclaimer"
+    );
   });
 
   it("uses the product header on calculator and dashboard routes", () => {
@@ -137,6 +157,51 @@ describe("header interactions", () => {
     ).toBeDefined();
   });
 
+  it("shows only the FinAdvisor and Desktop Agent workspace links", () => {
+    mocks.pathname = "/en/app/finadvisor";
+
+    render(<Header />);
+
+    const navigation = screen.getByRole("navigation", {
+      name: "nav:productNavigation"
+    });
+    expect(
+      within(navigation).getByRole("link", {
+        name: "finadvisor:tabs.finadvisor"
+      })
+    ).toBeDefined();
+    expect(
+      within(navigation).getByRole("link", {
+        name: "finadvisor:tabs.desktopAgent"
+      })
+    ).toBeDefined();
+    expect(screen.queryByTestId("mobile-menu-toggle")).toBeNull();
+    expect(screen.getByTestId("theme-toggle")).toBeDefined();
+  });
+
+  it("keeps language, theme, tariff, and account controls in their requested bars", () => {
+    mocks.pathname = "/en/app/finadvisor";
+    mocks.session.status = "authenticated";
+    mocks.session.data = {
+      accessToken: "test-token",
+      user: { name: "Shoxrux", email: "owner@example.test", role: "tadbirkor" }
+    };
+
+    render(<Header />);
+
+    expect(screen.getByRole("combobox", { name: "common:language" })).toBeDefined();
+    expect(screen.getByTestId("theme-toggle")).toBeDefined();
+    expect(
+      screen.getByRole("link", { name: "finadvisor:workspace.upgrade" }).getAttribute("href")
+    ).toBe("/app/billing");
+    const accountButton = screen.getByRole("button", { name: "nav:account" });
+    expect(accountButton.textContent).toContain("Shoxrux");
+    fireEvent.click(accountButton);
+    expect(
+      screen.getByRole("region", { name: "nav:accountNavigation" })
+    ).toBeDefined();
+  });
+
   it("opens the tools menu with dedicated links on click", () => {
     render(<Header />);
 
@@ -147,25 +212,8 @@ describe("header interactions", () => {
     const toolsMenu = screen.getByRole("navigation", {
       name: "nav:toolsNavigation"
     });
-    expect(
-      within(toolsMenu).getByRole("link", {
-        name: "finadvisor:tabs.whatIf"
-      }).getAttribute("href")
-    ).toBe("/app/tools/what-if");
-    expect(
-      within(toolsMenu).getByRole("link", {
-        name: "finadvisor:tabs.analyzer"
-      }).getAttribute("href")
-    ).toBe("/app/tools/plan-analysis");
     const expectedLinks = [
-      ["finadvisor:tabs.businessPlan", "/app/finadvisor"],
-      ["finadvisor:tabs.calculators", "/calculators"],
-      ["finadvisor:tabs.whatIf", "/app/tools/what-if"],
-      ["finadvisor:tabs.analyzer", "/app/tools/plan-analysis"],
-      ["finadvisor:tabs.chat", "/app/tools/ai-chat"],
-      ["finadvisor:tabs.advisorHub", "/app/tools/advisor-hub"],
-      ["finadvisor:tabs.reports", "/app/reports"],
-      ["finadvisor:tabs.investorMarketplace", "/investors"],
+      ["finadvisor:tabs.finadvisor", "/app/finadvisor"],
       ["finadvisor:tabs.desktopAgent", "/desktop-agent"]
     ] as const;
     for (const [label, href] of expectedLinks) {
@@ -173,6 +221,11 @@ describe("header interactions", () => {
         within(toolsMenu).getByRole("link", { name: label }).getAttribute("href")
       ).toBe(href);
     }
+    expect(
+      within(toolsMenu).queryByRole("link", {
+        name: "finadvisor:tabs.businessPlan"
+      })
+    ).toBeNull();
   });
 
   it("opens the tools menu on hover", () => {
