@@ -1,0 +1,13 @@
+schema_version: 1
+source_url: "TODO(VERIFY)"
+effective_date: "TODO(VERIFY)"
+verified: false
+marker: "TODO(VERIFY)"
+sectors:
+  - id: restaurant_cafe
+    liquidity_runway_months: {placeholder_min: "6", placeholder_max: "12"}
+    gross_margin_percent: {placeholder_min: "25", placeholder_max: "40"}
+    break_even_buffer_percent: {placeholder_min: "15", placeholder_max: "30"}
+    debt_service_coverage_ratio: {placeholder_min: "1.00", placeholder_max: "1.25"}
+    payroll_ratio_percent: {placeholder_min: "30", placeholder_max: "40"}
+    rent_ratio_percent: {placeholder_min: "10", placeholder_max: "15"}

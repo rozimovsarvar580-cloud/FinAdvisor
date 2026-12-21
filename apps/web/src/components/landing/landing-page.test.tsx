@@ -11,6 +11,10 @@ vi.mock("@/i18n/navigation", () => ({
   Link: "a"
 }));
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: vi.fn() })
+}));
+
 vi.mock("framer-motion", async (importOriginal) => {
   const actual = await importOriginal<typeof import("framer-motion")>();
   return {
@@ -59,6 +63,9 @@ describe("landing page", () => {
       screen.getByRole("link", { name: messages.landing.hero.primaryCta })
     ).toBeTruthy();
     expect(
+      screen.getByRole("button", { name: messages.landing.hero.demoCta })
+    ).toBeTruthy();
+    expect(
       screen.getByRole("button", { name: messages.landing.hero.secondaryCta })
     ).toBeTruthy();
     expect(
@@ -96,6 +103,12 @@ describe("landing page", () => {
       ).toBeTruthy();
     }
     expect(messages.landing.features.items).toHaveLength(8);
+    const featureIcons = container.querySelectorAll("#features svg");
+    expect(featureIcons).toHaveLength(messages.landing.features.items.length);
+    for (const icon of featureIcons) {
+      expect(icon.getAttribute("aria-hidden")).toBe("true");
+      expect(icon.getAttribute("stroke-width")).toBe("1.8");
+    }
 
     expect(
       screen.getByRole("heading", {

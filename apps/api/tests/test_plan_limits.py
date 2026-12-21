@@ -47,6 +47,10 @@ def test_tier_entitlements_share_one_limits_configuration() -> None:
     pro = limits_for_plan("pro")
     business = limits_for_plan("business")
 
+<<<<<<< HEAD
+=======
+    assert (free.businesses, pro.businesses, business.businesses) == (1, 3, 10)
+>>>>>>> loop/work
     assert (free.saved_plans, pro.saved_plans, business.saved_plans) == (1, 10, 50)
     assert (free.ai_requests_per_day, pro.ai_requests_per_day) == (10, 100)
     assert (

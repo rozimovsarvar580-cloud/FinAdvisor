@@ -4,6 +4,10 @@ import pytest
 from pypdf import PdfReader
 
 from finadvisor_api.documents import DOCUMENT_MESSAGES, PlanDocumentRequest, render_plan_pdf
+<<<<<<< HEAD
+=======
+from finadvisor_api.formatting import format_number
+>>>>>>> loop/work
 
 
 @pytest.mark.parametrize("locale", ["uz", "ru", "en"])
@@ -75,4 +79,8 @@ def test_pdf_export_contains_localized_plan_and_appendix(locale: str) -> None:
     assert messages["staffing"] in text
     assert messages["risks"] in text
     assert messages["appendix"] in text
+<<<<<<< HEAD
     assert "50,000,000.00 UZS" in text
+=======
+    assert format_number("50000000", locale).replace("\u00a0", " ") in text
+>>>>>>> loop/work

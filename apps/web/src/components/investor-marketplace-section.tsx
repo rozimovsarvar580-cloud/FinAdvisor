@@ -2,40 +2,54 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
+import { formatMoney } from "@/lib/format";
 import {
   filterListings,
-  formatMoneyString,
+  paginateListings,
   summarizeListings,
   type ListingStage,
   type MarketplaceListing
 } from "@/lib/investor-marketplace";
 
 const stages = ["all", "idea", "pilot", "scale"] as const;
+const financialFields = ["monthly_revenue", "monthly_operating_profit", "total_startup_cost", "break_even_revenue", "dscr"] as const;
 
 type ListingResponse = { items: MarketplaceListing[] };
 type SavedPlan = {
   id: string;
   business_name: string;
   location: string;
+  sector_id: string;
   created_at: string;
 };
 type SavedPlanResponse = { items: SavedPlan[] };
 type ApiError = { detail?: string };
+type Sector = { id: string; names: Record<string, string> };
 
 export function InvestorMarketplaceSection() {
   const t = useTranslations("marketplace");
+  const locale = useLocale();
   const { data: session, status: sessionStatus } = useSession();
   const [listings, setListings] = useState<MarketplaceListing[]>([]);
   const [myListings, setMyListings] = useState<MarketplaceListing[]>([]);
   const [myPlans, setMyPlans] = useState<SavedPlan[]>([]);
+  const [sectors, setSectors] = useState<Sector[]>([]);
   const [stage, setStage] = useState<(typeof stages)[number]>("all");
+  const [city, setCity] = useState("");
+  const [sector, setSector] = useState("all");
+  const [search, setSearch] = useState("");
+  const [minFunding, setMinFunding] = useState("");
+  const [maxFunding, setMaxFunding] = useState("");
+  const [page, setPage] = useState(1);
+  const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [savedSearches, setSavedSearches] = useState<{ label: string; stage: string; city: string; sector: string; search: string; minFunding: string; maxFunding: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,6 +57,8 @@ export function InvestorMarketplaceSection() {
 
   const ownerToken =
     session?.user.role === "tadbirkor" ? session.accessToken : undefined;
+  const ownerName =
+    session?.user.name?.trim() || session?.user.email?.trim() || "";
 
   const loadListings = useCallback(async () => {
     setLoading(true);
@@ -95,13 +111,24 @@ export function InvestorMarketplaceSection() {
     void loadListings();
   }, [loadListings]);
 
+  useEffect(() => {
+    void fetch("/api/sectors", { cache: "no-store" })
+      .then(async (response) => (response.ok ? await response.json() as unknown : []))
+      .then((body) => setSectors(Array.isArray(body) ? body as Sector[] : []))
+      .catch(() => setSectors([]));
+  }, []);
+
+  useEffect(() => {
+    try { setSavedIds(JSON.parse(localStorage.getItem("finadvisor:saved-listings") ?? "[]")); } catch { setSavedIds([]); }
+    try { setSavedSearches(JSON.parse(localStorage.getItem("finadvisor:saved-searches") ?? "[]")); } catch { setSavedSearches([]); }
+  }, []);
+
   const visibleListings = useMemo(
     () =>
-      filterListings(listings, {
-        stage: stage === "all" ? "all" : stage
-      }),
-    [listings, stage]
+      filterListings(listings, { stage, city, sector, search, minFunding, maxFunding }),
+    [listings, stage, city, sector, search, minFunding, maxFunding]
   );
+  const paginated = paginateListings(visibleListings, page, 10);
   const summary = summarizeListings(visibleListings);
 
   async function publishListing(event: FormEvent<HTMLFormElement>) {
@@ -119,7 +146,10 @@ export function InvestorMarketplaceSection() {
       plan_id: String(formData.get("planId") ?? ""),
       stage: String(formData.get("stage") ?? "idea"),
       funding_target: String(formData.get("fundingTarget") ?? "").replace(",", "."),
-      summary: String(formData.get("summary") ?? "")
+      summary: String(formData.get("summary") ?? ""),
+      status: String(formData.get("status") ?? "draft"),
+      public_financial_fields: financialFields.filter((field) => formData.getAll("publicFinancialFields").includes(field)),
+      request_financial_fields: financialFields.filter((field) => formData.getAll("requestFinancialFields").includes(field))
     };
 
     try {
@@ -148,7 +178,7 @@ export function InvestorMarketplaceSection() {
     }
   }
 
-  async function setVisibility(listing: MarketplaceListing, isPublished: boolean) {
+  async function setVisibility(listing: MarketplaceListing, status: MarketplaceListing["status"]) {
     if (!ownerToken) {
       setError(t("errors.signInRequired"));
       return;
@@ -164,14 +194,14 @@ export function InvestorMarketplaceSection() {
             Authorization: `Bearer ${ownerToken}`,
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({ is_published: isPublished })
+          body: JSON.stringify({ status })
         }
       );
       if (!response.ok) {
         throw new Error("visibilityFailed");
       }
       await loadListings();
-      setNotice(t(isPublished ? "form.published" : "form.unpublished"));
+      setNotice(t(status === "published" ? "form.published" : status === "archived" ? "form.archived" : "form.draft"));
     } catch {
       setError(t("errors.visibilityFailed"));
     }
@@ -210,17 +240,33 @@ export function InvestorMarketplaceSection() {
 
         <Card className="mt-8 p-6">
           <h3 className="text-xl font-semibold">{t("filters.title")}</h3>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <input aria-label={t("filters.search")} className="h-10 rounded-md border border-input bg-background px-3" placeholder={t("filters.search")} value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
+            <select aria-label={t("filters.sector")} className="h-10 rounded-md border border-input bg-background px-3" value={sector} onChange={(event) => { setSector(event.target.value); setPage(1); }}>
+              <option value="all">{t("filters.allSectors")}</option>
+              {sectors.map((item) => (
+                <option key={item.id} value={item.id}>{item.names[locale] ?? item.names.en ?? item.id}</option>
+              ))}
+            </select>
+            <input aria-label={t("filters.city")} className="h-10 rounded-md border border-input bg-background px-3" placeholder={t("filters.city")} value={city} onChange={(event) => { setCity(event.target.value); setPage(1); }} />
+            <input aria-label={t("filters.minimumFunding")} className="h-10 rounded-md border border-input bg-background px-3" inputMode="numeric" placeholder={t("filters.minimumFunding")} value={minFunding} onChange={(event) => { setMinFunding(event.target.value.replace(/[^0-9]/g, "")); setPage(1); }} />
+            <input aria-label={t("filters.maximumFunding")} className="h-10 rounded-md border border-input bg-background px-3" inputMode="numeric" placeholder={t("filters.maximumFunding")} value={maxFunding} onChange={(event) => { setMaxFunding(event.target.value.replace(/[^0-9]/g, "")); setPage(1); }} />
+          </div>
           <div className="mt-4 flex flex-wrap gap-2">
             {stages.map((option) => (
               <Button
                 key={option}
-                onClick={() => setStage(option)}
+                onClick={() => { setStage(option); setPage(1); }}
                 size="sm"
                 variant={stage === option ? "default" : "outline"}
               >
                 {t(`stages.${option}`)}
               </Button>
             ))}
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={() => { const sectorName = sectors.find((item) => item.id === sector)?.names[locale] ?? sector; const entry = { label: [search, sectorName === "all" ? "" : sectorName, city, stage, minFunding, maxFunding].filter(Boolean).join(" · ") || t("filters.title"), stage, city, sector, search, minFunding, maxFunding }; const next = [...savedSearches.filter((item) => item.label !== entry.label), entry]; setSavedSearches(next); localStorage.setItem("finadvisor:saved-searches", JSON.stringify(next)); }}>{t("saved.saveSearch")}</Button>
+            {savedSearches.map((item) => <Button key={item.label} size="sm" variant="outline" onClick={() => { setStage(item.stage as typeof stage); setCity(item.city); setSector(item.sector ?? "all"); setSearch(item.search ?? ""); setMinFunding(item.minFunding); setMaxFunding(item.maxFunding); setPage(1); }}>{item.label}</Button>)}
           </div>
         </Card>
 
@@ -230,7 +276,15 @@ export function InvestorMarketplaceSection() {
             <p className="mt-2 text-sm text-muted-foreground">
               {t("form.disclaimer")}
             </p>
-            <form className="mt-5 grid gap-4 md:grid-cols-2" onSubmit={publishListing}>
+            <form className="mt-5 grid gap-4 md:grid-cols-2" id="investor-listing-form" onSubmit={publishListing}>
+              <label className="grid gap-2 text-sm font-medium md:col-span-2">
+                {t("form.ownerName")}
+                <input
+                  className="h-11 rounded-md border border-input bg-muted px-3 font-normal text-muted-foreground"
+                  readOnly
+                  value={ownerName}
+                />
+              </label>
               <label className="grid gap-2 text-sm font-medium md:col-span-2">
                 {t("form.savedPlan")}
                 <select
@@ -244,16 +298,33 @@ export function InvestorMarketplaceSection() {
                   </option>
                   {myPlans.map((plan) => (
                     <option key={plan.id} value={plan.id}>
-                      {plan.business_name} — {plan.location}
+                      {plan.business_name} — {sectors.find((item) => item.id === plan.sector_id)?.names[locale] ?? plan.sector_id} — {plan.location}
                     </option>
                   ))}
                 </select>
                 {myPlans.length === 0 ? (
-                  <span className="font-normal text-muted-foreground">
-                    {t("form.noSavedPlans")}
+                  <span className="space-y-2 font-normal text-muted-foreground">
+                    <span className="block">{t("form.noSavedPlans")}</span>
+                    <Button asChild size="sm" variant="outline">
+                      <Link href="/app/finadvisor">{t("form.createPlan")}</Link>
+                    </Button>
                   </span>
                 ) : null}
               </label>
+              <label className="grid gap-2 text-sm font-medium">
+                {t("form.status")}
+                <select className="h-11 rounded-md border border-input bg-background px-3 font-normal" name="status" defaultValue="draft">
+                  {(["draft", "published", "archived"] as const).map((value) => <option key={value} value={value}>{t(`form.statuses.${value}`)}</option>)}
+                </select>
+              </label>
+              <fieldset className="grid gap-2 text-sm md:col-span-2">
+                <legend className="font-medium">{t("form.financialVisibility")}</legend>
+                {financialFields.map((field) => <div className="flex flex-wrap gap-5" key={field}>
+                  <span className="min-w-48">{t(`form.financialFields.${field}`)}</span>
+                  <label className="flex items-center gap-2"><input type="checkbox" name="publicFinancialFields" value={field} />{t("form.public")}</label>
+                  <label className="flex items-center gap-2"><input type="checkbox" name="requestFinancialFields" value={field} />{t("form.byRequest")}</label>
+                </div>)}
+              </fieldset>
               <label className="grid gap-2 text-sm font-medium">
                 {t("form.stage")}
                 <select
@@ -318,20 +389,28 @@ export function InvestorMarketplaceSection() {
                     <div>
                       <p className="font-semibold">{listing.business_name}</p>
                       <p className="text-sm text-muted-foreground">
-                        {t(`form.visibility.${listing.is_published ? "published" : "unpublished"}`)}
+                        {t(`form.statuses.${listing.status}`)}
                       </p>
                     </div>
                     <Button
-                      onClick={() => void setVisibility(listing, !listing.is_published)}
+                      onClick={() => void setVisibility(listing, listing.status === "published" ? "draft" : "published")}
                       size="sm"
                       variant="outline"
                     >
-                      {t(listing.is_published ? "form.unpublish" : "form.republish")}
+                      {t(listing.status === "published" ? "form.unpublish" : "form.republish")}
                     </Button>
+                    {listing.status !== "archived" ? <Button onClick={() => void setVisibility(listing, "archived")} size="sm" variant="outline">{t("form.archive")}</Button> : null}
                   </Card>
                 ))
               ) : !error ? (
                 <EmptyState
+                  action={
+                    <Button asChild variant="outline">
+                      <Link href="#investor-listing-form">
+                        {t("myListingsEmpty.createListing")}
+                      </Link>
+                    </Button>
+                  }
                   description={t("myListingsEmpty.description")}
                   title={t("myListingsEmpty.title")}
                 />
@@ -354,12 +433,12 @@ export function InvestorMarketplaceSection() {
               </div>
             </div>
           ) : visibleListings.length > 0 ? (
-            visibleListings.map((listing) => (
+              paginated.items.map((listing) => (
               <Card className="p-6" key={listing.id}>
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-xs uppercase tracking-[0.18em] text-primary">
-                      {listing.city}
+                      {listing.city} · {sectors.find((item) => item.id === listing.sector_id)?.names[locale] ?? listing.sector_id}
                     </p>
                     <h3 className="mt-2 text-2xl font-semibold">
                       {listing.business_name}
@@ -377,10 +456,11 @@ export function InvestorMarketplaceSection() {
                     {t("deal.ownerFundingTarget")}
                   </p>
                   <p className="mt-1 font-semibold">
-                    {formatMoneyString(listing.funding_target)} {listing.currency}
+                    {formatMoney(listing.funding_target, listing.currency, locale)}
                   </p>
                 </div>
                 <div className="mt-5">
+                  <Button className="mr-2" onClick={() => { const next = savedIds.includes(listing.id) ? savedIds.filter((id) => id !== listing.id) : [...savedIds, listing.id]; setSavedIds(next); localStorage.setItem("finadvisor:saved-listings", JSON.stringify(next)); }} size="sm" variant="outline">{t(savedIds.includes(listing.id) ? "saved.remove" : "saved.save")}</Button>
                   <Button asChild variant="outline">
                     <Link href={`/investors/${encodeURIComponent(listing.id)}`}>
                       {t("deal.viewPlan")}
@@ -391,12 +471,37 @@ export function InvestorMarketplaceSection() {
             ))
           ) : !error ? (
             <EmptyState
+              action={
+                listings.length > 0 ? (
+                  <Button
+                    onClick={() => {
+                      setStage("all");
+                      setCity("");
+                      setMinFunding("");
+                      setMaxFunding("");
+                      setPage(1);
+                    }}
+                    variant="outline"
+                  >
+                    {t("empty.clearFilters")}
+                  </Button>
+                ) : (
+                  <Button
+                    disabled={loading}
+                    onClick={() => void loadListings()}
+                    variant="outline"
+                  >
+                    {t("empty.refresh")}
+                  </Button>
+                )
+              }
               className="col-span-full"
               description={t(listings.length > 0 ? "empty.filteredDescription" : "empty.description")}
               title={t(listings.length > 0 ? "empty.filteredTitle" : "empty.title")}
             />
           ) : null}
         </div>
+        {paginated.totalPages > 1 ? <nav aria-label={t("filters.pagination")} className="mt-6 flex items-center justify-center gap-3"><Button disabled={page <= 1} onClick={() => setPage(page - 1)} variant="outline">{t("filters.previous")}</Button><span>{page} / {paginated.totalPages}</span><Button disabled={page >= paginated.totalPages} onClick={() => setPage(page + 1)} variant="outline">{t("filters.next")}</Button></nav> : null}
         <p className="mt-6 text-sm text-muted-foreground">{t("disclaimer")}</p>
       </div>
     </section>

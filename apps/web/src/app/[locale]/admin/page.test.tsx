@@ -17,6 +17,7 @@ afterEach(() => {
   getServerSession.mockReset();
 });
 
+<<<<<<< HEAD
 const emptyRevenueReport = {
   as_of: "2026-11-05T00:00:00Z",
   period_start: "2026-10-06T00:00:00Z",
@@ -50,13 +51,61 @@ function adminResponse(url: string) {
 }
 
 describe("admin page", () => {
+=======
+describe("admin page AI status", () => {
+>>>>>>> loop/work
   it("server-fetches safe AI status with the authenticated admin token", async () => {
     vi.stubEnv("FINADVISOR_API_URL", "https://api.finadvisor.test");
     getServerSession.mockResolvedValue({
       accessToken: "admin-access-token",
       user: { role: "admin" }
     });
+<<<<<<< HEAD
     const fetchMock = vi.fn(async (url: string) => adminResponse(url));
+=======
+    const fetchMock = vi.fn().mockImplementation((url: string) =>
+      url.endsWith("ai-status")
+        ? Promise.resolve(
+            new Response(
+              JSON.stringify({
+                connected: true,
+                provider: "openai",
+                model: "test-model"
+              }),
+              { status: 200 }
+            )
+          )
+        : Promise.resolve(
+            new Response(
+              JSON.stringify({
+                period_start: "2026-10-01",
+                period_end: "2026-11-01",
+                mrr: [{ currency: "USD", amount_minor: 6333, amount_decimal: "63.33" }],
+                weekly_revenue: [],
+                active_subscribers_by_plan: { pro: 2 },
+                current_active_subscribers: 2,
+                churned_subscribers: 0,
+                churn_rate_percent: "0.00",
+                failed_payment_count: 1,
+                accrued_commission: [],
+                ai_financials_by_user: [
+                  {
+                    user_id: "owner-1",
+                    email: "owner@example.com",
+                    plan: "pro",
+                    subscription_revenue_minor_usd: 1000,
+                    subscription_revenue_usd: "10.00",
+                    estimated_ai_cost_usd: "0.03",
+                    token_usage_complete: true,
+                    cost_pricing_complete: true
+                  }
+                ]
+              }),
+              { status: 200 }
+            )
+          )
+    );
+>>>>>>> loop/work
     vi.stubGlobal("fetch", fetchMock);
 
     const markup = renderToStaticMarkup(
@@ -66,15 +115,20 @@ describe("admin page", () => {
     expect(fetchMock).toHaveBeenCalledWith(
       "https://api.finadvisor.test/admin/ai-status",
       expect.objectContaining({
+<<<<<<< HEAD
         headers: expect.objectContaining({
           Authorization: expect.any(String)
         }),
+=======
+        headers: { Authorization: "Bearer admin-access-token" },
+>>>>>>> loop/work
         cache: "no-store"
       })
     );
     expect(markup).toContain("admin.aiConnected");
     expect(markup).toContain("openai");
     expect(markup).toContain("test-model");
+<<<<<<< HEAD
     expect(markup).not.toContain("admin-access-token");
   });
 
@@ -131,6 +185,15 @@ describe("admin page", () => {
   });
 
   it("does not fetch admin data for a non-admin session", async () => {
+=======
+    expect(markup).toContain("USD 63.33");
+    expect(markup).toContain("owner@example.com");
+    expect(markup).toContain("/api/admin/revenue/export");
+    expect(markup).not.toContain("admin-access-token");
+  });
+
+  it("does not fetch status for a non-admin session", async () => {
+>>>>>>> loop/work
     getServerSession.mockResolvedValue({
       accessToken: "owner-access-token",
       user: { role: "tadbirkor" }
@@ -144,14 +207,21 @@ describe("admin page", () => {
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(markup).toContain("admin.aiStatusUnavailable");
+<<<<<<< HEAD
     expect(markup).toContain("admin.revenueUnavailable");
   });
 
   it("does not render unexpected AI response fields", async () => {
+=======
+  });
+
+  it("rejects unexpected fields instead of rendering potentially sensitive data", async () => {
+>>>>>>> loop/work
     getServerSession.mockResolvedValue({
       accessToken: "admin-access-token",
       user: { role: "admin" }
     });
+<<<<<<< HEAD
     const fetchMock = vi.fn(async (url: string) =>
       url.endsWith("/admin/ai-status")
         ? new Response(
@@ -166,6 +236,22 @@ describe("admin page", () => {
         : adminResponse(url)
     );
     vi.stubGlobal("fetch", fetchMock);
+=======
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            connected: true,
+            provider: "openai",
+            model: "test-model",
+            api_key: "must-not-render"
+          }),
+          { status: 200 }
+        )
+      )
+    );
+>>>>>>> loop/work
 
     const markup = renderToStaticMarkup(
       await AdminPage({ params: Promise.resolve({ locale: "en" }) })

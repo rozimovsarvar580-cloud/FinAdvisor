@@ -127,7 +127,60 @@ describe("login form", () => {
 });
 
 describe("signup form", () => {
+<<<<<<< HEAD
   it("toggles password visibility and enforces terms before social sign-in", () => {
+    renderWithMessages(
+      <SignupForm
+        callbackUrl="/en/app"
+=======
+  it("preselects accountant role when following a team invitation", () => {
+    renderWithMessages(
+      <SignupForm
+        callbackUrl="/en/team/invitations/accept"
+        initialRole="buxgalter"
+>>>>>>> loop/work
+        providersAvailable={{ google: true, facebook: true }}
+      />
+    );
+
+<<<<<<< HEAD
+    expect(
+      screen.getByRole("link", { name: "Terms of Service" }).getAttribute("href")
+    ).toBe("/en/terms");
+    expect(
+      screen
+        .getByRole("button", { name: "Continue with Google" })
+        .hasAttribute("disabled")
+    ).toBe(true);
+    expect(screen.getByLabelText("Password").getAttribute("type")).toBe(
+      "password"
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+    expect(screen.getByLabelText("Password").getAttribute("type")).toBe("text");
+
+    fireEvent.click(screen.getByLabelText(/I agree to the/));
+    expect(
+      screen
+        .getByRole("button", { name: "Continue with Google" })
+        .hasAttribute("disabled")
+    ).toBe(false);
+  });
+
+  it("creates the account, signs in, and redirects", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(null, { status: 201 }))
+    );
+    signIn.mockResolvedValue({ error: null, url: "/en/app" });
+=======
+    expect(screen.getByLabelText("Account type")).toHaveProperty(
+      "value",
+      "buxgalter"
+    );
+  });
+
+  it("toggles password visibility and enforces terms before social sign-in", () => {
+>>>>>>> loop/work
     renderWithMessages(
       <SignupForm
         callbackUrl="/en/app"
@@ -135,6 +188,8 @@ describe("signup form", () => {
       />
     );
 
+<<<<<<< HEAD
+=======
     expect(
       screen.getByRole("link", { name: "Terms of Service" }).getAttribute("href")
     ).toBe("/en/terms");
@@ -170,6 +225,7 @@ describe("signup form", () => {
       />
     );
 
+>>>>>>> loop/work
     fireEvent.change(screen.getByLabelText("Name"), {
       target: { value: "Restaurant Owner" }
     });

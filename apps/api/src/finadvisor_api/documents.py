@@ -36,6 +36,7 @@ from reportlab.platypus import (
 
 from finadvisor_api.auth import get_current_user
 from finadvisor_api.calc_schemas import StrictInput
+<<<<<<< HEAD
 from finadvisor_api.models import User
 from finadvisor_api.plan_limits import require_plan_feature
 from finadvisor_api.plan_schemas import PlanGenerateRequest, PlanGenerateResponse, PlanSection
@@ -44,6 +45,29 @@ from finadvisor_api.readiness import calculate_bank_readiness
 router = APIRouter(prefix="/documents", tags=["documents"])
 MONTHLY_PROJECTION_MONTHS = 12
 MONEY_NUMBER_FORMAT = "#,##0.00"
+=======
+from finadvisor_api.formatting import (
+    excel_money_number_format,
+    excel_percent_number_format,
+    format_money,
+    format_number,
+    format_percent,
+)
+from finadvisor_api.models import User
+from finadvisor_api.plan_limits import require_plan_feature
+from finadvisor_api.plan_schemas import (
+    PlanGenerateRequest,
+    PlanGenerateResponse,
+    PlanSection,
+    SectorPlanGenerateResponse,
+)
+from finadvisor_api.readiness import calculate_bank_readiness
+from finadvisor_api.sectors import find_sector
+
+router = APIRouter(prefix="/documents", tags=["documents"])
+MONTHLY_PROJECTION_MONTHS = 12
+MONEY_NUMBER_FORMAT = excel_money_number_format()
+>>>>>>> loop/work
 
 DOCUMENT_MESSAGES = json.loads(
     files("finadvisor_api").joinpath("document_messages.json").read_text(encoding="utf-8")
@@ -88,21 +112,37 @@ CURRENCY_KEYS = frozenset(
 
 class PlanDocumentRequest(StrictInput):
     locale: Literal["uz", "ru", "en"]
-    plan: PlanGenerateResponse
+    plan: PlanGenerateResponse | SectorPlanGenerateResponse
 
     @model_validator(mode="after")
     def validate_financial_values(self) -> "PlanDocumentRequest":
+        if isinstance(self.plan, SectorPlanGenerateResponse):
+            for key, value in self.plan.calculations.model_dump().items():
+                if key == "formula" or value is None:
+                    continue
+                _validate_finite_decimal(key, value)
+            if (
+                self.plan.calculations.monthly_revenue is None
+                or self.plan.calculations.monthly_operating_profit is None
+            ):
+                raise ValueError("A completed finance-engine projection is required for export")
+            return self
+
         for key in FINANCIAL_KEYS:
             value = getattr(self.plan.calculations, key)
             if value is None:
                 continue
-            try:
-                amount = Decimal(str(value))
-            except InvalidOperation as error:
-                raise ValueError(f"{key} must be a decimal value") from error
-            if not amount.is_finite():
-                raise ValueError(f"{key} must be finite")
+            _validate_finite_decimal(key, value)
         return self
+
+
+def _validate_finite_decimal(key: str, value: object) -> None:
+    try:
+        amount = Decimal(str(value))
+    except InvalidOperation as error:
+        raise ValueError(f"{key} must be a decimal value") from error
+    if not amount.is_finite():
+        raise ValueError(f"{key} must be finite")
 
 
 def _messages(locale: str) -> dict[str, object]:
@@ -207,6 +247,7 @@ def _auxiliary_pdf_setup(
     title: str,
 ) -> tuple[BytesIO, SimpleDocTemplate, StyleSheet1]:
     font_path = files("finadvisor_api").joinpath("fonts", "NotoSans.ttf")
+<<<<<<< HEAD
     pdfmetrics.registerFont(TTFont("FinAdvisor", str(font_path)))
     pdfmetrics.registerFont(TTFont("FinAdvisor-Bold", str(font_path)))
     styles = getSampleStyleSheet()
@@ -486,6 +527,583 @@ def render_plan_pdf(request: PlanDocumentRequest) -> bytes:
     font_path = files("finadvisor_api").joinpath("fonts", "NotoSans.ttf")
     pdfmetrics.registerFont(TTFont("FinAdvisor", str(font_path)))
     pdfmetrics.registerFont(TTFont("FinAdvisor-Bold", str(font_path)))
+=======
+    pdfmetrics.registerFont(TTFont("FinAdvisor", str(font_path)))
+    pdfmetrics.registerFont(TTFont("FinAdvisor-Bold", str(font_path)))
+    styles = getSampleStyleSheet()
+    styles.add(
+        ParagraphStyle(
+            "FinAdvisorAuxTitle",
+            parent=styles["Title"],
+            fontName="FinAdvisor-Bold",
+            alignment=TA_CENTER,
+            textColor=colors.HexColor("#183B56"),
+            spaceAfter=14,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            "FinAdvisorAuxHeading",
+            parent=styles["Heading2"],
+            fontName="FinAdvisor-Bold",
+            textColor=colors.HexColor("#183B56"),
+            spaceBefore=10,
+            spaceAfter=7,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            "FinAdvisorAuxBody",
+            parent=styles["BodyText"],
+            fontName="FinAdvisor",
+            leading=15,
+            spaceAfter=8,
+        )
+    )
+    output = BytesIO()
+    document = SimpleDocTemplate(
+        output,
+        pagesize=A4,
+        rightMargin=18 * mm,
+        leftMargin=18 * mm,
+        topMargin=18 * mm,
+        bottomMargin=18 * mm,
+        title=title,
+    )
+    return output, document, styles
+
+
+def _sector_plan_context(
+    request: PlanDocumentRequest,
+) -> tuple[SectorPlanGenerateResponse, dict[str, object], str]:
+    if not isinstance(request.plan, SectorPlanGenerateResponse):
+        raise TypeError("A sector plan is required")
+    sector = find_sector(request.plan.assumptions.sector_id)
+    if sector is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="documents.invalid_sector",
+        )
+    sector_name = sector.names.get(request.locale)
+    if not sector_name:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="documents.invalid_sector_locale",
+        )
+    return request.plan, _messages(request.locale)["sector_exports"], sector_name
+
+
+def _sector_financial_rows(
+    plan: SectorPlanGenerateResponse,
+    labels: dict[str, object],
+    locale: str,
+) -> list[list[str]]:
+    metrics = labels["metrics"]
+    keys = (
+        "monthly_revenue",
+        "monthly_cost_of_goods",
+        "monthly_operating_expenses",
+        "monthly_payroll",
+        "monthly_operating_profit",
+        "annual_operating_profit",
+        "break_even_revenue",
+    )
+    rows = [[str(labels["table_metric"]), str(labels["table_value"])]]
+    for key in keys:
+        value = getattr(plan.calculations, key)
+        if value is not None:
+            amount = Decimal(value)
+            rows.append([str(metrics[key]), format_money(amount, "UZS", locale)])
+    return rows
+
+
+def _sector_input_text(value: object) -> str:
+    if isinstance(value, (dict, list)):
+        return json.dumps(value, ensure_ascii=False, sort_keys=True)
+    return str(value)
+
+
+def _render_sector_plan_pdf(request: PlanDocumentRequest) -> bytes:
+    plan, labels, sector_name = _sector_plan_context(request)
+    assumptions = plan.assumptions
+    title = f"{labels['title']} - {sector_name}"
+    output, document, styles = _auxiliary_pdf_setup(title)
+    story = [
+        Paragraph(escape(title), styles["FinAdvisorAuxTitle"]),
+        Spacer(1, 15 * mm),
+        Paragraph(escape(assumptions.business_name), styles["FinAdvisorAuxTitle"]),
+        _pdf_table(
+            [
+                [str(labels["table_metric"]), str(labels["table_value"])],
+                [str(labels["sector"]), escape(sector_name)],
+                [str(labels["location"]), escape(assumptions.location)],
+            ],
+            [55 * mm, 105 * mm],
+        ),
+        Paragraph(str(labels["summary"]), styles["FinAdvisorAuxHeading"]),
+        Paragraph(escape(plan.summary).replace("\n", "<br/>"), styles["FinAdvisorAuxBody"]),
+        Paragraph(str(labels["financials"]), styles["FinAdvisorAuxHeading"]),
+        _pdf_table(_sector_financial_rows(plan, labels, request.locale), [95 * mm, 65 * mm]),
+        Paragraph(str(labels["plan"]), styles["FinAdvisorAuxHeading"]),
+    ]
+    for section in plan.sections:
+        story.extend(
+            [
+                Paragraph(escape(section.title), styles["FinAdvisorAuxHeading"]),
+                Paragraph(
+                    escape(section.content).replace("\n", "<br/>"),
+                    styles["FinAdvisorAuxBody"],
+                ),
+            ]
+        )
+    story.extend(
+        [
+            Paragraph(str(labels["stated_assumptions"]), styles["FinAdvisorAuxHeading"]),
+            *[
+                Paragraph(
+                    escape(assumption).replace("\n", "<br/>"),
+                    styles["FinAdvisorAuxBody"],
+                )
+                for assumption in plan.stated_assumptions
+            ],
+            *(
+                [Paragraph(str(labels["clarifying_questions"]), styles["FinAdvisorAuxHeading"])]
+                + [
+                    Paragraph(
+                        escape(question).replace("\n", "<br/>"),
+                        styles["FinAdvisorAuxBody"],
+                    )
+                    for question in plan.clarifying_questions
+                ]
+                if plan.clarifying_questions
+                else []
+            ),
+            Paragraph(str(labels["input_details"]), styles["FinAdvisorAuxHeading"]),
+            _pdf_table(
+                [
+                    [str(labels["field"]), str(labels["value"])],
+                    *[
+                        [escape(key.replace("_", " ")), escape(_sector_input_text(value))]
+                        for key, value in assumptions.inputs.items()
+                    ],
+                ],
+                [55 * mm, 105 * mm],
+            ),
+            Paragraph(
+                str(_messages(request.locale)["disclaimer"]),
+                styles["FinAdvisorAuxBody"],
+            ),
+        ]
+    )
+    document.build(story)
+    return output.getvalue()
+
+
+def _render_sector_bank_pack_pdf(request: PlanDocumentRequest) -> bytes:
+    plan, labels, sector_name = _sector_plan_context(request)
+    readiness_text = " ".join(
+        [plan.summary]
+        + [f"{section.title} {section.content}" for section in plan.sections]
+        + [_sector_input_text(plan.assumptions.inputs)]
+    )
+    readiness = calculate_bank_readiness(
+        readiness_text,
+        sector_id=plan.assumptions.sector_id,
+    )
+    output, document, styles = _auxiliary_pdf_setup(str(labels["bank_pack_title"]))
+    story = [
+        Paragraph(str(labels["bank_pack_title"]), styles["FinAdvisorAuxTitle"]),
+        Paragraph(escape(plan.assumptions.business_name), styles["FinAdvisorAuxTitle"]),
+        _pdf_table(
+            [
+                [str(labels["table_metric"]), str(labels["table_value"])],
+                [str(labels["sector"]), escape(sector_name)],
+                [str(labels["location"]), escape(plan.assumptions.location)],
+            ],
+            [55 * mm, 105 * mm],
+        ),
+        Paragraph(str(labels["summary"]), styles["FinAdvisorAuxHeading"]),
+        Paragraph(escape(plan.summary).replace("\n", "<br/>"), styles["FinAdvisorAuxBody"]),
+        Paragraph(str(labels["financials"]), styles["FinAdvisorAuxHeading"]),
+        _pdf_table(_sector_financial_rows(plan, labels, request.locale), [95 * mm, 65 * mm]),
+        Paragraph(str(labels["bank_readiness"]), styles["FinAdvisorAuxHeading"]),
+        Paragraph(f"{readiness.score}/100", styles["FinAdvisorAuxTitle"]),
+        Paragraph(
+            str(labels["readiness_disclaimer"]),
+            styles["FinAdvisorAuxBody"],
+        ),
+        _pdf_table(
+            [
+                [str(labels["evidence_status"]), str(labels["evidence_score"])],
+                [str(labels["evidence_matched"]), str(len(readiness.present_criteria))],
+                [str(labels["evidence_not_matched"]), str(len(readiness.missing_criteria))],
+                [str(labels["checklist_version"]), "1"],
+            ],
+            [95 * mm, 65 * mm],
+        ),
+        Paragraph(str(labels["plan"]), styles["FinAdvisorAuxHeading"]),
+    ]
+    for section in plan.sections:
+        story.extend(
+            [
+                Paragraph(escape(section.title), styles["FinAdvisorAuxHeading"]),
+                Paragraph(
+                    escape(section.content).replace("\n", "<br/>"),
+                    styles["FinAdvisorAuxBody"],
+                ),
+            ]
+        )
+    story.append(Paragraph(str(labels["stated_assumptions"]), styles["FinAdvisorAuxHeading"]))
+    story.extend(
+        Paragraph(escape(assumption).replace("\n", "<br/>"), styles["FinAdvisorAuxBody"])
+        for assumption in plan.stated_assumptions
+    )
+    if plan.clarifying_questions:
+        story.append(
+            Paragraph(str(labels["clarifying_questions"]), styles["FinAdvisorAuxHeading"])
+        )
+        story.extend(
+            Paragraph(escape(question).replace("\n", "<br/>"), styles["FinAdvisorAuxBody"])
+            for question in plan.clarifying_questions
+        )
+    story.append(
+        Paragraph(str(_messages(request.locale)["disclaimer"]), styles["FinAdvisorAuxBody"])
+    )
+    document.build(story)
+    return output.getvalue()
+
+
+def _render_sector_plan_excel(request: PlanDocumentRequest) -> bytes:
+    plan, labels, sector_name = _sector_plan_context(request)
+    workbook = Workbook()
+    summary = workbook.active
+    summary.title = str(labels["sheet_summary"])
+    financials = workbook.create_sheet(str(labels["sheet_financials"]))
+    assumptions = workbook.create_sheet(str(labels["sheet_assumptions"]))
+    plan_sheet = workbook.create_sheet(str(labels["sheet_plan"]))
+    header_fill = PatternFill("solid", fgColor="183B56")
+    header_font = Font(color="FFFFFF", bold=True)
+    summary.append([str(labels["title"]), str(labels["value"])])
+    summary.append([str(labels["business_name"]), _excel_text(plan.assumptions.business_name)])
+    summary.append([str(labels["sector"]), _excel_text(sector_name)])
+    summary.append([str(labels["location"]), _excel_text(plan.assumptions.location)])
+    summary.append([str(labels["summary"]), _excel_text(plan.summary)])
+    for cell in summary[1]:
+        cell.fill = header_fill
+        cell.font = header_font
+    summary.freeze_panes = "A2"
+    summary.column_dimensions["A"].width = 28
+    summary.column_dimensions["B"].width = 80
+
+    financial_rows = _sector_financial_rows(plan, labels, request.locale)
+    financials.append(financial_rows[0])
+    for key in (
+        "monthly_revenue",
+        "monthly_cost_of_goods",
+        "monthly_operating_expenses",
+        "monthly_payroll",
+        "monthly_operating_profit",
+        "annual_operating_profit",
+        "break_even_revenue",
+    ):
+        value = getattr(plan.calculations, key)
+        if value is not None:
+            financials.append(
+                [str(labels["metrics"][key]), Decimal(value), str(labels["currency"])]
+            )
+            financials.cell(financials.max_row, 2).number_format = MONEY_NUMBER_FORMAT
+    for cell in financials[1]:
+        cell.fill = header_fill
+        cell.font = header_font
+    financials.freeze_panes = "A2"
+    financials.column_dimensions["A"].width = 38
+    financials.column_dimensions["B"].width = 24
+    financials.column_dimensions["C"].width = 12
+
+    assumptions.append([str(labels["field"]), str(labels["value"])])
+    assumptions.append([str(labels["business_name"]), _excel_text(plan.assumptions.business_name)])
+    assumptions.append([str(labels["sector"]), _excel_text(sector_name)])
+    assumptions.append([str(labels["location"]), _excel_text(plan.assumptions.location)])
+    for key, value in plan.assumptions.inputs.items():
+        assumptions.append(
+            [_excel_text(key.replace("_", " ")), _excel_text(_sector_input_text(value))]
+        )
+    assumptions.append([str(labels["stated_assumptions"]), ""])
+    for item in plan.stated_assumptions:
+        assumptions.append([str(labels["stated_assumptions"]), _excel_text(item)])
+    if plan.clarifying_questions:
+        assumptions.append([str(labels["clarifying_questions"]), ""])
+        for item in plan.clarifying_questions:
+            assumptions.append([str(labels["clarifying_questions"]), _excel_text(item)])
+    for cell in assumptions[1]:
+        cell.fill = header_fill
+        cell.font = header_font
+    assumptions.freeze_panes = "A2"
+    assumptions.column_dimensions["A"].width = 36
+    assumptions.column_dimensions["B"].width = 80
+
+    plan_sheet.append([str(labels["section"]), str(labels["description"])])
+    plan_sheet.append([str(labels["summary"]), _excel_text(plan.summary)])
+    for section in plan.sections:
+        plan_sheet.append([_excel_text(section.title), _excel_text(section.content)])
+    for cell in plan_sheet[1]:
+        cell.fill = header_fill
+        cell.font = header_font
+    plan_sheet.freeze_panes = "A2"
+    plan_sheet.column_dimensions["A"].width = 32
+    plan_sheet.column_dimensions["B"].width = 100
+
+    output = BytesIO()
+    workbook.save(output)
+    return output.getvalue()
+
+
+def _matching_sections(
+    request: PlanDocumentRequest,
+    aliases: tuple[str, ...],
+) -> list[PlanSection]:
+    return [
+        section
+        for section in request.plan.sections
+        if any(alias in section.title.casefold() for alias in aliases)
+    ]
+
+
+def render_bank_pack_pdf(request: PlanDocumentRequest) -> bytes:
+    if isinstance(request.plan, SectorPlanGenerateResponse):
+        return _render_sector_bank_pack_pdf(request)
+    labels = _messages(request.locale)
+    assumptions = request.plan.assumptions
+    projection = _restaurant_projection(assumptions)
+    readiness_text = " ".join(
+        [request.plan.summary]
+        + [f"{section.title} {section.content}" for section in request.plan.sections]
+    )
+    readiness = calculate_bank_readiness(readiness_text)
+    output, document, styles = _auxiliary_pdf_setup(str(labels["bank_pack_title"]))
+    story = [
+        Paragraph(
+            escape(str(labels["bank_pack_title"])),
+            styles["FinAdvisorAuxTitle"],
+        ),
+        Paragraph(escape(assumptions.business_name), styles["FinAdvisorAuxTitle"]),
+        Paragraph(escape(str(labels["loan_request"])), styles["FinAdvisorAuxHeading"]),
+        _pdf_table(
+            [
+                [str(labels["table_metric"]), str(labels["table_value"])],
+                [
+                    str(labels["requested_amount"]),
+                    format_money(assumptions.loan_amount, "UZS", request.locale),
+                ],
+                [
+                    str(labels["annual_rate"]),
+                    format_percent(
+                        assumptions.annual_interest_rate_percent, request.locale
+                    )
+                    if assumptions.loan_amount
+                    else str(labels["status"]["no_loan"]),
+                ],
+                [
+                    str(labels["loan_term"]),
+                    str(assumptions.loan_term_months)
+                    if assumptions.loan_amount
+                    else str(labels["status"]["no_loan"]),
+                ],
+            ],
+            [85 * mm, 75 * mm],
+        ),
+        Paragraph(escape(str(labels["repayment_schedule"])), styles["FinAdvisorAuxHeading"]),
+    ]
+    loan_schedule = projection.loan_schedule
+    if loan_schedule is None:
+        story.append(
+            Paragraph(
+                escape(str(labels["status"]["no_loan"])),
+                styles["FinAdvisorAuxBody"],
+            )
+        )
+    else:
+        loan_rows = [
+            [
+                str(labels["columns"]["month"]),
+                str(labels["columns"]["payment"]),
+                str(labels["columns"]["principal"]),
+                str(labels["columns"]["interest"]),
+                str(labels["columns"]["remaining_balance"]),
+            ]
+        ]
+        for payment in loan_schedule.payments:
+            loan_rows.append(
+                [
+                    str(payment.month),
+                    format_money(payment.payment, "UZS", request.locale),
+                    format_money(payment.principal, "UZS", request.locale),
+                    format_money(payment.interest, "UZS", request.locale),
+                    format_money(payment.remaining_balance, "UZS", request.locale),
+                ]
+            )
+        story.append(_pdf_table(loan_rows, [20 * mm, 35 * mm, 35 * mm, 35 * mm, 35 * mm]))
+
+    story.extend(
+        [
+            Paragraph(escape(str(labels["collateral"])), styles["FinAdvisorAuxHeading"]),
+            Paragraph(
+                escape(str(labels["collateral_not_supplied"])),
+                styles["FinAdvisorAuxBody"],
+            ),
+            Paragraph(
+                escape(str(labels["bank_readiness"])),
+                styles["FinAdvisorAuxHeading"],
+            ),
+            Paragraph(
+                f"{readiness.score}/100",
+                styles["FinAdvisorAuxTitle"],
+            ),
+            Paragraph(
+                escape(str(labels["readiness_disclaimer"])),
+                styles["FinAdvisorAuxBody"],
+            ),
+            Paragraph(
+                f"{escape(str(labels['checklist_version']))}: 1",
+                styles["FinAdvisorAuxBody"],
+            ),
+        ]
+    )
+    readiness_rows = [
+        [
+            str(labels["criterion"]),
+            str(labels["evidence_score"]),
+            str(labels["evidence_status"]),
+        ]
+    ]
+    for criterion in readiness.criteria:
+        readiness_rows.append(
+            [
+                str(labels["readiness_criteria"][criterion.key]),
+                f"{criterion.score}/{criterion.max_score}",
+                str(
+                    labels["evidence_matched"]
+                    if criterion.present
+                    else labels["evidence_not_matched"]
+                ),
+            ]
+        )
+    story.append(_pdf_table(readiness_rows, [80 * mm, 35 * mm, 45 * mm]))
+    story.append(Paragraph(escape(str(labels["disclaimer"])), styles["FinAdvisorAuxBody"]))
+    document.build(story)
+    return output.getvalue()
+
+
+def render_synergy_pdf(request: PlanDocumentRequest) -> bytes:
+    if isinstance(request.plan, SectorPlanGenerateResponse):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="documents.synergy_requires_restaurant_plan",
+        )
+    labels = _messages(request.locale)
+    assumptions = request.plan.assumptions
+    projection = _restaurant_projection(assumptions)
+    output, document, styles = _auxiliary_pdf_setup(str(labels["synergy_title"]))
+    story = [
+        Paragraph(escape(str(labels["synergy_title"])), styles["FinAdvisorAuxTitle"]),
+        Paragraph(escape(assumptions.business_name), styles["FinAdvisorAuxTitle"]),
+        Paragraph(
+            escape(str(labels["strategy_note"])),
+            styles["FinAdvisorAuxBody"],
+        ),
+        Paragraph(
+            escape(str(labels["operating_concept"])),
+            styles["FinAdvisorAuxHeading"],
+        ),
+        Paragraph(escape(assumptions.menu_summary), styles["FinAdvisorAuxBody"]),
+    ]
+
+    strategy_sections = (
+        ("operating_plan", ("operation", "операц", "faoliyat")),
+        ("team_plan", ("staff", "персонал", "xodim", "ishchi")),
+        ("risk_management", ("risk", "риск", "xavf", "tavakkal")),
+    )
+    for label_key, aliases in strategy_sections:
+        story.append(Paragraph(escape(str(labels[label_key])), styles["FinAdvisorAuxHeading"]))
+        sections = _matching_sections(request, aliases)
+        if sections:
+            for section in sections:
+                story.append(
+                    Paragraph(
+                        escape(section.content).replace("\n", "<br/>"),
+                        styles["FinAdvisorAuxBody"],
+                    )
+                )
+        else:
+            story.append(
+                Paragraph(
+                    escape(str(labels["information_not_supplied"])),
+                    styles["FinAdvisorAuxBody"],
+                )
+            )
+
+    story.append(
+        Paragraph(
+            escape(str(labels["operating_resources"])),
+            styles["FinAdvisorAuxHeading"],
+        )
+    )
+    resources = [
+        [str(labels["table_metric"]), str(labels["table_value"])],
+        [str(labels["cover_location"]), escape(assumptions.location)],
+        [
+            str(labels["cover_format"]),
+            str(labels["formats"][assumptions.restaurant_format]),
+        ],
+        [str(labels["assumptions"]["seats"]), str(assumptions.seats)],
+        [
+            str(labels["assumptions"]["operating_days_per_month"]),
+            str(assumptions.operating_days_per_month),
+        ],
+    ]
+    story.append(_pdf_table(resources, [85 * mm, 75 * mm]))
+
+    story.append(
+        Paragraph(
+            escape(str(labels["operating_financials"])),
+            styles["FinAdvisorAuxHeading"],
+        )
+    )
+    financial_values = _projection_values(projection)
+    financial_rows = [
+        [str(labels["table_metric"]), str(labels["table_value"])],
+    ]
+    for key in (
+        "monthly_revenue",
+        "monthly_payroll",
+        "monthly_fixed_costs",
+        "monthly_variable_cost",
+        "monthly_operating_profit",
+    ):
+        value = financial_values[key]
+        financial_rows.append(
+            [
+                str(labels["metrics"][key]),
+                format_money(value, "UZS", request.locale),
+            ]
+        )
+    story.append(_pdf_table(financial_rows, [85 * mm, 75 * mm]))
+    story.append(Paragraph(escape(str(labels["disclaimer"])), styles["FinAdvisorAuxBody"]))
+    document.build(story)
+    return output.getvalue()
+
+
+def render_plan_pdf(request: PlanDocumentRequest) -> bytes:
+    if isinstance(request.plan, SectorPlanGenerateResponse):
+        return _render_sector_plan_pdf(request)
+    labels = _messages(request.locale)
+    assumptions = request.plan.assumptions
+    projection = _restaurant_projection(assumptions)
+    financial_values = _projection_values(projection)
+    font_path = files("finadvisor_api").joinpath("fonts", "NotoSans.ttf")
+    pdfmetrics.registerFont(TTFont("FinAdvisor", str(font_path)))
+    pdfmetrics.registerFont(TTFont("FinAdvisor-Bold", str(font_path)))
+>>>>>>> loop/work
 
     styles = getSampleStyleSheet()
     styles.add(
@@ -627,7 +1245,15 @@ def render_plan_pdf(request: PlanDocumentRequest) -> bytes:
         value = financial_values[key]
         if value is None:
             continue
+<<<<<<< HEAD
         display_value = f"{value:,.2f} {labels['currency']}" if key in CURRENCY_KEYS else str(value)
+=======
+        display_value = (
+            format_money(value, "UZS", request.locale)
+            if key in CURRENCY_KEYS
+            else format_number(value, request.locale)
+        )
+>>>>>>> loop/work
         financial_rows.append([str(labels["metrics"][key]), display_value])
     story.append(_pdf_table(financial_rows, [105 * mm, 55 * mm]))
 
@@ -708,21 +1334,50 @@ def render_plan_pdf(request: PlanDocumentRequest) -> bytes:
         (
             "variable_cost_ratio_percent",
             assumptions.variable_cost_ratio_percent,
+<<<<<<< HEAD
             "%",
+=======
+            "",
+>>>>>>> loop/work
         ),
         ("other_startup_cost", assumptions.other_startup_cost, str(labels["currency"])),
         ("loan_amount", assumptions.loan_amount, str(labels["currency"])),
         (
             "annual_interest_rate_percent",
             assumptions.annual_interest_rate_percent,
+<<<<<<< HEAD
             "%",
+=======
+            "",
+>>>>>>> loop/work
         ),
         ("loan_term_months", assumptions.loan_term_months, ""),
         ("target_monthly_profit", assumptions.target_monthly_profit, str(labels["currency"])),
     )
     for key, value, unit in appendix_assumptions:
         if isinstance(value, Decimal):
+<<<<<<< HEAD
             rendered_value = f"{value:,.2f}"
+=======
+            if key in {
+                "average_check",
+                "monthly_rent",
+                "monthly_utilities",
+                "other_startup_cost",
+                "loan_amount",
+                "target_monthly_profit",
+            }:
+                rendered_value = format_money(value, "UZS", request.locale)
+                unit = ""
+            elif key in {
+                "variable_cost_ratio_percent",
+                "annual_interest_rate_percent",
+            }:
+                rendered_value = format_percent(value, request.locale)
+                unit = ""
+            else:
+                rendered_value = format_number(value, request.locale)
+>>>>>>> loop/work
         else:
             rendered_value = escape(str(value))
         assumption_rows.append([str(labels["assumptions"][key]), rendered_value, unit])
@@ -747,19 +1402,39 @@ def render_plan_pdf(request: PlanDocumentRequest) -> bytes:
             [
                 escape(item.name),
                 str(item.quantity),
+<<<<<<< HEAD
                 f"{item.unit_cost:,.2f}",
                 f"{item.total_cost:,.2f}",
+=======
+                format_money(item.unit_cost, "UZS", request.locale),
+                format_money(item.total_cost, "UZS", request.locale),
+>>>>>>> loop/work
             ]
         )
     startup_rows.append(
         [
             str(labels["assumptions"]["other_startup_cost"]),
             "1",
+<<<<<<< HEAD
             f"{projection.other_startup_cost:,.2f}",
             f"{projection.other_startup_cost:,.2f}",
         ]
     )
     startup_rows.append([str(labels["total"]), "", "", f"{projection.total_startup_cost:,.2f}"])
+=======
+            format_money(projection.other_startup_cost, "UZS", request.locale),
+            format_money(projection.other_startup_cost, "UZS", request.locale),
+        ]
+    )
+    startup_rows.append(
+        [
+            str(labels["total"]),
+            "",
+            "",
+            format_money(projection.total_startup_cost, "UZS", request.locale),
+        ]
+    )
+>>>>>>> loop/work
     story.append(_pdf_table(startup_rows, [65 * mm, 25 * mm, 35 * mm, 35 * mm]))
 
     story.append(
@@ -781,8 +1456,13 @@ def render_plan_pdf(request: PlanDocumentRequest) -> bytes:
             [
                 escape(position.role),
                 str(position.employee_count),
+<<<<<<< HEAD
                 f"{position.monthly_salary:,.2f}",
                 f"{position.monthly_payroll:,.2f}",
+=======
+                format_money(position.monthly_salary, "UZS", request.locale),
+                format_money(position.monthly_payroll, "UZS", request.locale),
+>>>>>>> loop/work
             ]
         )
     payroll_rows.append(
@@ -790,7 +1470,13 @@ def render_plan_pdf(request: PlanDocumentRequest) -> bytes:
             str(labels["total"]),
             str(projection.monthly_payroll.employee_count),
             "",
+<<<<<<< HEAD
             f"{projection.monthly_payroll.monthly_payroll:,.2f}",
+=======
+            format_money(
+                projection.monthly_payroll.monthly_payroll, "UZS", request.locale
+            ),
+>>>>>>> loop/work
         ]
     )
     story.append(_pdf_table(payroll_rows, [45 * mm, 25 * mm, 50 * mm, 40 * mm]))
@@ -823,10 +1509,17 @@ def render_plan_pdf(request: PlanDocumentRequest) -> bytes:
             loan_rows.append(
                 [
                     str(payment.month),
+<<<<<<< HEAD
                     f"{payment.payment:,.2f}",
                     f"{payment.principal:,.2f}",
                     f"{payment.interest:,.2f}",
                     f"{payment.remaining_balance:,.2f}",
+=======
+                    format_money(payment.payment, "UZS", request.locale),
+                    format_money(payment.principal, "UZS", request.locale),
+                    format_money(payment.interest, "UZS", request.locale),
+                    format_money(payment.remaining_balance, "UZS", request.locale),
+>>>>>>> loop/work
                 ]
             )
         story.append(_pdf_table(loan_rows, [20 * mm, 35 * mm, 35 * mm, 35 * mm, 35 * mm]))
@@ -841,6 +1534,8 @@ def render_plan_pdf(request: PlanDocumentRequest) -> bytes:
 
 
 def render_plan_excel(request: PlanDocumentRequest) -> bytes:
+    if isinstance(request.plan, SectorPlanGenerateResponse):
+        return _render_sector_plan_excel(request)
     labels = _messages(request.locale)
     assumptions = request.plan.assumptions
     projection = _restaurant_projection(assumptions)
@@ -924,14 +1619,22 @@ def render_plan_excel(request: PlanDocumentRequest) -> bytes:
         (
             "variable_cost_ratio_percent",
             assumptions.variable_cost_ratio_percent,
+<<<<<<< HEAD
             "%",
+=======
+            "",
+>>>>>>> loop/work
         ),
         ("other_startup_cost", assumptions.other_startup_cost, labels["currency"]),
         ("loan_amount", assumptions.loan_amount, labels["currency"]),
         (
             "annual_interest_rate_percent",
             assumptions.annual_interest_rate_percent,
+<<<<<<< HEAD
             "%",
+=======
+            "",
+>>>>>>> loop/work
         ),
         ("loan_term_months", assumptions.loan_term_months, ""),
         ("target_monthly_profit", assumptions.target_monthly_profit, labels["currency"]),
@@ -948,6 +1651,16 @@ def render_plan_excel(request: PlanDocumentRequest) -> bytes:
         assumption_sheet_rows[key] = assumption_sheet.max_row
         if unit == labels["currency"]:
             assumption_sheet.cell(assumption_sheet.max_row, 2).number_format = MONEY_NUMBER_FORMAT
+<<<<<<< HEAD
+=======
+        elif key in {
+            "variable_cost_ratio_percent",
+            "annual_interest_rate_percent",
+        }:
+            assumption_sheet.cell(
+                assumption_sheet.max_row, 2
+            ).number_format = excel_percent_number_format()
+>>>>>>> loop/work
     assumption_sheet.freeze_panes = "A2"
     assumption_sheet.column_dimensions["A"].width = 36
     assumption_sheet.column_dimensions["B"].width = 60
@@ -1173,7 +1886,11 @@ def render_plan_excel(request: PlanDocumentRequest) -> bytes:
         [
             labels["assumptions"]["variable_cost_ratio_percent"],
             assumptions.variable_cost_ratio_percent,
+<<<<<<< HEAD
             "%",
+=======
+            "",
+>>>>>>> loop/work
         ]
     )
     break_even_sheet.append(
@@ -1185,6 +1902,10 @@ def render_plan_excel(request: PlanDocumentRequest) -> bytes:
     )
     break_even_sheet.append([columns["formula"], _excel_text(projection.break_even.formula), ""])
     break_even_sheet["B2"].number_format = MONEY_NUMBER_FORMAT
+<<<<<<< HEAD
+=======
+    break_even_sheet["B3"].number_format = excel_percent_number_format()
+>>>>>>> loop/work
     break_even_sheet["B4"].number_format = MONEY_NUMBER_FORMAT
     break_even_sheet.freeze_panes = "A2"
     break_even_sheet.column_dimensions["A"].width = 40

@@ -4,66 +4,31 @@ import dynamic from "next/dynamic";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 
-import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { PanelLoadingSkeleton } from "@/components/ui/route-states";
-import { type PlanResult } from "@/components/finadvisor/plan-wizard";
-import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
+import { SavedPlans } from "@/components/finadvisor/saved-plans";
 
-const PlanWizard = dynamic(
-  () => import("./plan-wizard").then((module) => module.PlanWizard),
-  { loading: () => <PanelLoadingSkeleton /> }
-);
-const CalculatorsPanel = dynamic(
-  () => import("./calculators-panel").then((module) => module.CalculatorsPanel),
-  { loading: () => <PanelLoadingSkeleton /> }
-);
-const WhatIfPanel = dynamic(
-  () => import("./what-if-panel").then((module) => module.WhatIfPanel),
-  { loading: () => <PanelLoadingSkeleton /> }
-);
-const PlanAnalyzer = dynamic(
-  () => import("./plan-analyzer").then((module) => module.PlanAnalyzer),
-  { loading: () => <PanelLoadingSkeleton /> }
-);
-const AIChatPanel = dynamic(
-  () => import("./ai-chat-panel").then((module) => module.AIChatPanel),
-  { loading: () => <PanelLoadingSkeleton /> }
-);
-const ReportsPanel = dynamic(
-  () => import("./reports-panel").then((module) => module.ReportsPanel),
-  { loading: () => <PanelLoadingSkeleton /> }
-);
-const InvestorMarketplaceSection = dynamic(
+const AIPlanBuilder = dynamic(
   () =>
-    import("@/components/investor-marketplace-section").then(
-      (module) => module.InvestorMarketplaceSection
-    ),
+    import("./ai-chat-panel").then((module) => ({
+      default: ({
+        onPlanSaved
+      }: {
+        onPlanSaved: () => void;
+      }) => (
+        <module.AIChatPanel
+          mode="plan-builder"
+          onPlanSaved={onPlanSaved}
+        />
+      )
+    })),
   { loading: () => <PanelLoadingSkeleton /> }
 );
-const DesktopAgentPanel = dynamic(
-  () =>
-    import("@/components/desktop-agent-panel").then(
-      (module) => module.DesktopAgentPanel
-    ),
-  { loading: () => <PanelLoadingSkeleton /> }
-);
-
-const tabKeys = [
-  "businessPlan",
-  "calculators",
-  "whatIf",
-  "analyzer",
-  "chat",
-  "reports",
-  "investorMarketplace",
-  "desktopAgent"
-] as const;
-
-type TabKey = (typeof tabKeys)[number];
 
 export function FinAdvisorWorkspace() {
   const t = useTranslations("finadvisor");
+<<<<<<< HEAD
   const billing = useTranslations("billing");
   const common = useTranslations("common");
   const [activeTab, setActiveTab] = useState<TabKey>("businessPlan");
@@ -173,8 +138,47 @@ export function FinAdvisorWorkspace() {
             <InvestorMarketplaceSection />
           ) : null}
           {activeTab === "desktopAgent" ? <DesktopAgentPanel /> : null}
+=======
+  const common = useTranslations("common");
+  const [isCreatingPlan, setIsCreatingPlan] = useState(false);
+  const [plansVersion, setPlansVersion] = useState(0);
+
+  function handlePlanSaved() {
+    setIsCreatingPlan(false);
+    setPlansVersion((version) => version + 1);
+  }
+
+  return (
+    <main className="mx-auto min-h-[calc(100vh-4rem)] w-full max-w-[90rem] px-4 py-6 sm:px-7 sm:py-9">
+      {isCreatingPlan ? (
+        <section className="mb-8 rounded-2xl border border-border/70 bg-card/60 p-4 sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h1 className="text-xl font-semibold tracking-tight">
+              {t("workspace.breadcrumb")}
+            </h1>
+            <Button
+              aria-label={t("workspace.closeBuilder")}
+              onClick={() => setIsCreatingPlan(false)}
+              size="icon"
+              type="button"
+              variant="outline"
+            >
+              <Icon className="size-4" name="close" />
+            </Button>
+          </div>
+          <AIPlanBuilder onPlanSaved={handlePlanSaved} />
+>>>>>>> loop/work
         </section>
-      </div>
+      ) : null}
+
+      <SavedPlans
+        embedded
+        key={plansVersion}
+        onCreatePlan={() => setIsCreatingPlan(true)}
+      />
+      <p className="mt-8 border-t border-border/70 pt-5 text-xs leading-5 text-muted-foreground">
+        {common("disclaimer")}
+      </p>
     </main>
   );
 }

@@ -303,6 +303,11 @@ def test_saved_plan_edits_create_owner_scoped_revisions(
     with api_database() as db:
         saved = db.get(SavedBusinessPlan, created_body["plan_id"])
         assert saved is not None
+<<<<<<< HEAD
+=======
+        assert saved.sector_id == "restaurant_cafe"
+        assert saved.inputs == {}
+>>>>>>> loop/work
         assert saved.generated_plan["version"] == 2
         assert len(saved.generated_plan["calculator_results"]) == 1
         assert [item["summary"] for item in saved.generated_plan["versions"]] == [
@@ -393,6 +398,64 @@ def test_plan_history_and_sharing_are_owner_scoped(
     ]
 
 
+<<<<<<< HEAD
+=======
+def test_saved_plan_can_be_reloaded_only_by_its_owner(
+    business_owner: User,
+    api_database,
+) -> None:
+    other_owner = User(
+        id="reload-private-owner",
+        email="reload-private-owner@example.com",
+        name="Private Plan Owner",
+        role="tadbirkor",
+    )
+    _save_plan_with_history(api_database, business_owner, "reload-owned-plan")
+    _save_plan_with_history(api_database, other_owner, "reload-private-plan")
+
+    owned_response = client.get("/plans/reload-owned-plan")
+    private_response = client.get("/plans/reload-private-plan")
+
+    assert owned_response.status_code == 200
+    assert owned_response.json()["plan_id"] == "reload-owned-plan"
+    assert owned_response.json()["generated_plan"]["version"] == 2
+    assert owned_response.json()["generated_plan"]["summary"] == "Current summary"
+    assert (
+        owned_response.json()["generated_plan"]["calculations"]["monthly_revenue"]
+        == "150000000.00"
+    )
+    assert private_response.status_code == 404
+
+
+def test_saved_plan_draft_can_be_reloaded_before_generation(
+    business_owner: User,
+    api_database,
+) -> None:
+    with api_database() as db:
+        db.add(business_owner)
+        db.add(
+            SavedBusinessPlan(
+                id="reload-draft-plan",
+                owner_id=business_owner.id,
+                business_name="Draft Bistro",
+                location="Tashkent",
+                sector_id="restaurant_cafe",
+                inputs={"stage": "idea"},
+                request_payload=plan_payload,
+                generated_plan={},
+            )
+        )
+        db.commit()
+
+    response = client.get("/plans/reload-draft-plan")
+
+    assert response.status_code == 200
+    assert response.json()["business_name"] == "Draft Bistro"
+    assert response.json()["inputs"] == {"stage": "idea"}
+    assert response.json()["generated_plan"] is None
+
+
+>>>>>>> loop/work
 def test_saved_plan_edits_cannot_access_another_owners_plan(
     business_owner: User,
     api_database,
@@ -511,6 +574,75 @@ def test_investor_qa_uses_saved_plan_and_returns_grounded_answers(
     assert "Do not calculate, estimate, invent" in captured["prompt"]
 
 
+<<<<<<< HEAD
+=======
+def test_investor_qa_adapts_questions_to_saved_sector(
+    monkeypatch: pytest.MonkeyPatch,
+    business_owner: User,
+    api_database,
+) -> None:
+    saved = SavedBusinessPlan(
+        id="plan-retail-investor-qa",
+        owner_id=business_owner.id,
+        business_name="Local shop",
+        location="Tashkent",
+        sector_id="retail_shop",
+        inputs={
+            "revenue_model_type": "unit_sales",
+            "cost_categories": ["inventory_purchases", "rent"],
+            "staff_roles": ["cashier"],
+        },
+        request_payload={
+            "locale": "en",
+            "business_name": "Local shop",
+            "sector_id": "retail_shop",
+        },
+        generated_plan={
+            "summary": "A retail business plan.",
+            "calculations": {"monthly_revenue": "20000.00"},
+        },
+    )
+    with api_database() as db:
+        db.add(business_owner)
+        db.add(saved)
+        db.commit()
+    captured: dict[str, object] = {}
+
+    async def fake_generate(prompt: str, context: dict[str, object]) -> str:
+        captured["prompt"] = prompt
+        captured["context"] = context
+        return json.dumps(
+            {
+                "items": [
+                    {
+                        "question": question,
+                        "answer": "The stored plan does not provide this detail.",
+                    }
+                    for question in (
+                        "How will inventory turnover be monitored?",
+                        "Which supplier terms affect purchases?",
+                        "How will stock levels be managed?",
+                        "What sales channels are planned?",
+                        "Which operating risks need review?",
+                    )
+                ]
+            }
+        )
+
+    monkeypatch.setattr(plans, "generate", fake_generate)
+
+    response = client.post("/plans/plan-retail-investor-qa/investor-qa")
+
+    assert response.status_code == 200
+    context = captured["context"]
+    assert context["sector"]["id"] == "retail_shop"
+    assert context["sector"]["name"] == "Retail shop"
+    assert "inventory_cost" in context["sector"]["kpis"]
+    assert context["user_supplied_sector_inputs"] == saved.inputs
+    assert "Adapt questions to the selected sector" in captured["prompt"]
+
+
+>>>>>>> loop/work
 def test_save_calculator_result_recalculates_and_attaches_to_owned_plan(
     business_owner: User, api_database
 ) -> None:

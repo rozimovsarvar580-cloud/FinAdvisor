@@ -10,7 +10,12 @@ from finadvisor_api import auth as auth_module
 from finadvisor_api import plans
 from finadvisor_api.database import Base, get_db
 from finadvisor_api.main import app
+<<<<<<< HEAD
 from finadvisor_api.models import User
+=======
+from finadvisor_api.models import MarketplaceListing, SavedBusinessPlan, User
+from finadvisor_api.seed_demo import seed_demo
+>>>>>>> loop/work
 
 
 @pytest.fixture
@@ -194,6 +199,138 @@ def test_plan_generation_streams_progress_and_saves_json_and_markdown(
     ]
 
 
+<<<<<<< HEAD
+=======
+def test_demo_plan_generation_streams_without_persisting(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with client.app.state.test_session_factory() as db:
+        seed_demo(db)
+
+    async def fake_stream(prompt: str, context: dict[str, object]):
+        yield '{"summary":"Demo plan summary.","sections":['
+        yield '{"title":"Operations","content":"Demo operations."}]}'
+
+    monkeypatch.setattr(plans, "stream", fake_stream)
+    login = client.post("/auth/demo")
+    assert login.status_code == 200
+    headers = {
+        "Authorization": f"Bearer {login.json()['access_token']}"
+    }
+    payload = {
+        "locale": "en",
+        "business_name": "Demo generated restaurant",
+        "restaurant_format": "family",
+        "location": "Tashkent",
+        "seats": 40,
+        "menu_summary": "Local menu details",
+        "average_check": "100000",
+        "daily_customers": 50,
+        "operating_days_per_month": 30,
+        "monthly_rent": "10000000",
+        "monthly_utilities": "1000000",
+        "variable_cost_ratio_percent": "30",
+        "staff": [
+            {"role": "Cook", "employee_count": 10, "monthly_salary": "3000000"}
+        ],
+        "equipment": [],
+        "other_startup_cost": "0",
+        "loan_amount": "0",
+        "annual_interest_rate_percent": "0",
+        "loan_term_months": 0,
+        "target_monthly_profit": "10000000",
+    }
+
+    response = client.post(
+        "/plans/generate-and-save/stream",
+        json=payload,
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert "Demo plan summary." in response.text
+    assert "event: complete" in response.text
+    with client.app.state.test_session_factory() as db:
+        demo_plan = db.get(SavedBusinessPlan, "plan-demo-restaurant")
+        assert demo_plan is not None
+        assert demo_plan.generated_plan["summary"] == (
+            "Namoyish uchun tayyorlangan namunaviy restoran rejasi."
+        )
+
+
+def test_listings_carry_sector_and_support_sector_and_text_filters(
+    client: TestClient,
+) -> None:
+    headers = register_user(client, "sector-owner@example.com")
+    with client.app.state.test_session_factory() as db:
+        owner = db.scalar(select(User).where(User.email == "sector-owner@example.com"))
+        assert owner is not None
+        cafe_plan = SavedBusinessPlan(
+            id="sector-plan-cafe",
+            owner_id=owner.id,
+            business_name="Sector Cafe",
+            location="Tashkent",
+            sector_id="restaurant_cafe",
+            inputs={},
+            request_payload={},
+            generated_plan={},
+        )
+        retail_plan = SavedBusinessPlan(
+            id="sector-plan-retail",
+            owner_id=owner.id,
+            business_name="Sector Retail",
+            location="Samarkand",
+            sector_id="retail_shop",
+            inputs={},
+            request_payload={},
+            generated_plan={},
+        )
+        db.add_all([cafe_plan, retail_plan])
+        db.commit()
+
+    cafe = client.post(
+        "/marketplace/listings",
+        json={**listing_payload("sector-plan-cafe"), "summary": "Neighborhood cafe"},
+        headers=headers,
+    )
+    assert cafe.status_code == 201
+    assert cafe.json()["sector_id"] == "restaurant_cafe"
+    with client.app.state.test_session_factory() as db:
+        owner = db.scalar(select(User).where(User.email == "sector-owner@example.com"))
+        assert owner is not None
+        retail = MarketplaceListing(
+            id="listing-retail-sector",
+            owner_id=owner.id,
+            saved_plan_id="sector-plan-retail",
+            sector_id="retail_shop",
+            business_name="Sector Retail",
+            city="Samarkand",
+            stage="pilot",
+            funding_target="250000000.00",
+            currency="UZS",
+            summary="Family retail shop",
+            status="published",
+            is_published=True,
+            public_financial_fields=[],
+            request_financial_fields=[],
+        )
+        db.add(retail)
+        db.commit()
+
+    sector_items = client.get(
+        "/marketplace/listings",
+        params={"sector": "retail_shop"},
+    ).json()["items"]
+    assert [item["id"] for item in sector_items] == ["listing-retail-sector"]
+    search_items = client.get(
+        "/marketplace/listings",
+        params={"q": "neighborhood"},
+    ).json()["items"]
+    assert [item["id"] for item in search_items] == [cafe.json()["id"]]
+
+
+>>>>>>> loop/work
 def test_only_published_owner_listings_are_public(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
@@ -364,7 +501,7 @@ def test_marketplace_never_invents_return_or_risk_claims(
     )
     response = client.post(
         "/marketplace/listings",
-        json=listing_payload(plan_id),
+        json={**listing_payload(plan_id), "public_financial_fields": ["monthly_revenue"], "request_financial_fields": ["dscr"]},
         headers=headers,
     )
 
@@ -383,7 +520,7 @@ def test_public_listing_detail_shows_linked_plan_but_not_original_inputs(
     )
     response = client.post(
         "/marketplace/listings",
-        json=listing_payload(plan_id),
+        json={**listing_payload(plan_id), "public_financial_fields": ["monthly_revenue"], "request_financial_fields": ["dscr"]},
         headers=headers,
     )
     listing_id = response.json()["id"]
@@ -393,7 +530,8 @@ def test_public_listing_detail_shows_linked_plan_but_not_original_inputs(
     body = detail.json()
     assert body["plan_id"] == plan_id
     assert body["plan"]["summary"] == "Owner-reviewed plan summary."
-    assert body["plan"]["calculations"]["monthly_revenue"] == "150000000.00"
+    assert body["plan"]["calculations"] == {}
+    assert body["request_financial_fields"] == ["dscr"]
     assert "request_payload" not in body
 
     client.patch(
@@ -402,6 +540,48 @@ def test_public_listing_detail_shows_linked_plan_but_not_original_inputs(
         headers=headers,
     )
     assert client.get(f"/marketplace/listings/{listing_id}").status_code == 404
+
+
+def test_investor_verification_controls_detailed_financial_access(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    owner = register_user(client, "kyc-owner@example.com")
+    investor = register_user(client, "kyc-investor@example.com", role="investor")
+    plan_id = generate_saved_plan(client, owner, monkeypatch, "Verified Investor Cafe")
+    listing = client.post(
+        "/marketplace/listings",
+        json={**listing_payload(plan_id), "public_financial_fields": ["monthly_revenue"]},
+        headers=owner,
+    ).json()
+    url = f"/marketplace/listings/{listing['id']}"
+    assert client.get(url, headers=investor).json()["plan"]["calculations"] == {}
+    submitted = client.put(
+        "/investors/kyc",
+        json={
+            "full_name": "Investor Person", "organization": "Fund One", "country": "Uzbekistan",
+            "investment_thesis": "We support growing local restaurants.",
+            "source_of_funds": "Regulated investment fund capital.", "agreement_accepted": True,
+        },
+        headers=investor,
+    )
+    assert submitted.status_code == 200
+    assert submitted.json()["status"] == "submitted"
+    assert client.get(url, headers=investor).json()["plan"]["calculations"] == {}
+
+    admin = register_user(client, "kyc-admin@example.com")
+    with client.app.state.test_session_factory() as db:
+        admin_id = db.scalar(select(User).where(User.email == "kyc-admin@example.com")).id
+        db.get(User, admin_id).role = "admin"
+        db.commit()
+    queue = client.get("/admin/investor-verifications", headers=admin)
+    assert queue.status_code == 200
+    verification_id = queue.json()["items"][0]["id"]
+    reviewed = client.patch(
+        f"/admin/investor-verifications/{verification_id}",
+        json={"status": "approved", "review_note": "Profile reviewed"}, headers=admin,
+    )
+    assert reviewed.status_code == 200
+    assert client.get(url, headers=investor).json()["plan"]["calculations"]["monthly_revenue"] == "150000000.00"
 
 
 def test_listing_cannot_reference_another_owners_saved_plan(

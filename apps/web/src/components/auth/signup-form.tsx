@@ -14,6 +14,10 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { getPasswordStrength } from "@/lib/password-strength";
 import type { SocialProviderAvailability } from "@/lib/social-providers";
+<<<<<<< HEAD
+=======
+import { PasswordField } from "./password-field";
+>>>>>>> loop/work
 import { SocialSignInButtons } from "./social-sign-in-buttons";
 
 const signupSchema = z.object({
@@ -31,16 +35,28 @@ type SignupValues = z.infer<typeof signupSchema>;
 
 export function SignupForm({
   callbackUrl,
+<<<<<<< HEAD
   providersAvailable
 }: {
   callbackUrl: string;
   providersAvailable: SocialProviderAvailability;
+=======
+  providersAvailable,
+  initialRole = "tadbirkor"
+}: {
+  callbackUrl: string;
+  providersAvailable: SocialProviderAvailability;
+  initialRole?: "tadbirkor" | "buxgalter" | "investor";
+>>>>>>> loop/work
 }) {
   const router = useRouter();
   const t = useTranslations("auth");
   const errors = useTranslations("errors");
   const [serverError, setServerError] = useState<string>();
+<<<<<<< HEAD
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+=======
+>>>>>>> loop/work
   const {
     register,
     handleSubmit,
@@ -53,7 +69,7 @@ export function SignupForm({
       name: "",
       email: "",
       password: "",
-      role: "tadbirkor",
+      role: initialRole,
       terms: false
     }
   });
@@ -157,6 +173,7 @@ export function SignupForm({
               {t("strength")}: {strengthLabel}
             </span>
           </div>
+<<<<<<< HEAD
           <div className="flex gap-2">
             <Input
               autoComplete="new-password"
@@ -178,6 +195,15 @@ export function SignupForm({
             aria-label={t("strength")}
             className="grid grid-cols-4 gap-1"
             role="meter"
+=======
+          <PasswordField
+            autoComplete="new-password"
+            id="signup-password"
+            {...register("password")}
+          />
+          <div
+            aria-label={t("strength")}
+>>>>>>> loop/work
             aria-valuemax={4}
             aria-valuemin={0}
             aria-valuenow={passwordStrength}

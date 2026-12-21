@@ -42,10 +42,41 @@ def test_file_configuration_takes_precedence_and_is_cached(
     assert "file-test-key" not in repr(loaded)
 
 
+<<<<<<< HEAD
+=======
+def test_gemini_file_configuration_is_supported(
+    tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config_path = tmp_path / "test-gemini-config.json"
+    config_path.write_text(
+        json.dumps(
+            {
+                "provider": "gemini",
+                "api_key": "gemini-file-test-key",
+                "model": "gemini-3.5-flash-lite",
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(ai_client, "AI_CONFIG_PATH", config_path)
+
+    loaded = get_ai_provider_config()
+
+    assert loaded.provider == "gemini"
+    assert loaded.api_key == "gemini-file-test-key"
+    assert loaded.model == "gemini-3.5-flash-lite"
+    assert "gemini-file-test-key" not in repr(loaded)
+
+
+>>>>>>> loop/work
 def test_environment_key_is_used_when_config_file_is_missing(
     tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(ai_client, "AI_CONFIG_PATH", tmp_path / "missing-config.json")
+<<<<<<< HEAD
+=======
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+>>>>>>> loop/work
     monkeypatch.setenv("OPENAI_API_KEY", "environment-test-key")
     monkeypatch.setenv("OPENAI_MODEL", "environment-model")
 
@@ -56,13 +87,38 @@ def test_environment_key_is_used_when_config_file_is_missing(
     assert loaded.model == "environment-model"
 
 
+<<<<<<< HEAD
+=======
+def test_gemini_environment_key_is_used_before_legacy_openai(
+    tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(ai_client, "AI_CONFIG_PATH", tmp_path / "missing-config.json")
+    monkeypatch.setenv("GEMINI_API_KEY", "gemini-environment-test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-test-model")
+    monkeypatch.setenv("OPENAI_API_KEY", "legacy-openai-test-key")
+
+    loaded = get_ai_provider_config()
+
+    assert loaded.provider == "gemini"
+    assert loaded.api_key == "gemini-environment-test-key"
+    assert loaded.model == "gemini-test-model"
+
+
+>>>>>>> loop/work
 def test_missing_configuration_raises_explicit_error_without_key_material(
     tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(ai_client, "AI_CONFIG_PATH", tmp_path / "missing-config.json")
+<<<<<<< HEAD
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
     with pytest.raises(AIClientError, match="ai.config.json or OPENAI_API_KEY") as error:
+=======
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+
+    with pytest.raises(AIClientError, match="ai.config.json, GEMINI_API_KEY, or OPENAI_API_KEY") as error:
+>>>>>>> loop/work
         get_ai_provider_config()
 
     assert "test-key" not in str(error.value)

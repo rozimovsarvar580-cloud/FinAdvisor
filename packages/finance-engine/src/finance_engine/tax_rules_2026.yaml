@@ -32,3 +32,14 @@ payroll:
       effective_date: TODO(VERIFY)
       verified: false
       verified_by: null
+<<<<<<< HEAD
+=======
+tax_calendar:
+  - key: tax_rule_review
+    title: "Review the applicable 2026 tax filing and payment calendar"
+    due_rule: "TODO(VERIFY): confirm filing and payment dates with the sourced Tax Code"
+    source_url: "https://lex.uz/docs/4674893?ONDATE=01.01.2026"
+    effective_date: "2026-01-01"
+    verified: false
+    verified_by: null
+>>>>>>> loop/work

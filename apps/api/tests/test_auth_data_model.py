@@ -40,6 +40,10 @@ def test_auth_data_model_migration_upgrades_a_fresh_database(
             "avatar_url",
             "locale",
             "deletion_requested_at",
+<<<<<<< HEAD
+=======
+            "is_demo",
+>>>>>>> loop/work
         } <= user_columns
 
         oauth_unique_constraints = inspector.get_unique_constraints("oauth_accounts")

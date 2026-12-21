@@ -20,6 +20,8 @@ dependencies = [
   "PyYAML>=6,<7",
   "reportlab>=4.2,<5",
   "redis>=5,<6",
+  "segno>=1.6,<2",
+  "sentry-sdk[fastapi]>=2,<3",
   "sqlalchemy>=2.0,<3",
   "python-docx>=1.1,<2",
   "python-multipart>=0.0.18,<1",
@@ -44,6 +46,10 @@ finadvisor_api = [
   "fonts/OFL.txt",
   "data/*.yaml",
   "knowledge_seed.json",
+<<<<<<< HEAD
+=======
+  "lead_magnet_messages.json",
+>>>>>>> loop/work
   "pricing_catalog.json"
 ]
 

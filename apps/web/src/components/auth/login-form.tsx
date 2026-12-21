@@ -12,6 +12,10 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { Input } from "@/components/ui/input";
 import type { SocialProviderAvailability } from "@/lib/social-providers";
+<<<<<<< HEAD
+=======
+import { PasswordField } from "./password-field";
+>>>>>>> loop/work
 import { SocialSignInButtons } from "./social-sign-in-buttons";
 
 const loginSchema = z.object({
@@ -33,7 +37,10 @@ export function LoginForm({
   const t = useTranslations("auth");
   const errors = useTranslations("errors");
   const [serverError, setServerError] = useState<string>();
+<<<<<<< HEAD
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+=======
+>>>>>>> loop/work
   const {
     register,
     handleSubmit,
@@ -94,17 +101,23 @@ export function LoginForm({
         </div>
 
         <div className="space-y-2">
-          <div className="flex items-center justify-between gap-3">
-            <label className="text-sm font-medium" htmlFor="login-password">
-              {t("password")}
-            </label>
+          <label className="text-sm font-medium" htmlFor="login-password">
+            {t("password")}
+          </label>
+          <PasswordField
+            autoComplete="current-password"
+            id="login-password"
+            {...register("password")}
+          />
+          <div className="flex justify-end">
             <Link
-              className="text-sm font-medium text-primary hover:underline"
+              className="text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               href="/forgot-password"
             >
               {t("forgotPassword")}
             </Link>
           </div>
+<<<<<<< HEAD
           <div className="flex gap-2">
             <Input
               autoComplete="current-password"
@@ -122,6 +135,8 @@ export function LoginForm({
               {t(isPasswordVisible ? "hidePassword" : "showPassword")}
             </Button>
           </div>
+=======
+>>>>>>> loop/work
           {formErrors.password?.message ? (
             <p className="text-sm text-destructive" role="alert">
               {errors(formErrors.password.message)}

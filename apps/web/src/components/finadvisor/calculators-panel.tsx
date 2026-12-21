@@ -1,12 +1,14 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { formatMoney, formatNumber } from "@/lib/format";
+import { ExplainNumber, GlossaryTerm } from "./explain-number";
 
 const explanationSchema = z.object({
   formula: z.string(),
@@ -34,6 +36,7 @@ type CalculatorKind = "breakEven" | "dscr";
 export function CalculatorsPanel() {
   const t = useTranslations("finadvisor.calculators");
   const errors = useTranslations("errors");
+  const locale = useLocale();
   const [kind, setKind] = useState<CalculatorKind>("breakEven");
   const [fixedCosts, setFixedCosts] = useState("");
   const [variablePercent, setVariablePercent] = useState("");
@@ -180,13 +183,26 @@ export function CalculatorsPanel() {
         <div aria-live="polite" className="mt-6 rounded-xl bg-muted p-5">
           <p className="text-sm font-semibold">{t("result")}</p>
           <p className="mt-2 text-2xl font-semibold">
-            {            result.calculation_type === "break-even"
-              ? result.result.break_even_revenue
-              : result.result.dscr}
+            {result.calculation_type === "break-even"
+              ? formatMoney(result.result.break_even_revenue, "UZS", locale)
+              : formatNumber(result.result.dscr, locale)}
           </p>
-          <p className="mt-3 text-xs leading-5 text-muted-foreground">
-            {t("formula")}: {result.explanation.formula}
+          <p className="mt-2 text-sm font-medium">
+            <GlossaryTerm
+              term={result.calculation_type === "break-even" ? "breakEvenRevenue" : "dscr"}
+            >
+              {result.calculation_type === "break-even" ? t("types.breakEven") : t("types.dscr")}
+            </GlossaryTerm>
           </p>
+          <ExplainNumber
+            explanation={result.explanation}
+            label={result.calculation_type === "break-even" ? t("types.breakEven") : t("types.dscr")}
+            value={
+              result.calculation_type === "break-even"
+                ? formatMoney(result.result.break_even_revenue, "UZS", locale)
+                : formatNumber(result.result.dscr, locale)
+            }
+          />
         </div>
       ) : null}
     </Card>

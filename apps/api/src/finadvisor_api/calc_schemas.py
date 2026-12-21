@@ -1,7 +1,7 @@
 from decimal import Decimal, InvalidOperation
 from typing import Annotated, Literal, TypeAlias
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, BeforeValidator, ConfigDict, Field
 
 
 def _parse_decimal_string(value: object) -> Decimal:
@@ -118,9 +118,60 @@ class ReverseRevenueInput(StrictInput):
     variable_cost_ratio_percent: PercentDecimal
 
 
+class HealthCheckInput(StrictInput):
+    sector_id: str = "restaurant_cafe"
+    locale: Literal["uz", "ru", "en"] = "en"
+    cash_balance: NonNegativeDecimal = Field(validation_alias=AliasChoices("cash_balance", "cash"))
+    monthly_burn: NonNegativeDecimal = Field(
+        validation_alias=AliasChoices("monthly_burn", "monthly_cash_outflow", "monthly_expenses")
+    )
+    monthly_revenue: NonNegativeDecimal = Field(
+        validation_alias=AliasChoices("monthly_revenue", "revenue")
+    )
+    gross_profit: NonNegativeDecimal | None = Field(
+        default=None,
+        validation_alias=AliasChoices("gross_profit", "monthly_gross_profit"),
+    )
+    cost_of_goods_sold: NonNegativeDecimal = Field(
+        default=0,
+        validation_alias=AliasChoices("cost_of_goods_sold", "cogs"),
+    )
+    monthly_fixed_costs: NonNegativeDecimal = Field(
+        validation_alias=AliasChoices(
+            "monthly_fixed_costs",
+            "fixed_monthly_costs",
+            "fixed_costs",
+        )
+    )
+    annual_operating_cash_flow: SignedDecimal = Field(
+        validation_alias=AliasChoices(
+            "annual_operating_cash_flow",
+            "operating_cash_flow",
+            "annual_cash_flow",
+        )
+    )
+    annual_debt_service: NonNegativeDecimal = Field(
+        validation_alias=AliasChoices("annual_debt_service", "debt_service")
+    )
+    monthly_payroll: NonNegativeDecimal = Field(
+        validation_alias=AliasChoices("monthly_payroll", "payroll")
+    )
+    monthly_rent: NonNegativeDecimal = Field(validation_alias=AliasChoices("monthly_rent", "rent"))
+    break_even_revenue: NonNegativeDecimal | None = Field(
+        default=None,
+        validation_alias=AliasChoices("break_even_revenue", "break_even"),
+    )
+
+
 class ExplanationResponse(BaseModel):
     formula: str
     inputs: dict[str, str]
+
+
+class CalculationExplanationInput(StrictInput):
+    formula: str = Field(min_length=1, max_length=2000)
+    inputs: dict[str, str] = Field(max_length=32)
+    locale: Literal["uz", "ru", "en"]
 
 
 class LoanPaymentResponse(BaseModel):
@@ -358,6 +409,107 @@ class RevenueProjectionResponse(BaseModel):
     explanation: ExplanationResponse
 
 
+<<<<<<< HEAD
+=======
+class HealthMetricResponse(BaseModel):
+    key: str
+    value: str
+    unit: str
+    score: str
+    status: str
+    benchmark_low: str | None
+    benchmark_high: str | None
+    verified: bool
+
+
+class HealthCheckResultResponse(BaseModel):
+    sector_id: str
+    overall_score: str
+    status: str
+    liquidity_runway_months: str
+    gross_margin_percent: str
+    break_even_buffer_percent: str
+    dscr: str
+    payroll_ratio_percent: str
+    rent_ratio_percent: str
+    metrics: list[HealthMetricResponse]
+    benchmark_source: str
+    benchmark_verified: bool
+
+
+class HealthCheckResponse(BaseModel):
+    calculation_type: Literal["health-check"]
+    result: HealthCheckResultResponse
+    explanation: ExplanationResponse
+    ai_explanation: str
+
+
+class PricingMarginInput(StrictInput):
+    selling_price: NonNegativeDecimal = Field(
+        validation_alias=AliasChoices("selling_price", "price", "current_price")
+    )
+    variable_cost_per_unit: NonNegativeDecimal = Field(
+        validation_alias=AliasChoices(
+            "variable_cost_per_unit",
+            "variable_cost",
+            "unit_cost",
+        )
+    )
+    fixed_costs: NonNegativeDecimal = Field(default=0)
+    units: NonNegativeDecimal = Field(
+        default=0,
+        validation_alias=AliasChoices("units", "units_sold", "expected_units"),
+    )
+    proposed_price: NonNegativeDecimal | None = Field(default=None)
+    target_profit: SignedDecimal = Field(default=0)
+
+
+class ProductMarginResultResponse(BaseModel):
+    selling_price: str
+    variable_cost_per_unit: str
+    contribution_margin: str
+    margin_percent: str
+    markup_percent: str
+
+
+class PriceChangeWhatIfResultResponse(BaseModel):
+    current_price: str
+    proposed_price: str
+    variable_cost_per_unit: str
+    fixed_costs: str
+    units: str
+    current_profit: str
+    proposed_profit: str
+    profit_change: str
+
+
+class BreakEvenVolumeResultResponse(BaseModel):
+    break_even_units: str
+    break_even_revenue: str
+    contribution_margin_per_unit: str
+
+
+class MinimumViablePriceResultResponse(BaseModel):
+    minimum_viable_price: str
+    variable_cost_per_unit: str
+    fixed_cost_per_unit: str
+    target_profit_per_unit: str
+
+
+class PricingMarginResultResponse(BaseModel):
+    product_margin: ProductMarginResultResponse
+    price_change: PriceChangeWhatIfResultResponse
+    break_even_volume: BreakEvenVolumeResultResponse
+    minimum_viable_price: MinimumViablePriceResultResponse
+
+
+class PricingMarginResponse(BaseModel):
+    calculation_type: Literal["pricing-margin"]
+    result: PricingMarginResultResponse
+    explanation: ExplanationResponse
+
+
+>>>>>>> loop/work
 CalculationResponse: TypeAlias = Annotated[
     AnnuityResponse
     | DifferentialResponse
@@ -370,6 +522,12 @@ CalculationResponse: TypeAlias = Annotated[
     | ReverseRevenueResponse
     | StartupCostResponse
     | LoanAffordabilityResponse
+<<<<<<< HEAD
     | RevenueProjectionResponse,
+=======
+    | RevenueProjectionResponse
+    | HealthCheckResponse
+    | PricingMarginResponse,
+>>>>>>> loop/work
     Field(discriminator="calculation_type"),
 ]

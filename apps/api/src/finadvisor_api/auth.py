@@ -10,6 +10,8 @@ from typing import Annotated, Literal
 import httpx
 import jwt
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import PyJWTError
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, ValidationError
@@ -19,12 +21,18 @@ from sqlalchemy.orm import Session
 
 from finadvisor_api.config import get_settings
 from finadvisor_api.database import get_db
+from finadvisor_api.demo_account import DEMO_ACCOUNT_EMAIL
 from finadvisor_api.email_sender import (
     EmailDeliveryError,
     ensure_auth_email_delivery_configured,
     send_auth_email,
+<<<<<<< HEAD
+=======
+    send_welcome_email,
+>>>>>>> loop/work
 )
 from finadvisor_api.models import EmailToken, OAuthAccount, RefreshToken, User
+from finadvisor_api.personal_data import build_account_export
 from finadvisor_api.schemas import (
     ChangePasswordRequest,
     EmailRequest,
@@ -102,6 +110,10 @@ class LoginAttemptLimiter:
 
 
 login_attempt_limiter = LoginAttemptLimiter()
+<<<<<<< HEAD
+=======
+DEMO_ACCESS_TOKEN_LIFETIME_SECONDS = 4 * 60 * 60
+>>>>>>> loop/work
 
 
 class OAuthIdentity(BaseModel):
@@ -440,7 +452,40 @@ def login(
         )
 
     login_attempt_limiter.clear_account(email)
+<<<<<<< HEAD
+=======
+    request.state.login_actor_id = user.id
+>>>>>>> loop/work
     return _issue_response(user, db)
+
+
+@router.post("/demo", response_model=TokenResponse)
+def demo_login(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+) -> TokenResponse:
+    user = db.scalar(
+        select(User).where(
+            User.email == DEMO_ACCOUNT_EMAIL,
+            User.is_demo.is_(True),
+            User.is_suspended.is_(False),
+        )
+    )
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="auth.demo_unavailable",
+        )
+    request.state.login_actor_id = user.id
+    return TokenResponse(
+        access_token=create_access_token(
+            user.id,
+            expires_in_seconds=DEMO_ACCESS_TOKEN_LIFETIME_SECONDS,
+        ),
+        refresh_token=None,
+        expires_in=DEMO_ACCESS_TOKEN_LIFETIME_SECONDS,
+        user=UserResponse.model_validate(user),
+    )
 
 
 @router.post("/refresh", response_model=TokenResponse)
@@ -569,6 +614,13 @@ def verify_email(
         )
     user.email_verified = True
     db.commit()
+<<<<<<< HEAD
+=======
+    try:
+        send_welcome_email(user.email, user.locale, user.name)
+    except EmailDeliveryError:
+        pass
+>>>>>>> loop/work
     return {"message": "auth.email_verified"}
 
 
@@ -616,32 +668,80 @@ def reset_password(
 
 
 def get_current_user(
+    request: Request,
     credentials: Annotated[
         HTTPAuthorizationCredentials | None, Depends(bearer_scheme)
     ],
     db: Annotated[Session, Depends(get_db)],
 ) -> User:
+<<<<<<< HEAD
     user = _get_current_user(credentials, db)
+=======
+    user = _get_current_user(credentials, db, request)
+>>>>>>> loop/work
     if user.needs_role:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="auth.role_selection_required",
         )
+<<<<<<< HEAD
+=======
+    if user.is_suspended:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="auth.account_suspended")
+    request.state.audit_actor_id = user.id
+>>>>>>> loop/work
     return user
 
 
 def get_current_user_allow_pending_role(
+<<<<<<< HEAD
+=======
+    request: Request,
+>>>>>>> loop/work
     credentials: Annotated[
         HTTPAuthorizationCredentials | None, Depends(bearer_scheme)
     ],
     db: Annotated[Session, Depends(get_db)],
 ) -> User:
+<<<<<<< HEAD
     return _get_current_user(credentials, db)
+=======
+    user = _get_current_user(credentials, db, request)
+    request.state.audit_actor_id = user.id
+    return user
+
+
+def _enforce_demo_read_only(user: User, request: Request) -> None:
+    if user.is_demo and request.method not in {"GET", "HEAD"}:
+        path = request.url.path
+        demo_safe_post = (
+            request.method == "POST"
+            and (
+                path.startswith("/calc/")
+                or path in {
+                    "/chat/stream",
+                    "/plans",
+                    "/plans/analyze",
+                    "/plans/generate-and-save/stream",
+                }
+            )
+        )
+        if demo_safe_post:
+            return
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="auth.demo_read_only",
+        )
+>>>>>>> loop/work
 
 
 def _get_current_user(
     credentials: HTTPAuthorizationCredentials | None,
     db: Session,
+<<<<<<< HEAD
+=======
+    request: Request,
+>>>>>>> loop/work
 ) -> User:
     # If no credentials were provided, respond with 401 regardless of server JWT secret
     # configuration so unauthenticated requests get the expected Unauthorized response.
@@ -676,6 +776,9 @@ def _get_current_user(
             detail="auth.user_not_found",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    if user.is_suspended:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="auth.account_suspended")
+    _enforce_demo_read_only(user, request)
     return user
 
 
@@ -735,6 +838,23 @@ def get_my_connected_accounts(
     ]
 
 
+<<<<<<< HEAD
+=======
+@router.get("/me/export")
+def export_my_data(
+    user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> JSONResponse:
+    return JSONResponse(
+        content=jsonable_encoder(build_account_export(db, user)),
+        headers={
+            "Cache-Control": "no-store",
+            "Content-Disposition": 'attachment; filename="finadvisor-data-export.json"',
+        },
+    )
+
+
+>>>>>>> loop/work
 @router.post("/me/password", status_code=status.HTTP_204_NO_CONTENT)
 def change_my_password(
     payload: ChangePasswordRequest,
@@ -773,3 +893,18 @@ def request_account_deletion(
         db.commit()
         db.refresh(user)
     return user
+<<<<<<< HEAD
+=======
+
+
+@router.post("/me/deletion-request/cancel", response_model=UserResponse)
+def cancel_account_deletion(
+    user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> User:
+    if user.deletion_requested_at is not None:
+        user.deletion_requested_at = None
+        db.commit()
+        db.refresh(user)
+    return user
+>>>>>>> loop/work

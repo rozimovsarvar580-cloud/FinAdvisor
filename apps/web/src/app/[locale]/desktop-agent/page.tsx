@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,8 @@ import { Card } from "@/components/ui/card";
 import {
   detectDesktopPlatform,
   getDesktopDownloadLinks,
-  type DesktopDownload
+  type DesktopDownload,
+  type DesktopPlatform
 } from "@/lib/desktop-agent";
 
 function DownloadButton({ item }: { item: DesktopDownload }) {
@@ -23,9 +24,13 @@ function DownloadButton({ item }: { item: DesktopDownload }) {
 
 export default function DesktopAgentPage() {
   const t = useTranslations("desktopAgent");
-  const platform = useMemo(() => detectDesktopPlatform(), []);
+  const [platform, setPlatform] = useState<DesktopPlatform>("unknown");
   const downloads = useMemo(() => getDesktopDownloadLinks(platform), [platform]);
   const preferred = downloads[0];
+
+  useEffect(() => {
+    setPlatform(detectDesktopPlatform());
+  }, []);
 
   return (
     <section className="mx-auto flex max-w-5xl flex-col gap-8 py-12">
@@ -52,6 +57,30 @@ export default function DesktopAgentPage() {
           ))}
         </div>
       </Card>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card className="p-6">
+          <h2 className="text-xl font-semibold">{t("requirementsTitle")}</h2>
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-muted-foreground">
+            <li>{t("requirements.os")}</li>
+            <li>{t("requirements.architecture")}</li>
+            <li>{t("requirements.connection")}</li>
+          </ul>
+        </Card>
+        <Card className="p-6">
+          <h2 className="text-xl font-semibold">{t("installTitle")}</h2>
+          <ol className="mt-4 list-decimal space-y-2 pl-5 text-muted-foreground">
+            <li>{t("installSteps.download")}</li>
+            <li>{t("installSteps.open")}</li>
+            <li>{t("installSteps.signIn")}</li>
+          </ol>
+        </Card>
+      </div>
+
+      <aside className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-foreground" role="note">
+        <h2 className="font-semibold">{t("unsignedTitle")}</h2>
+        <p className="mt-1 text-muted-foreground">{t("unsignedNotice")}</p>
+      </aside>
     </section>
   );
 }

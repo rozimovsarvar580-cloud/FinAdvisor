@@ -1,7 +1,15 @@
+<<<<<<< HEAD
 source: specs/DECISIONS.md#D2
 marker: TODO(DECISION D2)
 tiers:
   free:
+=======
+source: specs/DECISIONS.md#D2,D16
+marker: TODO(DECISION D2); TODO(DECISION D16)
+tiers:
+  free:
+    businesses: 1
+>>>>>>> loop/work
     saved_plans: 1
     ai_requests_per_day: 10
     plan_analysis_uploads_per_day: 0
@@ -12,7 +20,15 @@ tiers:
     agent_synergy: false
     team_seats: 1
     marketplace_listings: 0
+<<<<<<< HEAD
   pro:
+=======
+    advisor_reports: 2
+    market_research_briefs: 0
+    feedback_items_analyzed_per_month: 0
+  pro:
+    businesses: 3
+>>>>>>> loop/work
     saved_plans: 10
     ai_requests_per_day: 100
     plan_analysis_uploads_per_day: 10
@@ -22,7 +38,15 @@ tiers:
     agent_synergy: false
     team_seats: 1
     marketplace_listings: 1
+<<<<<<< HEAD
   business:
+=======
+    advisor_reports: 10
+    market_research_briefs: 3
+    feedback_items_analyzed_per_month: 500
+  business:
+    businesses: 10
+>>>>>>> loop/work
     saved_plans: 50
     ai_requests_per_day: 300
     plan_analysis_uploads_per_day: 30
@@ -32,3 +56,9 @@ tiers:
     agent_synergy: true
     team_seats: 3
     marketplace_listings: 5
+<<<<<<< HEAD
+=======
+    advisor_reports: 30
+    market_research_briefs: 10
+    feedback_items_analyzed_per_month: 5000
+>>>>>>> loop/work

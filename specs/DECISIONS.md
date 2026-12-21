@@ -55,8 +55,9 @@ Free (data kept). Marker: `TODO(DECISION D6)`.
 No trial; the Free plan is the trial. Marker: `TODO(DECISION D7)`.
 
 ## D8 AI provider
-OpenAI, model configurable in `apps/api/ai.config.json`; default `gpt-4o-mini`. The provider sits behind the
-`AIProvider` interface so it can be swapped.
+Gemini, model configurable in `apps/api/ai.config.json`; default `gemini-3.5-flash-lite`. The provider sits behind
+the `AIProvider` interface. The legacy OpenAI implementation remains available for compatibility, but
+new deployments should configure Gemini and not use ChatGPT.
 
 ## D9 Languages
 Locales: uz (Latin script, default), ru, en. Formal register in uz and ru.
@@ -96,3 +97,15 @@ through Tailwind; no hex literals in components.
 ## D15 Paid plan changes
 Changes to an active paid plan take effect at the next renewal. Keep the current plan and access in place
 until the provider confirms the scheduled change; do not calculate or charge proration in the application.
+<<<<<<< HEAD
+=======
+
+## D16 Account deletion grace period
+Default: a deletion request is purged after 30 days; account owners may cancel the request during that
+period. This is an operational placeholder, not a verified legal retention period. Marker:
+`TODO(DECISION D16)`.
+
+## D18 Business limits
+Default: Free users may create 1 business, Pro users 3, and Business users 10. These are placeholders
+pending product-owner approval. Marker: `TODO(DECISION D18)`.
+>>>>>>> loop/work

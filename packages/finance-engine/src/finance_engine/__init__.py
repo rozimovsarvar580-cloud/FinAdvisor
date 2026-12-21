@@ -12,6 +12,37 @@ from .admin_metrics import (
     sum_minor_units,
 )
 from .capex import CapexInput, CapexItem, CapexResult, calculate_capex
+from .cashflow_forecast import (
+    BudgetVsActualInput,
+    BudgetVsActualResult,
+    CashFlowForecastInput,
+    CashFlowForecastResult,
+    CashFlowScenario,
+    CashFlowWeek,
+    calculate_13_week_cashflow_forecast,
+    calculate_budget_vs_actual,
+    calculate_cashflow_forecast,
+)
+from .financial_advice import (
+    FinancialAdviceAction,
+    FinancialManagementAdviceInput,
+    FinancialManagementAdviceResult,
+    calculate_financial_management_advice,
+    load_tax_calendar,
+)
+from .health_check import (
+    HealthCheckInput,
+    HealthCheckResult,
+    HealthMetric,
+    calculate_health_check,
+    load_health_benchmarks,
+)
+from .marketing_budget import (
+    MarketingBudgetSplit,
+    MarketingChannelAllocation,
+    MarketingChannelInput,
+    calculate_marketing_budget_split,
+)
 from .metrics import (
     BreakEvenInput,
     BreakEvenResult,
@@ -20,10 +51,45 @@ from .metrics import (
     calculate_break_even,
     calculate_payback,
 )
+<<<<<<< HEAD
 from .money import (
     decimal_amount_to_string,
     decimal_to_minor_units,
     usd_price_to_minor_units,
+=======
+from .money import decimal_to_minor_units, usd_price_to_minor_units
+from .multi_sector_model import (
+    BreakEvenAnalysis,
+    CapacityUtilizationRevenue,
+    CapitalExpense,
+    CostOfGoods,
+    HeadcountCost,
+    HourlyServiceRevenue,
+    LoanRequest,
+    MonthlyCashFlow,
+    MonthlyProfitAndLoss,
+    MultiSectorModelInput,
+    MultiSectorModelResult,
+    OperatingExpense,
+    ProjectBasedRevenue,
+    RecurringRevenue,
+    UnitSalesRevenue,
+    calculate_multi_sector_model,
+)
+from .pricing_margin import (
+    BreakEvenVolumeInput,
+    BreakEvenVolumeResult,
+    MinimumViablePriceInput,
+    MinimumViablePriceResult,
+    PriceChangeWhatIfInput,
+    PriceChangeWhatIfResult,
+    ProductMarginInput,
+    ProductMarginResult,
+    calculate_break_even_volume,
+    calculate_minimum_viable_price,
+    calculate_price_change_what_if,
+    calculate_product_margin,
+>>>>>>> loop/work
 )
 from .projections import (
     PeriodProjection,
@@ -38,6 +104,14 @@ from .revenue_profit import (
     RevenueStream,
     calculate_revenue_profit,
 )
+<<<<<<< HEAD
+=======
+from .sectors import (
+    REQUIRED_SECTOR_IDS,
+    SectorDefinition,
+    load_sectors,
+)
+>>>>>>> loop/work
 from .startup_cost import (
     STARTUP_COST_CATEGORIES,
     StartupCostCategory,
@@ -106,41 +180,114 @@ def calculate_progressive_commission(annual_revenue: Decimal) -> CommissionResul
 
 
 __all__ = [
+<<<<<<< HEAD
     "STARTUP_COST_CATEGORIES",
+=======
+    "REQUIRED_SECTOR_IDS",
+    "STARTUP_COST_CATEGORIES",
+    "BreakEvenAnalysis",
+>>>>>>> loop/work
     "BreakEvenInput",
     "BreakEvenResult",
+    "BreakEvenVolumeInput",
+    "BreakEvenVolumeResult",
+    "BudgetVsActualInput",
+    "BudgetVsActualResult",
+    "CapacityUtilizationRevenue",
     "CapexInput",
     "CapexItem",
     "CapexResult",
+    "CapitalExpense",
+    "CashFlowForecastInput",
+    "CashFlowForecastResult",
+    "CashFlowScenario",
+    "CashFlowWeek",
     "CommissionBand",
     "CommissionResult",
     "CommissionTier",
+    "CostOfGoods",
+    "FinancialAdviceAction",
+    "FinancialManagementAdviceInput",
+    "FinancialManagementAdviceResult",
+    "HeadcountCost",
+    "HealthCheckInput",
+    "HealthCheckResult",
+    "HealthMetric",
+    "HourlyServiceRevenue",
+    "LoanRequest",
+    "MarketingBudgetSplit",
+    "MarketingChannelAllocation",
+    "MarketingChannelInput",
+    "MinimumViablePriceInput",
+    "MinimumViablePriceResult",
+    "MonthlyCashFlow",
+    "MonthlyProfitAndLoss",
+    "MultiSectorModelInput",
+    "MultiSectorModelResult",
+    "OperatingExpense",
     "PaybackInput",
     "PaybackResult",
     "PeriodProjection",
+<<<<<<< HEAD
     "RecurringRevenueMinor",
+=======
+    "PriceChangeWhatIfInput",
+    "PriceChangeWhatIfResult",
+    "ProductMarginInput",
+    "ProductMarginResult",
+    "ProjectBasedRevenue",
+    "RecurringRevenue",
+>>>>>>> loop/work
     "RevenueProfitInput",
     "RevenueProfitResult",
     "RevenueProjectionInput",
     "RevenueProjectionResult",
     "RevenueStream",
+<<<<<<< HEAD
+=======
+    "SectorDefinition",
+>>>>>>> loop/work
     "SensitivityScenario",
     "StartupCostCategory",
     "StartupCostEstimate",
     "StartupCostItem",
     "StartupCostLine",
+<<<<<<< HEAD
     "calculate_break_even",
     "calculate_cancellation_rate_percent",
+=======
+    "UnitSalesRevenue",
+    "calculate_13_week_cashflow_forecast",
+    "calculate_break_even",
+    "calculate_break_even_volume",
+    "calculate_budget_vs_actual",
+>>>>>>> loop/work
     "calculate_capex",
+    "calculate_cashflow_forecast",
+    "calculate_financial_management_advice",
+    "calculate_health_check",
+    "calculate_marketing_budget_split",
+    "calculate_minimum_viable_price",
+    "calculate_multi_sector_model",
     "calculate_payback",
+    "calculate_price_change_what_if",
+    "calculate_product_margin",
     "calculate_progressive_commission",
     "calculate_revenue_profit",
     "calculate_revenue_projection",
+<<<<<<< HEAD
     "decimal_amount_to_string",
     "decimal_to_minor_units",
     "estimate_startup_cost",
     "normalize_recurring_revenue_minor",
     "sum_decimal_amounts",
     "sum_minor_units",
+=======
+    "decimal_to_minor_units",
+    "estimate_startup_cost",
+    "load_health_benchmarks",
+    "load_sectors",
+    "load_tax_calendar",
+>>>>>>> loop/work
     "usd_price_to_minor_units",
 ]

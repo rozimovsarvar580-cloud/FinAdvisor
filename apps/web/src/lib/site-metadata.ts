@@ -38,7 +38,11 @@ export function buildMetadata({
   const copy = messages[localizedLocale];
   const canonicalUrl = getCanonicalUrl(pathname, localizedLocale);
   const title = `${siteConfig.name} | ${copy.landing.hero.title}`;
+<<<<<<< HEAD
   const description = copy.landing.hero.description;
+=======
+  const description = `${siteConfig.name}: ${copy.landing.hero.description}`;
+>>>>>>> loop/work
   const languages = Object.fromEntries(
     routing.locales.map((item) => {
       const localizedPath = pathname === "/" ? `/${item}` : `/${item}${pathname}`;
@@ -48,6 +52,13 @@ export function buildMetadata({
 
   return {
     metadataBase: new URL(siteConfig.baseUrl),
+    applicationName: siteConfig.name,
+    appleWebApp: {
+      capable: true,
+      title: siteConfig.name,
+      statusBarStyle: "default"
+    },
+    icons: { apple: "/icons/icon-180.png" },
     title,
     description,
     alternates: {
@@ -85,7 +96,85 @@ export function buildProductStructuredData(locale = routing.defaultLocale) {
   };
 }
 
+<<<<<<< HEAD
 export function buildSitemapEntries() {
+=======
+export function buildSectorMetadata(
+  locale: string,
+  sectorId: string,
+  sectorName: string
+): Metadata {
+  const localizedLocale = getLocale(locale);
+  const copy = messages[localizedLocale];
+  const pathname = `/business-plan/${sectorId}`;
+  const canonicalUrl = getCanonicalUrl(pathname, localizedLocale);
+  const title = copy.sectorLanding.metaTitle.replace("{sector}", sectorName);
+  const description = copy.sectorLanding.metaDescription.replace("{sector}", sectorName);
+  const languages = Object.fromEntries(
+    routing.locales.map((item) => [
+      item,
+      new URL(`/${item}${pathname}`, siteConfig.baseUrl).toString()
+    ])
+  );
+
+  return {
+    metadataBase: new URL(siteConfig.baseUrl),
+    title,
+    description,
+    alternates: { canonical: canonicalUrl, languages },
+    openGraph: {
+      title,
+      description,
+      url: canonicalUrl,
+      siteName: siteConfig.name,
+      locale: localizedLocale,
+      type: "website"
+    },
+    twitter: { card: "summary_large_image", title, description }
+  };
+}
+
+export function buildSectorStructuredData(
+  locale: string,
+  sectorId: string,
+  sectorName: string
+) {
+  const localizedLocale = getLocale(locale);
+  const pathname = `/business-plan/${sectorId}`;
+  const url = getCanonicalUrl(pathname, localizedLocale);
+  const description = messages[localizedLocale].sectorLanding.metaDescription.replace(
+    "{sector}",
+    sectorName
+  );
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: sectorName,
+    description,
+    inLanguage: localizedLocale,
+    url,
+    breadcrumb: {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: siteConfig.name,
+          item: getCanonicalUrl("/", localizedLocale)
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: sectorName,
+          item: url
+        }
+      ]
+    }
+  };
+}
+
+export function buildSitemapEntries(sectorIds: readonly string[] = []) {
+>>>>>>> loop/work
   const routes = [
     "/",
     "/about",
@@ -93,10 +182,14 @@ export function buildSitemapEntries() {
     "/desktop-agent",
     "/login",
     "/signup",
-    "/faq"
+    "/faq",
+    "/changelog",
+    "/status",
+    "/investor"
   ];
+  const sectorRoutes = sectorIds.map((sectorId) => `/business-plan/${sectorId}`);
 
-  return routes.flatMap((route) =>
+  return [...routes, ...sectorRoutes].flatMap((route) =>
     routing.locales.map((locale) => {
       const localizedPath = route === "/" ? `/${locale}` : `/${locale}${route}`;
       return {

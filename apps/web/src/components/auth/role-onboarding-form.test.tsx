@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { AbstractIntlMessages } from "use-intl";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   session: {
@@ -39,6 +39,10 @@ function renderForm() {
 }
 
 describe("role onboarding", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 200 })));
     mocks.session.data = {
@@ -48,12 +52,17 @@ describe("role onboarding", () => {
     };
     mocks.update.mockReset();
     mocks.replace.mockReset();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 200 })));
   });
 
   it("offers the three supported roles and persists the selected role", async () => {
     mocks.update.mockResolvedValue({
       needsRole: false,
+<<<<<<< HEAD
       error: undefined
+=======
+      user: { role: "investor" }
+>>>>>>> loop/work
     });
     renderForm();
 

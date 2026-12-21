@@ -1,11 +1,17 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
+import { isProductRoutePath } from "@/lib/product-route";
 
 export function Footer() {
+  const pathname = usePathname();
   const nav = useTranslations("nav");
   const common = useTranslations("common");
   const footer = useTranslations("common.footer");
+  const isProductRoute = isProductRoutePath(pathname);
 
   const groups = [
     {
@@ -19,13 +25,16 @@ export function Footer() {
       title: footer("company"),
       links: [
         { label: nav("about"), href: "/about" },
-        { label: footer("contact"), href: "mailto:hello@finadvisor.uz" }
+        { label: footer("contact"), href: "/contact" }
       ]
     },
     {
       title: footer("resources"),
       links: [
-        { label: footer("help"), href: "mailto:hello@finadvisor.uz" },
+        { label: footer("help"), href: "/faq" },
+        { label: footer("changelog"), href: "/changelog" },
+        { label: footer("statusPage"), href: "/status" },
+        { label: footer("investorBrief"), href: "/investor" },
         { label: footer("terms"), href: "/terms" },
         { label: footer("privacy"), href: "/privacy" },
         { label: footer("refund"), href: "/refund" },
@@ -40,6 +49,44 @@ export function Footer() {
       ]
     }
   ];
+
+  if (isProductRoute) {
+    return (
+      <footer className="border-t border-border/70 bg-gradient-to-r from-background via-card to-background">
+        <div className="mx-auto grid max-w-7xl gap-5 px-page py-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <div className="flex items-start gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary">
+              F
+            </span>
+            <div>
+              <p className="text-sm font-semibold">FinAdvisor</p>
+              <p className="mt-1 max-w-3xl text-xs leading-5 text-muted-foreground">
+                {common("disclaimer")}
+              </p>
+            </div>
+          </div>
+          <nav
+            aria-label={footer("resources")}
+            className="flex flex-wrap gap-x-5 gap-y-2"
+          >
+            {[
+              { href: "/terms", label: footer("terms") },
+              { href: "/privacy", label: footer("privacy") },
+              { href: "/ai-disclaimer", label: footer("aiDisclaimer") }
+            ].map((link) => (
+              <Link
+                className="rounded-sm text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                href={link.href}
+                key={link.href}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </footer>
+    );
+  }
 
   return (
     <footer className="border-t border-border bg-card">

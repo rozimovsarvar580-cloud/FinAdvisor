@@ -74,9 +74,14 @@ def test_chat_stream_includes_retrieved_sources_and_prepared_plan(
 ) -> None:
     captured: dict[str, object] = {}
 
+<<<<<<< HEAD
     def fake_search(db, query: str, top_k: int):
+=======
+    def fake_search(db, query: str, top_k: int, locale: str):
+>>>>>>> loop/work
         assert query == "How should I handle taxes?"
         assert top_k == 5
+        assert locale == "en"
         return [
             KnowledgeResult(
                 "sample", "https://example.test/rule", "Reference excerpt.", 0.8
@@ -91,12 +96,25 @@ def test_chat_stream_includes_retrieved_sources_and_prepared_plan(
 
     monkeypatch.setattr(chat, "search_knowledge", fake_search)
     monkeypatch.setattr(chat, "stream", fake_stream)
+    business_response = client.post(
+        "/businesses",
+        json={
+            "name": "Chat bakery",
+            "sector_id": "retail_shop",
+            "location": "Tashkent",
+        },
+    )
+    assert business_response.status_code == 201
 
     response = client.post(
         "/chat/stream",
         json={
             "locale": "en",
             "message": "How should I handle taxes?",
+<<<<<<< HEAD
+=======
+            "business_id": business_response.json()["id"],
+>>>>>>> loop/work
             "plan_calculations": {
                 "monthly_revenue": "1000",
                 "monthly_payroll": "100",
@@ -150,6 +168,7 @@ def test_chat_stream_includes_retrieved_sources_and_prepared_plan(
     assert messages[0].content == "How should I handle taxes?"
     assert messages[1].content == "Answer stream"
     assert conversation.owner_id == chat_database[1].id
+<<<<<<< HEAD
 
 
 def test_chat_reuses_owner_history_and_exposes_saved_conversation(
@@ -208,10 +227,108 @@ def test_chat_stream_surfaces_ai_errors_as_sse_event(
     monkeypatch: pytest.MonkeyPatch,
     chat_database,
 ) -> None:
+=======
+    assert conversation.business_id == business_response.json()["id"]
+
+
+def test_plan_builder_mode_uses_the_plan_builder_prompt(
+    monkeypatch: pytest.MonkeyPatch,
+    chat_database,
+) -> None:
+    captured: dict[str, object] = {}
+
+>>>>>>> loop/work
     monkeypatch.setattr(
         chat,
         "search_knowledge",
-        lambda db, query, top_k: [],
+        lambda db, query, top_k, locale: [],
+    )
+
+    async def fake_stream(prompt: str, context: dict[str, object]):
+        captured["prompt"] = prompt
+        captured["context"] = context
+        yield "Plan draft."
+
+    monkeypatch.setattr(chat, "stream", fake_stream)
+
+    response = client.post(
+        "/chat/stream",
+        json={
+            "locale": "en",
+            "message": "I want to open a neighborhood bakery.",
+            "mode": "plan_builder",
+        },
+    )
+
+    assert response.status_code == 200
+    assert "Plan draft." in response.text
+    assert "Act as a practical business-plan builder" in captured["prompt"]
+    assert "Never calculate the result yourself" in captured["prompt"]
+    assert captured["context"]["question"] == (
+        "I want to open a neighborhood bakery."
+    )
+
+
+def test_chat_reuses_owner_history_and_exposes_saved_conversation(
+    monkeypatch: pytest.MonkeyPatch,
+    chat_database,
+) -> None:
+    contexts: list[dict[str, object]] = []
+
+    monkeypatch.setattr(
+        chat,
+        "search_knowledge",
+        lambda db, query, top_k, locale: [],
+    )
+
+    async def fake_stream(prompt: str, context: dict[str, object]):
+        contexts.append(context)
+        yield "Grounded answer."
+
+    monkeypatch.setattr(chat, "stream", fake_stream)
+    first = client.post(
+        "/chat/stream",
+        json={"locale": "en", "message": "What is my project?"},
+    )
+    conversation_id = first.headers["x-conversation-id"]
+    second = client.post(
+        "/chat/stream",
+        json={
+            "locale": "en",
+            "message": "What marketing should I use?",
+            "conversation_id": conversation_id,
+        },
+    )
+    assert second.status_code == 200, second.text
+    assert contexts[1]["intent"] == "marketing"
+    assert contexts[1]["conversation_history"] == [
+        {"role": "user", "content": "What is my project?"},
+        {"role": "assistant", "content": "Grounded answer."},
+    ]
+
+    history = client.get(f"/chat/conversations/{conversation_id}")
+    listings = client.get("/chat/conversations")
+
+    assert history.status_code == 200
+    assert [message["role"] for message in history.json()["messages"]] == [
+        "user",
+        "assistant",
+        "user",
+        "assistant",
+    ]
+    assert history.json()["id"] == conversation_id
+    assert listings.status_code == 200
+    assert [item["id"] for item in listings.json()] == [conversation_id]
+
+
+def test_chat_stream_surfaces_ai_errors_as_sse_event(
+    monkeypatch: pytest.MonkeyPatch,
+    chat_database,
+) -> None:
+    monkeypatch.setattr(
+        chat,
+        "search_knowledge",
+        lambda db, query, top_k, locale: [],
     )
 
     async def unavailable(prompt: str, context: dict[str, object]):
@@ -230,11 +347,52 @@ def test_chat_stream_surfaces_ai_errors_as_sse_event(
     assert "chat.ai_unavailable" in response.text
 
 
+<<<<<<< HEAD
+=======
+def test_demo_chat_stream_does_not_persist_conversation(
+    monkeypatch: pytest.MonkeyPatch,
+    chat_database,
+) -> None:
+    session_factory, user = chat_database
+    user.is_demo = True
+    monkeypatch.setattr(
+        chat,
+        "search_knowledge",
+        lambda db, query, top_k, locale: [],
+    )
+
+    async def fake_stream(prompt: str, context: dict[str, object]):
+        assert context["conversation_history"] == []
+        yield "Demo answer."
+
+    monkeypatch.setattr(chat, "stream", fake_stream)
+
+    response = client.post(
+        "/chat/stream",
+        json={"locale": "en", "message": "How do I plan?"},
+    )
+
+    assert response.status_code == 200
+    assert "Demo answer." in response.text
+    with session_factory() as db:
+        assert db.scalar(select(ChatConversation)) is None
+        assert db.scalar(select(ChatMessage)) is None
+
+
+>>>>>>> loop/work
 def test_chat_conversation_history_is_owner_scoped(
     monkeypatch: pytest.MonkeyPatch,
     chat_database,
 ) -> None:
+<<<<<<< HEAD
     monkeypatch.setattr(chat, "search_knowledge", lambda db, query, top_k: [])
+=======
+    monkeypatch.setattr(
+        chat,
+        "search_knowledge",
+        lambda db, query, top_k, locale: [],
+    )
+>>>>>>> loop/work
 
     async def fake_stream(prompt: str, context: dict[str, object]):
         yield "Answer."

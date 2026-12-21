@@ -9,13 +9,504 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "primaryNavigation": "Primary navigation",
-    "mobileNavigation": "Mobile navigation"
+    "mobileNavigation": "Mobile navigation",
+    "productNavigation": "Product navigation",
+    "tools": "Tools",
+    "toolsNavigation": "Tools navigation",
+    "appHome": "Workspace",
+    "account": "Account",
+    "accountNavigation": "Account navigation",
+    "profile": "Profile settings",
+    "billing": "Billing",
+    "signOut": "Sign out",
+    "signOutFailed": "Could not sign out. Please try again."
+  },
+  "sectorLanding": {
+    "eyebrow": "Business planning guide",
+    "metaTitle": "Business plan for {sector} | FinAdvisor",
+    "metaDescription": "Prepare a business plan for {sector} using your own assumptions and finance-engine calculations. No market averages are assumed.",
+    "title": "Plan a {sector} business with clear assumptions",
+    "description": "Organize the information needed for a {sector} business plan. Enter your own costs, capacity, and revenue assumptions for finance-engine calculations.",
+    "exampleTitle": "Example inputs to prepare",
+    "exampleDescription": "The values below are fictional practice examples, not market averages, forecasts, or recommendations. Replace them with figures you can support for your own business.",
+    "exampleTag": "Illustrative example",
+    "sampleValues": {
+      "capacityUnits": "40 units",
+      "turnsOrOccupancy": "2 per day",
+      "operatingDaysPerMonth": "26 days",
+      "utilizationPercent": "70%",
+      "averageTicket": "UZS 45,000",
+      "unitsPerMonth": "120 units",
+      "pricePerUnit": "UZS 50,000",
+      "staffHoursPerMonth": "160 hours",
+      "hourlyRate": "UZS 100,000",
+      "startingSubscribers": "80 subscribers",
+      "averageRevenuePerUser": "UZS 90,000",
+      "monthlyChurnPercent": "5%",
+      "projectOpportunities": "4 per month",
+      "averageProjectValue": "UZS 2,000,000",
+      "conversionPercent": "25%"
+    },
+    "startPlan": "Start a plan for this business",
+    "backToHome": "Back to FinAdvisor"
+  },
+  "teamInvites": {
+    "title": "Accountant team",
+    "subtitle": "Invite accountants to work with your business records.",
+    "emailLabel": "Accountant email",
+    "invite": "Send invitation",
+    "inviting": "Sending invitation...",
+    "listTitle": "Invitations and members",
+    "noInvitations": "No invitations yet.",
+    "seatCount": "{used} of {limit} seats used",
+    "pending": "Pending",
+    "accepted": "Accepted",
+    "revoked": "Revoked",
+    "expired": "Expired",
+    "revoke": "Revoke access",
+    "revoking": "Revoking...",
+    "invitationSent": "Invitation sent by email.",
+    "loadFailed": "Could not load team details. Try again.",
+    "actionFailed": "The request could not be completed. Try again.",
+    "acceptTitle": "Join a business team",
+    "acceptDescription": "Sign in with the invited accountant email to accept this invitation.",
+    "accept": "Accept invitation",
+    "accepting": "Accepting invitation...",
+    "acceptedNotice": "You joined the business team.",
+    "loginRequired": "Sign in to the invited accountant account to continue.",
+    "login": "Sign in",
+    "signup": "Create an accountant account",
+    "wrongRole": "This invitation can only be accepted by an accountant account.",
+    "missingToken": "The invitation link is incomplete.",
+    "acceptFailed": "The invitation could not be accepted. It may have expired or been revoked.",
+    "acceptNotSignedIn": "Sign in or create an accountant account to accept this invitation.",
+    "ownerOnly": "Only business owners can manage accountant invitations.",
+    "loading": "Loading..."
+  },
+  "weeklyDigest": {
+    "settingsTitle": "Weekly business digest",
+    "settingsDescription": "Choose whether to receive the weekly digest through the configured notification channel.",
+    "optInLabel": "Send me a weekly business digest",
+    "save": "Save digest preference",
+    "saving": "Saving...",
+    "settingsSaved": "Digest preference saved.",
+    "settingsFailed": "Could not update your notification settings. Please try again.",
+    "loading": "Loading notification settings...",
+    "providerLabel": "Delivery channel: {channel}",
+    "provider": {
+      "email": "Email",
+      "telegram": "Telegram",
+      "disabled": "Disabled"
+    },
+    "telegramTitle": "Telegram",
+    "telegramDescription": "Link your private Telegram chat to receive the weekly digest and account alerts when Telegram is the configured channel.",
+    "telegramConnected": "Your Telegram chat is linked.",
+    "telegramUnavailable": "Telegram linking is not configured right now.",
+    "telegramOpenLink": "Open Telegram to finish linking",
+    "telegramLink": "Link Telegram",
+    "telegramUnlink": "Unlink Telegram",
+    "telegramRefresh": "Refresh connection status",
+    "telegramWorking": "Updating...",
+    "unsubscribeTitle": "Weekly digest email preference",
+    "unsubscribeSuccess": "You have been unsubscribed from weekly digest emails.",
+    "unsubscribeError": "This unsubscribe link is invalid or could not be processed."
+  },
+  "marketingAdvisor": {
+    "channelAssumptions": "Channel CAC and conversion rates are assumptions supplied by you.",
+    "budgetMethod": "Budget shares are weighted by your conversion rate divided by CAC. These are assumption-based allocations, not forecasts of results."
+  },
+  "customerSurvey": {
+    "privacyNotice": "Your response is not linked to an account. Network address may be processed temporarily to limit spam and is not stored with your response. Do not include names or sensitive personal information."
+  },
+  "feedbackAnalysis": {
+    "themes": {
+      "food_quality": "Food quality",
+      "service": "Service",
+      "price_value": "Price and value",
+      "menu_variety": "Menu variety",
+      "wait_time": "Wait time",
+      "cleanliness": "Cleanliness",
+      "ambience": "Ambience",
+      "location_access": "Location and access",
+      "ordering_delivery": "Ordering and delivery",
+      "portion_size": "Portion size",
+      "consistency": "Consistency",
+      "other": "Other"
+    },
+    "sentiments": {
+      "positive": "Positive",
+      "neutral": "Neutral",
+      "negative": "Negative",
+      "mixed": "Mixed"
+    },
+    "requestTypes": {
+      "product": "Product",
+      "service": "Service",
+      "price": "Price",
+      "convenience": "Convenience",
+      "accessibility": "Accessibility",
+      "other": "Other",
+      "none": "No request"
+    }
+  },
+  "feedbackAdvice": {
+    "hypothesis": "Hypothesis to test",
+    "categories": {
+      "product": "Product",
+      "service": "Service",
+      "pricing": "Pricing",
+      "marketing": "Marketing"
+    }
+  },
+  "growthPlan": {
+    "aiPlanIsHypothesis": "This plan is a set of hypotheses and actions to review, not a promise of results.",
+    "datesCalculatedFromStartDate": "Action due dates are calculated from the start date you supplied.",
+    "modes": {
+      "start_business": "Start a business",
+      "grow_business": "Grow my business"
+    },
+    "phases": {
+      "validation": "Validation",
+      "launch": "Launch",
+      "growth": "Growth"
+    },
+    "actionStatuses": {
+      "not_started": "Not started",
+      "in_progress": "In progress",
+      "blocked": "Blocked",
+      "completed": "Completed"
+    }
+  },
+  "advisorHub": {
+    "eyebrow": "Business advisors",
+    "title": "Advisor hub",
+    "description": "Use guided workflows to review finances, market signals, competitors, customer feedback, and next steps. Reports use your supplied information and show their sources or assumptions.",
+    "navigationLabel": "Advisor tools",
+    "tabs": {
+      "finance": "Finance",
+      "market": "Market",
+      "competitors": "Competitors",
+      "customers": "Customers",
+      "growth": "Growth plan"
+    },
+    "fields": {
+      "sector": "Business type or sector",
+      "location": "City or area",
+      "target_customer": "Target customers",
+      "offer": "Product or service",
+      "business_name": "Business name",
+      "competitors": "Choose competitors you have added",
+      "feedbackFormat": "Feedback format",
+      "feedbackContent": "Paste feedback text or CSV",
+      "growthMode": "Plan type",
+      "startDate": "Plan start date",
+      "businessContext": "What would you like to achieve or validate?",
+      "reviewWeek": "Week starting Monday",
+      "reviewWins": "Wins this week",
+      "reviewBlockers": "Blockers",
+      "nextWeekFocus": "Focus for next week",
+      "reviewMetric": "Metric name",
+      "reviewMetricValue": "Observed value"
+    },
+    "examples": {
+      "finance": "Example: Check cash flow, debt coverage, or the effect of a price change using prepared finance-engine results.",
+      "market": "Example: A local business in Tashkent serving nearby office workers.",
+      "competitors": "Example: Compare your own service notes with selected competitors; sourced claims remain linked to their evidence.",
+      "customers": "Example: Paste scrubbed customer comments, one per line, to identify recurring themes and low-cost experiments.",
+      "growth": "Example: Validate a new lunch offer before preparing a launch, or select growth actions for an operating business."
+    },
+    "formats": {
+      "text": "Pasted text",
+      "csv": "CSV file"
+    },
+    "feedbackPrivacy": "Names and contact details are scrubbed before analysis. Do not paste sensitive personal information.",
+    "importAnalyze": "Import and analyze feedback",
+    "saveFinanceReport": "Save financial advice report",
+    "customerAdvice": "Customer-driven actions",
+    "noCompetitors": "No competitor records are available yet. Add competitors before comparing them.",
+    "generate": "Generate report",
+    "generating": "Working...",
+    "loading": "Loading advisor data...",
+    "availableSources": "{count} saved reports are available as growth-plan sources.",
+    "upgrade": "View plans and limits",
+    "history": {
+      "title": "Report history",
+      "choose": "Choose a saved report",
+      "report": "Saved report",
+      "savedFeedback": "Saved customer feedback imports",
+      "noSavedFeedback": "Choose a saved import or paste new feedback",
+      "feedbackImport": "{count} items · {format}"
+    },
+    "report": {
+      "sources": "Sources",
+      "assumptions": "Assumptions",
+      "noMetadata": "No additional details supplied.",
+      "feedbackSource": "Sanitized customer feedback import {id}",
+      "feedbackHypothesis": "Improvement actions are hypotheses to test with a low-cost pilot.",
+      "exportPdf": "Export PDF",
+      "exportMarkdown": "Export Markdown"
+    },
+    "reportTypes": {
+      "financial_management": "Financial management",
+      "market_brief": "Market brief",
+      "competitor_advice": "Competitor comparison",
+      "growth_plan": "Growth plan"
+    },
+    "growthModes": {
+      "start_business": "Start a business",
+      "grow_business": "Grow my business"
+    },
+    "growthPlan": {
+      "title": "90-day action plan",
+      "dateRange": "{start} through {end}",
+      "actionMeta": "Due {date} · Owner: {role} · Metric: {metric}",
+      "statusFor": "Status for {title}",
+      "weeklyReviews": "Weekly reviews",
+      "addReview": "Add review",
+      "focus": "Next-week focus",
+      "wins": "Wins",
+      "blockers": "Blockers",
+      "metricObservation": "{metric}: {value}",
+      "statuses": {
+        "not_started": "Not started",
+        "in_progress": "In progress",
+        "blocked": "Blocked",
+        "completed": "Completed"
+      }
+    },
+    "errors": {
+      "session": "Sign in again to use advisor tools.",
+      "invalidResponse": "The advisor returned a response that could not be displayed.",
+      "unavailable": "The advisor service is temporarily unavailable. Try again.",
+      "loadFailed": "Could not load advisor reports or competitor records.",
+      "requestFailed": "The request could not be completed. Review the inputs and try again.",
+      "planLimit": "This feature is not available on your current plan or usage limit.",
+      "weeklyReviewMonday": "Choose a Monday for the weekly review.",
+      "reviewOutsidePlan": "The review date must be within the 90-day plan.",
+      "metricObservationIncomplete": "Enter both a metric name and its observed value.",
+      "feedbackRequired": "Paste customer feedback or choose a saved import."
+    },
+    "notices": {
+      "created": "Your report is ready for review.",
+      "updated": "Your changes were saved.",
+      "exported": "Your report download has started."
+    }
+  },
+  "firstRun": {
+    "title": "Your first steps",
+    "description": "Use this checklist and short tour to get started with FinAdvisor.",
+    "checklistTitle": "First-run checklist",
+    "tourTitle": "Product tour",
+    "startTour": "Start the tour",
+    "previous": "Previous",
+    "next": "Next",
+    "finishTour": "Finish tour",
+    "skipTour": "Skip tour",
+    "tourProgress": "Step {current} of {total}",
+    "markComplete": "Mark checklist complete",
+    "reopen": "Reopen your checklist",
+    "storageError": "Your progress could not be saved in this browser.",
+    "goalPromptTitle": "What would you like to do first?",
+    "goalPromptDescription": "Choose a goal to tailor your dashboard and first checklist step. You can change it later.",
+    "saveGoal": "Continue with this goal",
+    "skipGoal": "Skip for now",
+    "changeGoal": "Change goal",
+    "selectedGoal": "Your selected goal",
+    "goals": {
+      "start_business": {
+        "label": "Start a business",
+        "dashboardTitle": "Plan your business launch",
+        "dashboardDescription": "Start with a draft plan and review its assumptions and calculated results.",
+        "checklistTitle": "First steps for starting a business",
+        "checklistDescription": "Your first action is tailored to getting a new business started.",
+        "firstStepTitle": "Draft your first business plan",
+        "firstStepDescription": "Enter your business assumptions and review the calculated results.",
+        "action": "Open the plan builder"
+      },
+      "grow_business": {
+        "label": "Grow my business",
+        "dashboardTitle": "Grow an existing business",
+        "dashboardDescription": "Review your business activity and use recorded information to decide what to improve.",
+        "checklistTitle": "First steps for business growth",
+        "checklistDescription": "Start by reviewing the activity recorded for your business.",
+        "firstStepTitle": "Review daily business activity",
+        "firstStepDescription": "Open daily accounting to review recorded revenue and expenses.",
+        "action": "Open daily accounting"
+      },
+      "get_loan": {
+        "label": "Get a business loan",
+        "dashboardTitle": "Prepare to discuss a business loan",
+        "dashboardDescription": "Estimate affordability with your own inputs. Bank requirements and decisions vary.",
+        "checklistTitle": "First steps for loan preparation",
+        "checklistDescription": "Start with an estimate based on your own loan inputs.",
+        "firstStepTitle": "Estimate loan affordability",
+        "firstStepDescription": "Enter your own figures to estimate affordability. The result is not a bank offer or approval.",
+        "action": "Open the loan calculator"
+      },
+      "invest": {
+        "label": "Invest in a business",
+        "dashboardTitle": "Explore investment opportunities",
+        "dashboardDescription": "Review available projects and the information owners have chosen to share.",
+        "checklistTitle": "First steps for investing",
+        "checklistDescription": "Begin by exploring project listings and their disclosed information.",
+        "firstStepTitle": "Browse published projects",
+        "firstStepDescription": "Review project listings and decide which ones you may want to revisit.",
+        "action": "Browse the marketplace"
+      }
+    },
+    "roles": {
+      "tadbirkor": {
+        "checklist": [
+          {
+            "title": "Draft a business plan",
+            "description": "Enter your business assumptions and review the calculated results.",
+            "action": "Open the plan builder"
+          },
+          {
+            "title": "Record daily activity",
+            "description": "Start keeping daily business revenue and expense records.",
+            "action": "Open daily accounting"
+          },
+          {
+            "title": "Prepare a project listing",
+            "description": "Choose whether to share a saved plan with potential investors.",
+            "action": "Open the investor marketplace"
+          }
+        ],
+        "tour": [
+          {
+            "title": "Build a business plan",
+            "description": "Describe your business and review the financial calculations and assumptions.",
+            "action": "Go to the plan builder"
+          },
+          {
+            "title": "Keep daily records",
+            "description": "Use accounting tools to organize your business records.",
+            "action": "Go to daily accounting"
+          },
+          {
+            "title": "Explore investor listings",
+            "description": "Review the marketplace and decide what project details to share.",
+            "action": "Go to the marketplace"
+          }
+        ]
+      },
+      "buxgalter": {
+        "checklist": [
+          {
+            "title": "Review the accounting workspace",
+            "description": "Open the tools for managing your business records.",
+            "action": "Open accounting"
+          },
+          {
+            "title": "Organize inventory",
+            "description": "Review inventory records and keep item information up to date.",
+            "action": "Open inventory"
+          },
+          {
+            "title": "Record daily activity",
+            "description": "Review daily revenue and expense entries.",
+            "action": "Open daily accounting"
+          }
+        ],
+        "tour": [
+          {
+            "title": "Start in accounting",
+            "description": "The accounting workspace links to daily records, inventory, payroll, and other tools.",
+            "action": "Go to accounting"
+          },
+          {
+            "title": "Review inventory",
+            "description": "Use the inventory page to keep track of recorded items.",
+            "action": "Go to inventory"
+          },
+          {
+            "title": "Review daily records",
+            "description": "Open daily accounting to review the business's recorded activity.",
+            "action": "Go to daily accounting"
+          }
+        ]
+      },
+      "investor": {
+        "checklist": [
+          {
+            "title": "Browse available projects",
+            "description": "Review owner-published listings and their disclosed details.",
+            "action": "Browse the marketplace"
+          },
+          {
+            "title": "Review investor verification",
+            "description": "See the information needed to complete investor verification.",
+            "action": "Open verification"
+          },
+          {
+            "title": "Save a promising listing",
+            "description": "Keep projects you want to revisit in your saved listings.",
+            "action": "Open saved listings"
+          }
+        ],
+        "tour": [
+          {
+            "title": "Browse projects",
+            "description": "Listings are supplied by owners and are not independently verified.",
+            "action": "Go to the marketplace"
+          },
+          {
+            "title": "Check verification",
+            "description": "Review the investor verification steps before contacting a project owner.",
+            "action": "Go to verification"
+          },
+          {
+            "title": "Return to saved projects",
+            "description": "Find the listings you chose to save for later review.",
+            "action": "Go to saved listings"
+          }
+        ]
+      }
+    }
+  },
+  "ownerDashboard": {
+    "title": "Business health",
+    "description": "A view of your latest saved health check and financial advisor report.",
+    "loading": "Loading your business health...",
+    "healthSummary": "Latest business health metrics",
+    "healthScore": "Health score",
+    "cashRunway": "Cash runway",
+    "months": "months",
+    "marginTrend": "Gross margin trend",
+    "marginTrendDescription": "Saved margin results are shown from oldest to newest.",
+    "nextBestAction": "Next best action",
+    "alerts": "Other suggested actions",
+    "noAlerts": "This report has no additional suggested actions.",
+    "noNextAction": "This report does not include a recommended next action.",
+    "openWorkspace": "Open financial workspace",
+    "openReports": "Review advisor reports",
+    "emptyTitle": "Start with a health check",
+    "emptyDescription": "Complete a health check in the financial workspace and save its advisor report to see your score, cash runway, margin history, and next action here.",
+    "retry": "Try again",
+    "lastSaved": "Latest saved report: {date}",
+    "metricToTrack": "Metric to track",
+    "benchmarkEstimate": "Health benchmarks are not verified; treat this score as an estimate.",
+    "disclaimer": "This information is decision support, not financial, tax, or legal advice.",
+    "errors": {
+      "sessionRequired": "Sign in to view this dashboard.",
+      "notAuthorized": "This dashboard is available to business owners.",
+      "loadFailed": "Could not load your saved health reports.",
+      "invalidResponse": "The saved report data could not be read.",
+      "unavailable": "Could not connect to the service. Check your connection and try again."
+    },
+    "priorities": {
+      "urgent": "Urgent",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    }
   },
   "home": {
     "tagline": "Clear financial decisions for your business",
     "socialImage": {
       "title": "Financial plans for growth",
-      "audience": "Restaurants • banks • investors"
+      "audience": "Small businesses • banks • investors"
     }
   },
   "businessPage": {
@@ -31,9 +522,14 @@
     "hero": {
       "badge": "For Uzbekistan's small businesses",
       "title": "Run your business with confidence and clear numbers",
-      "description": "Build a financial plan for your restaurant, understand costs and revenue, and prepare a bank-ready business plan.",
+      "description": "Build a financial plan for your business, understand costs and revenue, and prepare a bank-ready business plan.",
       "primaryCta": "Start your plan",
-      "secondaryCta": "View sample plan",
+      "secondaryCta": "View sample PDF",
+      "demoCta": "Try read-only demo",
+      "demoLoading": "Opening demo...",
+      "demoError": "The demo is unavailable right now. Please try again later.",
+      "demoConnectionFailed": "Could not connect to the demo. Check your connection and try again.",
+      "demoReadOnlyBanner": "Read-only demo: all business information is illustrative sample data, and changes are disabled.",
       "footnote": "Calculations are exact. AI explains them in plain language.",
       "profileSettings": {
         "title": "Profile settings",
@@ -76,7 +572,21 @@
         "deletionRequestSaved": "Your deletion request has been submitted.",
         "deletionRequestExists": "You have already requested account deletion.",
         "requestDeletion": "Request deletion",
+<<<<<<< HEAD
         "requestingDeletion": "Submitting..."
+=======
+        "requestingDeletion": "Submitting...",
+        "deletionGracePeriod": "TODO(DECISION D16): deletion is scheduled after 30 days. You can cancel before then.",
+        "cancelDeletion": "Cancel deletion request",
+        "cancelingDeletion": "Canceling...",
+        "cancelDeletionFailed": "Could not cancel the deletion request. Please try again.",
+        "deletionCancelled": "The deletion request was canceled.",
+        "exportDataTitle": "Export your data",
+        "exportDataDescription": "Download a JSON copy of your account and business data.",
+        "exportDataButton": "Download my data",
+        "exportDataLoading": "Preparing download...",
+        "exportDataFailed": "Could not export your data. Please try again."
+>>>>>>> loop/work
       },
       "dashboard": {
         "ariaLabel": "Illustrative business-planning dashboard",
@@ -90,6 +600,13 @@
       "samplePlan": {
         "title": "Business plan sample",
         "description": "Preview the key sections that can make up your plan.",
+        "emailLabel": "Email address",
+        "consent": "I agree to provide my email to record this sample-plan request.",
+        "privacyLink": "Privacy notice",
+        "download": "Download free sample PDF",
+        "loading": "Preparing download...",
+        "success": "Your sample plan is ready and has been downloaded.",
+        "failure": "The sample plan could not be downloaded. Please try again.",
         "sections": {
           "overview": "Project overview",
           "market": "Market and customers",
@@ -174,7 +691,7 @@
           "owner": {
             "label": "Business owner",
             "title": "A clearer plan for business owners",
-            "description": "Shape a restaurant idea into a structured financial plan, review costs and staffing needs, and understand possible next steps."
+            "description": "Shape a business idea into a structured financial plan, review costs and staffing needs, and understand possible next steps."
           },
           "accountant": {
             "label": "Accountant",
@@ -284,7 +801,7 @@
       "items": [
         {
           "title": "Tell us about your business",
-          "description": "Share your restaurant format, location, menu, and team."
+          "description": "Share your business model, location, products or services, and team."
         },
         {
           "title": "Build a financial model",
@@ -307,7 +824,7 @@
       "items": [
         {
           "title": "Business plan",
-          "description": "Plan sections tailored to your restaurant."
+          "description": "Plan sections tailored to your business."
         },
         {
           "title": "Financial calculations",
@@ -399,7 +916,7 @@
       "items": {
         "q1": {
           "question": "Who is FinAdvisor for?",
-          "answer": "Entrepreneurs starting or growing a small business in Uzbekistan. We are beginning with restaurant projects."
+          "answer": "Entrepreneurs starting or growing small businesses in Uzbekistan. FinAdvisor supports sector-specific planning across business types."
         },
         "q2": {
           "question": "Does AI calculate financial results by itself?",
@@ -674,6 +1191,27 @@
       "en": "English"
     },
     "disclaimer": "FinAdvisor information is for general purposes and does not replace financial, tax, or legal advice.",
+    "analyticsConsent": {
+      "title": "Analytics preferences",
+      "description": "Allow pseudonymous, first-party analytics to help us understand product usage. Essential account features do not depend on this choice.",
+      "accept": "Accept analytics",
+      "reject": "Reject analytics",
+      "manage": "Privacy preferences",
+      "saving": "Saving...",
+      "failed": "Your choice could not be saved. Please try again."
+    },
+    "pwa": {
+      "installTitle": "Install FinAdvisor",
+      "installDescription": "Add FinAdvisor to your device for quick access.",
+      "installAction": "Install app",
+      "installing": "Opening install prompt...",
+      "dismissAction": "Not now",
+      "iosInstructions": "To install, tap Share, then choose Add to Home Screen.",
+      "installFailed": "FinAdvisor could not be installed. Try again.",
+      "offlineTitle": "You are offline",
+      "offlineDescription": "FinAdvisor could not load this page. Check your connection and try again.",
+      "returnHome": "Go to FinAdvisor home"
+    },
     "footer": {
       "product": "Product",
       "company": "Company",
@@ -684,8 +1222,86 @@
       "privacy": "Privacy policy",
       "terms": "Terms of service",
       "refund": "Refund policy",
-      "aiDisclaimer": "AI disclaimer"
+      "aiDisclaimer": "AI disclaimer",
+      "changelog": "Changelog",
+      "statusPage": "Service status",
+      "investorBrief": "Investor brief"
     }
+  },
+  "support": {
+    "contactTitle": "Contact support",
+    "contactDescription": "Send your question or feedback to the FinAdvisor support team.",
+    "feedbackButton": "Send feedback",
+    "feedbackTitle": "Share product feedback",
+    "feedbackDescription": "Tell us what would make your work with FinAdvisor better.",
+    "nameLabel": "Name",
+    "emailLabel": "Email address",
+    "categoryLabel": "Topic",
+    "categories": {
+      "general": "General question",
+      "technical": "Technical issue",
+      "billing": "Billing",
+      "feedback": "Product feedback"
+    },
+    "messageLabel": "How can we help?",
+    "consent": "I agree to send these details to FinAdvisor so the support team can respond.",
+    "privacyLink": "Privacy notice",
+    "submit": "Send message",
+    "sending": "Sending...",
+    "success": "Your message has been delivered to support.",
+    "failure": "Your message could not be delivered. Please try again later.",
+    "close": "Close feedback form"
+  },
+  "changelog": {
+    "title": "Product changelog",
+    "description": "A record of notable FinAdvisor product updates.",
+    "release": "Release",
+    "releaseTitle": "Demo access and production deployment",
+    "changes": [
+      "Added a read-only demo workspace so visitors can explore the product.",
+      "Added a container-based production deployment workflow."
+    ]
+  },
+  "statusPage": {
+    "title": "Service status",
+    "description": "Current readiness of the FinAdvisor backend services.",
+    "operational": "All monitored backend services are ready.",
+    "degraded": "One or more monitored backend services need attention.",
+    "unavailable": "The readiness service could not be reached.",
+    "scope": "This page checks API readiness, including the database, Redis, and migrations. It does not report historical uptime or third-party provider status.",
+    "services": {
+      "database": "Database",
+      "redis": "Redis",
+      "migrations": "Database migrations"
+    },
+    "states": {
+      "operational": "Ready",
+      "issue": "Needs attention",
+      "unknown": "Unknown"
+    }
+  },
+  "investorBrief": {
+    "title": "Investor brief",
+    "description": "A draft overview of FinAdvisor based on documented product information. Market, financial, team, and fundraising claims still require verification.",
+    "summaryTitle": "Public summary",
+    "audienceTitle": "Starting audience",
+    "audienceText": "Small businesses in Uzbekistan. Market size and customer demand have not yet been verified.",
+    "productTitle": "Product approach",
+    "productText": "Business planning, deterministic financial calculations, accounting, and investor workflows in one platform.",
+    "modelTitle": "Business model",
+    "modelText": "Subscriptions plus a progressive commission on revenue recorded through the Business desktop agent. Prices and legal terms require verification.",
+    "pdfTitle": "Full investor brief",
+    "pdfLanguage": "The investor brief PDF is currently available in English.",
+    "emailLabel": "Email address",
+    "consent": "I agree to provide my email so this request and consent can be recorded and the investor brief made available. This is not a marketing signup.",
+    "privacyLink": "Privacy notice",
+    "submit": "View investor brief",
+    "loading": "Preparing the brief...",
+    "success": "The investor brief is ready below.",
+    "failure": "The investor brief could not be prepared. Please try again later.",
+    "viewTitle": "FinAdvisor investor brief PDF",
+    "download": "Download PDF",
+    "open": "Open PDF in a new tab"
   },
   "legal": {
     "terms": {
@@ -724,11 +1340,11 @@
       "sections": {
         "data": {
           "title": "1. Information that may be processed",
-          "body": "This may include account and contact details, business and plan information entered by users, support communications, and basic technical or security event data. TODO(LEGAL): Verify the exact data inventory, cookies, analytics, and sensitive-data handling."
+          "body": "This may include account and contact details, business and plan information entered by users, support communications, and basic technical or security event data. A sample-plan or investor-brief request records the submitted email, locale, consent-text version, and request time. TODO(LEGAL): Verify the exact data inventory, cookies, analytics, and sensitive-data handling."
         },
         "use": {
           "title": "2. How information may be used",
-          "body": "Information may be used to provide account access and requested planning features, maintain security, respond to support requests, and meet legal obligations. TODO(LEGAL): Confirm purposes and lawful bases for each processing activity."
+          "body": "Information may be used to provide account access and requested planning features, maintain security, respond to support requests, record a requested sample-plan or investor-brief request, and meet legal obligations. These request forms do not enroll visitors in marketing messages. TODO(LEGAL): Confirm purposes and lawful bases for each processing activity."
         },
         "sharing": {
           "title": "3. Service providers and sharing",
@@ -826,6 +1442,8 @@
     "invalidRevenue": "Enter a non-negative amount with up to two decimal places.",
     "draftInvalid": "The saved draft is invalid. Start a new plan",
     "draftUnavailable": "The draft could not be saved on this device",
+    "sectorListUnavailable": "Business types could not be loaded. Try again.",
+    "sectorDraftFailed": "The business draft could not be saved. Check your details and try again.",
     "planAIUnavailable": "The AI planning service is unavailable. Try again later",
     "planGenerationFailed": "The business plan could not be created. Check your inputs",
     "planEditFailed": "The business plan changes could not be saved. Please try again",
@@ -854,34 +1472,122 @@
   "finadvisor": {
     "title": "Your financial plan",
     "navigationLabel": "FinAdvisor sections",
+    "workspace": {
+      "productLabel": "FinAdvisor AI",
+      "breadcrumb": "AI business-plan builder",
+      "upgrade": "Upgrade plan",
+      "closeBuilder": "Close plan builder"
+    },
     "loading": "Loading",
+    "glossary": {
+      "overall": "A 0–100 summary of the supplied liquidity, margin, break-even, debt, payroll, and rent metrics. It is not a credit decision.",
+      "runway": "Estimated months current cash can cover the monthly burn provided.",
+      "grossMargin": "Revenue remaining after cost of goods sold, expressed as a share of revenue.",
+      "breakEvenBuffer": "How far revenue is above or below the calculated break-even point, as a percentage.",
+      "dscr": "Annual operating cash flow divided by annual debt service. Below 1 means cash flow is less than scheduled debt payments.",
+      "payrollRatio": "Monthly payroll divided by monthly revenue, expressed as a percentage.",
+      "rentRatio": "Monthly rent divided by monthly revenue, expressed as a percentage.",
+      "startupCost": "The sum of the startup items and quantities you supplied.",
+      "payroll": "The sum of each role's employee count multiplied by its monthly salary.",
+      "employerCost": "Payroll plus configured employer contributions; unverified rates are estimates.",
+      "tax": "An estimate using the selected tax regime and the tax rules shown with their verification status.",
+      "taxableBase": "The revenue or profit amount to which the selected tax regime applies.",
+      "profit": "Revenue remaining after the included operating costs.",
+      "debtService": "Scheduled principal and interest payments due for debt during the stated period.",
+      "cash": "Cash balance or available cash supplied to the calculator.",
+      "interest": "The total interest shown by the repayment schedule.",
+      "breakEvenRevenue": "Revenue at which contribution after variable costs covers fixed costs.",
+      "breakEvenUnits": "The number of units that must be sold for contribution to cover fixed costs.",
+      "targetRevenue": "Revenue required to cover fixed costs and the target profit using the supplied variable-cost ratio.",
+      "minimumPrice": "The calculated unit price needed to cover variable cost, a share of fixed cost, and the target profit.",
+      "revenue": "Income from sales before subtracting costs."
+    },
+    "explain": {
+      "summary": "Explain {label}",
+      "value": "Result",
+      "formula": "Finance-engine formula",
+      "inputs": "Values used",
+      "input": "{name}: {value}",
+      "inputNames": {
+        "annual_debt_service": "Annual debt service",
+        "annual_expenses": "Annual expenses",
+        "annual_operating_cash_flow": "Annual operating cash flow",
+        "annual_revenue": "Annual revenue",
+        "annual_interest_rate_percent": "Annual interest rate (%)",
+        "cash_balance": "Cash balance",
+        "daily_revenue": "Daily revenue",
+        "employee_count": "Employee count",
+        "expense_sensitivity_percent": "Expense sensitivity (%)",
+        "expected_units": "Expected units",
+        "fixed_costs": "Fixed costs",
+        "gross_profit": "Gross profit",
+        "item_count": "Item count",
+        "maximum_monthly_payment": "Maximum monthly payment",
+        "monthly_available_cash": "Monthly available cash",
+        "monthly_burn": "Monthly burn",
+        "monthly_fixed_costs": "Monthly fixed costs",
+        "monthly_payroll": "Monthly payroll",
+        "monthly_rent": "Monthly rent",
+        "monthly_revenue": "Monthly revenue",
+        "net_cash_flow": "Net cash flow",
+        "opening_cash": "Opening cash",
+        "operating_days_per_month": "Operating days per month",
+        "operating_days_per_week": "Operating days per week",
+        "operating_days_per_year": "Operating days per year",
+        "planned_expenses": "Planned expenses",
+        "planned_revenue": "Planned revenue",
+        "position_count": "Position count",
+        "proposed_price": "Proposed price",
+        "revenue_sensitivity_percent": "Revenue sensitivity (%)",
+        "sector_id": "Sector",
+        "selling_price": "Selling price",
+        "target_monthly_profit": "Target monthly profit",
+        "target_profit": "Target profit",
+        "tax_rules_file": "Tax rules source",
+        "term_months": "Term (months)",
+        "units": "Units",
+        "variable_cost_per_unit": "Variable cost per unit",
+        "variable_cost_ratio_percent": "Variable cost ratio (%)",
+        "weekly_expenses": "Weekly expenses",
+        "weekly_revenue": "Weekly revenue",
+        "actual_expenses": "Actual expenses",
+        "actual_revenue": "Actual revenue"
+      },
+      "rephrase": "Rephrase with AI",
+      "rephrasing": "Rephrasing...",
+      "aiRephrase": "AI rephrase",
+      "rephraseFailed": "The AI rephrase is unavailable. The calculation details are still available above."
+    },
     "tabs": {
       "businessPlan": "Create a business plan",
       "calculators": "Calculators",
       "whatIf": "What-if scenario",
       "analyzer": "Plan analyzer",
       "chat": "AI chat",
+      "finadvisor": "FinAdvisor",
+      "finance": "Finance",
+      "advisorHub": "Advisor hub",
       "reports": "Reports",
       "investorMarketplace": "Investor marketplace",
       "desktopAgent": "Desktop agent"
     },
     "wizard": {
-      "eyebrow": "Restaurant template",
+      "eyebrow": "Restaurant example",
       "title": "Create a business plan",
       "draftSaved": "Draft saves automatically",
       "progress": "Step {current} of {total}",
-      "businessName": "Restaurant name",
-      "restaurantFormat": "Restaurant format",
+      "businessName": "Business name",
+      "restaurantFormat": "Business format",
       "formats": {
         "cafe": "Cafe",
-        "family": "Family restaurant",
+        "family": "Family dining",
         "fast_casual": "Fast casual",
         "fine_dining": "Fine dining"
       },
       "location": "Address or area",
       "seats": "Number of seats",
-      "menuSummary": "Brief menu description",
-      "averageCheck": "Average check (UZS)",
+      "menuSummary": "Brief product or service description",
+      "averageCheck": "Average transaction (UZS)",
       "dailyCustomers": "Customers per day",
       "operatingDays": "Operating days per month",
       "variableCostPercent": "Variable costs (%)",
@@ -895,7 +1601,7 @@
       },
       "equipmentCost": "Equipment cost (UZS)",
       "otherStartupCost": "Other startup costs (UZS)",
-      "equipmentLabel": "Restaurant equipment",
+      "equipmentLabel": "Startup equipment",
       "loanAmount": "Loan amount (UZS)",
       "annualInterestRate": "Annual interest rate (%)",
       "loanTermMonths": "Loan term in months",
@@ -907,17 +1613,93 @@
       "generationProgressCalculating": "Calculating financial projections...",
       "generationProgressWriting": "Writing the plan... {chunks} streamed updates received.",
       "steps": {
-        "format": { "short": "Format", "title": "Location and restaurant format" },
-        "menu": { "short": "Menu", "title": "Menu and expected demand" },
-        "staff": { "short": "Staff", "title": "Team and payroll" },
-        "equipment": { "short": "Equipment", "title": "Equipment and startup costs" },
-        "financing": { "short": "Finance", "title": "Financing and target profit" }
+        "format": {
+          "short": "Format",
+          "title": "Location and business format"
+        },
+        "menu": {
+          "short": "Offering",
+          "title": "Offering and expected demand"
+        },
+        "staff": {
+          "short": "Staff",
+          "title": "Team and payroll"
+        },
+        "equipment": {
+          "short": "Equipment",
+          "title": "Equipment and startup costs"
+        },
+        "financing": {
+          "short": "Finance",
+          "title": "Financing and target profit"
+        }
+      },
+      "sector": {
+        "eyebrow": "Business setup",
+        "title": "What business is it?",
+        "createdBy": "Plan created by {name}",
+        "loading": "Loading business types...",
+        "retry": "Retry",
+        "selectedSector": "Selected business type: {name}",
+        "changeSector": "Change business type",
+        "sectorStep": "Business type",
+        "businessRevenueStep": "Business and revenue",
+        "rolesStep": "Team",
+        "costsStep": "Operating costs",
+        "searchLabel": "Search business types",
+        "searchPlaceholder": "Search by business type",
+        "noResults": "No business types match this search.",
+        "stageLabel": "Business stage",
+        "stages": {
+          "idea": "Idea",
+          "starting": "Just starting",
+          "operating": "Already operating",
+          "growing": "Want to grow"
+        },
+        "otherDescription": "Briefly describe your business",
+        "otherDescriptionPlaceholder": "What products or services will the business offer?",
+        "sectorRequired": "Choose a business type to continue.",
+        "businessName": "Business name",
+        "location": "City or area",
+        "revenueFields": {
+          "capacityUnits": "Seats, rooms, or service units",
+          "turnsOrOccupancy": "Turns or occupancy per day",
+          "operatingDaysPerMonth": "Operating days per month",
+          "utilizationPercent": "Expected utilization (%)",
+          "averageTicket": "Average ticket (UZS)",
+          "unitsPerMonth": "Units sold per month",
+          "pricePerUnit": "Price per unit (UZS)",
+          "staffHoursPerMonth": "Billable staff hours per month",
+          "hourlyRate": "Rate per hour (UZS)",
+          "startingSubscribers": "Starting subscribers or members",
+          "averageRevenuePerUser": "Average revenue per subscriber (UZS)",
+          "monthlyChurnPercent": "Monthly churn (%)",
+          "projectOpportunities": "Project opportunities per month",
+          "averageProjectValue": "Average project value (UZS)",
+          "conversionPercent": "Expected conversion (%)"
+        },
+        "roleLabel": "Role: {role}",
+        "employeeCount": "Team size",
+        "monthlySalary": "Monthly pay per person (UZS)",
+        "customRole": "New role name",
+        "addRole": "Add role",
+        "costCategoryLabel": "Cost category: {category}",
+        "monthlyCost": "Monthly amount (UZS)",
+        "customCost": "Custom cost",
+        "customCostName": "Cost name",
+        "addCost": "Add cost",
+        "saveDraft": "Save business draft",
+        "saving": "Saving draft...",
+        "draftCreated": "Draft saved. Reference: {id}"
       }
     },
     "calculators": {
       "eyebrow": "Finance engine",
       "title": "Calculators",
-      "types": { "breakEven": "Break-even", "dscr": "Debt coverage (DSCR)" },
+      "types": {
+        "breakEven": "Break-even",
+        "dscr": "Debt coverage (DSCR)"
+      },
       "fixedCosts": "Monthly fixed costs (UZS)",
       "variableCostPercent": "Variable costs (%)",
       "annualCashFlow": "Annual operating cash flow (UZS)",
@@ -948,6 +1730,7 @@
       "chooseFile": "Choose file",
       "analyze": "Analyze plan",
       "analyzing": "Analyzing...",
+      "upgradeToPro": "Upgrade to Pro",
       "readinessScore": "Bank-readiness score",
       "score": "Readiness score: {score} out of 100",
       "missingTitle": "Recommended improvements",
@@ -965,6 +1748,73 @@
         "team": "Team",
         "legal": "Legal and permits"
       }
+<<<<<<< HEAD
+=======
+    },
+    "finance": {
+      "eyebrow": "Financial management",
+      "title": "Finance dashboard",
+      "health": {
+        "overall": "Health score",
+        "runway": "Cash runway",
+        "grossMargin": "Gross margin",
+        "breakEvenBuffer": "Break-even buffer",
+        "dscr": "DSCR",
+        "payrollRatio": "Payroll ratio",
+        "rentRatio": "Rent ratio",
+        "cashBalance": "Cash balance (UZS)",
+        "monthlyRevenue": "Monthly revenue (UZS)",
+        "monthlyFixedCosts": "Monthly fixed costs (UZS)",
+        "annualCashFlow": "Annual operating cash flow (UZS)",
+        "annualDebtService": "Annual debt service (UZS)",
+        "monthlyPayroll": "Monthly payroll (UZS)",
+        "monthlyRent": "Monthly rent (UZS)",
+        "calculate": "Calculate health",
+        "loading": "Calculating...",
+        "empty": "Enter the current figures to calculate a financial health score.",
+        "estimate": "Sector benchmarks are placeholders and are not verified."
+      },
+      "cashFlow": {
+        "title": "13-week cash-flow forecast",
+        "week": "Week",
+        "closingCash": "Closing cash",
+        "empty": "No forecast is available yet.",
+        "source": {
+          "accounting": "Based on recorded accounting data.",
+          "plan": "Based on saved plan assumptions."
+        },
+        "scenarios": {
+          "best": "Best case",
+          "expected": "Expected",
+          "worst": "Worst case"
+        }
+      },
+      "budget": {
+        "metric": "Metric",
+        "planned": "Budget",
+        "actual": "Actual",
+        "variance": "Variance",
+        "revenue": "Revenue",
+        "expenses": "Expenses",
+        "profit": "Profit"
+      },
+      "pricing": {
+        "title": "Pricing and margin",
+        "empty": "Enter assumptions to calculate a pricing analysis.",
+        "margin": "Margin",
+        "profitChange": "Profit change",
+        "breakEvenUnits": "Break-even units",
+        "minimumPrice": "Minimum viable price",
+        "sellingPrice": "Selling price (UZS)",
+        "variableCost": "Variable cost per unit (UZS)",
+        "fixedCosts": "Fixed costs (UZS)",
+        "units": "Expected units",
+        "proposedPrice": "Proposed price (UZS)",
+        "targetProfit": "Target profit (UZS)",
+        "calculate": "Calculate pricing",
+        "loading": "Calculating..."
+      }
+>>>>>>> loop/work
     },
     "chat": {
       "eyebrow": "AI assistant",
@@ -985,7 +1835,29 @@
       "sending": "Sending...",
       "sourcesTitle": "Sources",
       "copyResponse": "Copy response",
+<<<<<<< HEAD
       "responseCopied": "Response copied"
+=======
+      "responseCopied": "Response copied",
+      "planBuilder": {
+        "eyebrow": "AI business-plan builder",
+        "title": "Turn your idea into a practical business plan",
+        "description": "Describe your business, how you expect to earn money, and what you want to accomplish. The AI will organize the plan and teach you the next steps.",
+        "emptyTitle": "Start with your idea",
+        "empty": "Write in your own words. You can describe the customer, offer, location, budget, and the result you want.",
+        "placeholder": "Describe your business idea and how you want to earn money...",
+        "resultLabel": "AI-created plan",
+        "savePlan": "Save plan",
+        "saved": "Plan saved",
+        "toggleDay": "Mark day {day} complete",
+        "calculatorResult": "Finance-engine result",
+        "quickPrompts": {
+          "businessIdea": "I want to open a neighborhood bakery",
+          "earnMoney": "How can I earn money from a small delivery service?",
+          "firstSteps": "Turn my idea into a 30-day launch plan"
+        }
+      }
+>>>>>>> loop/work
     },
     "reports": {
       "eyebrow": "Results",
@@ -1002,6 +1874,7 @@
       "savedVersion": "Saved as version {version}.",
       "emptyTitle": "No report yet",
       "emptyDescription": "Create a business plan first. Its prepared calculations and AI explanations will appear here.",
+      "createPlanAction": "Start a business plan",
       "calculationsTitle": "Financial calculations",
       "sectionsTitle": "Business plan sections",
       "markdownTitle": "Markdown version",
@@ -1052,9 +1925,66 @@
         "loan_total_interest": "Total loan interest",
         "annual_debt_service": "Annual debt service",
         "dscr": "Debt service coverage ratio"
+      }
+    }
+  },
+  "billing": {
+    "eyebrow": "Subscription",
+    "title": "Billing and subscription",
+    "openPage": "Manage subscription",
+    "currentPlan": "Current plan",
+    "billingPeriod": "Billing period",
+    "price": "Plan price",
+    "periods": {
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "plans": {
+      "free": "Free",
+      "pro": "Pro",
+      "business": "Business"
+    },
+    "status": {
+      "active": "Active",
+      "trial": "Trial",
+      "inactive": "Inactive"
+    },
+    "checkout": {
+      "title": "Choose a plan",
+      "description": "Choose a paid plan and billing period. Checkout availability depends on the configured payment provider.",
+      "planLabel": "Paid plan",
+      "periodLabel": "Billing period",
+      "periodSuffix": {
+        "weekly": "per week",
+        "monthly": "per month",
+        "yearly": "per year"
+      },
+      "placeholderPrice": "Monthly and yearly prices are provisional (TODO(DECISION D1)) and cannot be charged. Choose weekly billing.",
+      "signInRequired": "Sign in as a business owner to start checkout.",
+      "ownerRequired": "Only business owners can start a subscription checkout.",
+      "start": "Continue to checkout",
+      "starting": "Preparing checkout...",
+      "activationNotice": "Returning from checkout does not activate a subscription. Access changes only after verified payment confirmation.",
+      "errors": {
+        "placeholderPrice": "This billing period uses a provisional price and is not available for checkout.",
+        "unavailable": "Checkout is currently unavailable. Try again later.",
+        "failed": "Checkout could not be prepared. Please try again."
+      },
+      "return": {
+        "success": {
+          "title": "Checkout returned",
+          "description": "We are awaiting verified payment confirmation. Your subscription and access will change only after the provider confirms payment.",
+          "backToBilling": "Return to billing"
+        },
+        "cancel": {
+          "title": "Checkout canceled",
+          "description": "No subscription change was made by this return page. If a payment was completed, access changes only after verified provider confirmation.",
+          "backToBilling": "Return to billing"
         }
       }
     },
+<<<<<<< HEAD
     "billing": {
       "eyebrow": "Subscription",
       "title": "Billing and subscription",
@@ -1140,18 +2070,75 @@
           "empty": "No invoices yet."
         }
       }
+=======
+    "manage": {
+      "title": "Subscription details",
+      "loading": "Loading subscription details...",
+      "retry": "Retry",
+      "subscriptionStatus": "Status",
+      "nextCharge": "Next charge",
+      "accessUntil": "Access through",
+      "pendingPlan": "Scheduled plan change",
+      "cancel": "Cancel at period end",
+      "canceling": "Scheduling cancellation...",
+      "cancelConfirm": "Cancel at the end of the paid period? Your access will remain until then.",
+      "updatePaymentMethod": "Update payment method",
+      "updatingPaymentMethod": "Opening payment method...",
+      "paymentMethodUnavailable": "Payment method updates are unavailable until your provider customer profile is ready.",
+      "schedulePlanChange": "Schedule plan change",
+      "schedulingPlan": "Scheduling plan change...",
+      "notices": {
+        "canceled": "Your subscription remains active until the paid period ends.",
+        "planScheduled": "Your plan change is scheduled for the next renewal."
+      },
+      "errors": {
+        "unavailable": "The billing service is unavailable. Try again later.",
+        "failed": "The billing action could not be completed. Try again.",
+        "paymentMethodUnavailable": "A payment method update is not available for this subscription yet."
+      },
+      "status": {
+        "active": "Active",
+        "incomplete": "Checkout pending",
+        "past_due": "Payment past due",
+        "canceled": "Canceled",
+        "expired": "Expired",
+        "inactive": "Inactive"
+      },
+      "invoiceStatus": {
+        "draft": "Draft",
+        "open": "Open",
+        "paid": "Paid",
+        "void": "Voided",
+        "uncollectible": "Uncollectible"
+      },
+      "invoices": {
+        "title": "Invoices",
+        "empty": "No invoices yet.",
+        "viewPlans": "View subscription options"
+      }
+    }
+>>>>>>> loop/work
   },
   "marketplace": {
     "hero": {
       "eyebrow": "Investor marketplace",
-      "title": "Owner-published restaurant projects",
-      "description": "Browse restaurant projects that business owners have chosen to publish. Project details and funding requests are owner-provided."
+      "title": "Owner-published business projects",
+      "description": "Browse business projects that owners have chosen to publish. Project details and funding requests are owner-provided."
     },
     "stats": {
       "listings": "Published projects"
     },
     "filters": {
-      "title": "Filter by project stage"
+      "title": "Filter by project stage",
+      "search": "Search listings",
+      "sector": "Sector",
+      "allSectors": "All sectors",
+      "city": "City",
+      "minimumFunding": "Minimum funding (UZS)",
+      "maximumFunding": "Maximum funding (UZS)",
+      "pagination": "Listing pages",
+      "previous": "Previous",
+      "next": "Next"
     },
     "deal": {
       "ownerFundingTarget": "Owner-requested funding (UZS)"
@@ -1165,8 +2152,9 @@
     "loading": "Loading published projects…",
     "disclaimer": "Listings and funding targets are supplied by business owners and are not independently verified. No return, funding, or investment outcome is guaranteed.",
     "form": {
-      "title": "Publish your restaurant project",
+      "title": "Publish your business project",
       "disclaimer": "Only publish information you are authorized to share. The funding target is your stated request, not a verified valuation or investment offer.",
+      "ownerName": "Plan creator",
       "businessName": "Project name",
       "city": "City",
       "stage": "Project stage",
@@ -1174,6 +2162,7 @@
       "savedPlan": "Business plan to publish",
       "selectSavedPlan": "Select one of your saved business plans",
       "noSavedPlans": "Generate and save a business plan first.",
+      "createPlan": "Create a business plan",
       "summary": "Project summary",
       "publish": "Publish listing",
       "publishing": "Publishing…",
@@ -1182,11 +2171,30 @@
       "myListings": "My listings",
       "unpublish": "Unpublish",
       "republish": "Publish again",
-      "ownerPrompt": "Are you a restaurant owner?",
+      "ownerPrompt": "Are you a business owner?",
       "signUp": "Create an account",
       "visibility": {
         "published": "Public",
         "unpublished": "Not public"
+      },
+      "status": "Listing status",
+      "financialVisibility": "Financial details visibility",
+      "public": "Public",
+      "byRequest": "Available by request",
+      "archive": "Archive",
+      "archived": "Listing archived.",
+      "draft": "Listing saved as draft.",
+      "statuses": {
+        "draft": "Draft",
+        "published": "Published",
+        "archived": "Archived"
+      },
+      "financialFields": {
+        "monthly_revenue": "Monthly revenue",
+        "monthly_operating_profit": "Monthly operating profit",
+        "total_startup_cost": "Startup costs",
+        "break_even_revenue": "Break-even revenue",
+        "dscr": "Debt service coverage"
       }
     },
     "errors": {
@@ -1199,19 +2207,52 @@
     },
     "detail": {
       "unavailableTitle": "Plan unavailable",
-      "backToMarketplace": "Back to marketplace"
+      "backToMarketplace": "Back to marketplace",
+      "requestFields": "Financial details available by request"
     },
     "empty": {
       "title": "No published projects yet",
-      "description": "When a restaurant owner publishes a project, it will appear here.",
+      "description": "When a business owner publishes a project, it will appear here.",
       "filteredTitle": "No projects match this stage",
-      "filteredDescription": "Choose another project stage to see more published projects."
+      "filteredDescription": "Choose another project stage to see more published projects.",
+      "clearFilters": "Clear filters",
+      "refresh": "Refresh listings"
     },
     "myListingsEmpty": {
       "title": "No listings yet",
-      "description": "Projects you publish will appear here so you can manage their visibility."
+      "description": "Projects you publish will appear here so you can manage their visibility.",
+      "createListing": "Create a listing"
     },
-    "amountPlaceholder": "250000000"
+    "amountPlaceholder": "250000000",
+    "saved": {
+      "save": "Save listing",
+      "remove": "Remove saved listing",
+      "saveSearch": "Save search"
+    },
+    "interest": {
+      "title": "Contact the owner",
+      "message": "Tell the owner why you are interested",
+      "submit": "Send interest",
+      "sending": "Sending…",
+      "sent": "Your interest was sent to the owner.",
+      "error": "Could not send your request. Please try again."
+    },
+    "inbox": {
+      "title": "Investor interest",
+      "back": "Back to marketplace",
+      "error": "Interest requests could not be loaded or updated.",
+      "empty": "No investor interest yet.",
+      "emptyDescription": "Published listings can receive investor interest. Review your listings to make sure they are ready to share.",
+      "emptyAction": "Review my listings",
+      "investor": "Investor",
+      "accept": "Accept",
+      "decline": "Decline",
+      "status": {
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "declined": "Declined"
+      }
+    }
   },
   "desktopAgent": {
     "eyebrow": "Desktop agent",
@@ -1220,6 +2261,20 @@
     "downloadFor": "Download for",
     "recommended": "Recommended package: {platform}",
     "detected": "Detected: {platform}",
+    "requirementsTitle": "System requirements",
+    "requirements": {
+      "os": "A supported Windows or macOS computer.",
+      "architecture": "A 64-bit processor.",
+      "connection": "An internet connection for sign-in and data sync."
+    },
+    "installTitle": "Installation",
+    "installSteps": {
+      "download": "Download the installer for your operating system.",
+      "open": "Open the downloaded file and follow the installer prompts.",
+      "signIn": "Launch FinAdvisor Agent and sign in to your account."
+    },
+    "unsignedTitle": "App is not signed yet",
+    "unsignedNotice": "The installer is currently unsigned. Your operating system may show a security warning. Continue only if you downloaded it from this official release page.",
     "stats": {
       "queued": "Queued",
       "highPriority": "High priority",
@@ -1253,6 +2308,7 @@
       "calculators": "Calculators",
       "reports": "Reports",
       "billing": "Billing",
+      "team": "Team",
       "settings": "Settings",
       "signOut": "Sign out",
       "applicationNavigation": "Application navigation",
@@ -1323,7 +2379,39 @@
       "currency": "Currency",
       "language": "Language",
       "emailNotifications": "Email notifications",
-      "enabled": "enabled"
+      "enabled": "enabled",
+      "analyticsTitle": "Accounting overview",
+      "analyticsDescription": "Revenue, profit, taxes and stock from your accounting records.",
+      "periods": {
+        "day": "Today",
+        "week": "This week",
+        "month": "This month",
+        "year": "This year"
+      },
+      "metrics": {
+        "revenue": "Revenue",
+        "profit": "Profit",
+        "taxes": "Taxes"
+      },
+      "stockTitle": "Stock overview",
+      "stock": {
+        "in": "Received",
+        "sold": "Sold",
+        "remaining": "Remaining"
+      },
+      "revenueChartTitle": "Revenue by period",
+      "offlineCached": "Offline: showing saved reports.",
+      "offlineUnavailable": "Reports are unavailable while offline.",
+      "loadingReports": "Loading reports?",
+      "reportUnavailable": "Report unavailable"
+    },
+    "onboardingRole": {
+      "title": "Choose your account role",
+      "description": "Select the role that best describes how you will use FinAdvisor.",
+      "roleLabel": "Account role",
+      "continue": "Continue",
+      "saving": "Saving...",
+      "saveFailed": "We couldn't save your role. Please try again."
     },
     "onboardingRole": {
       "title": "Choose your account role",
@@ -1346,6 +2434,7 @@
       "aiStatusUnavailable": "AI status could not be retrieved.",
       "aiProvider": "Provider",
       "aiModel": "Model",
+<<<<<<< HEAD
       "revenueTitle": "Revenue dashboard",
       "revenueDescription": "Recurring revenue is normalized from active subscriptions. The 30-day cancellation rate uses current active plus recently canceled subscriptions as its denominator. Payment receipts and commissions stay in their recorded currencies; no currency conversion is applied.",
       "reportingPeriod": "Reporting period: {start} to {end}",
@@ -1376,6 +2465,55 @@
       "notAvailable": "Not available",
       "noUserRevenue": "No AI usage or subscription receipts in this period.",
       "revenueUnavailable": "Revenue data could not be retrieved."
+=======
+      "funnelTitle": "Funnel analytics (last 30 days)",
+      "funnelUnavailable": "Funnel analytics are unavailable",
+      "funnel": {
+        "visit": "Visits",
+        "signup": "Signups",
+        "plan_created": "Plans created",
+        "export": "Exports",
+        "checkout_started": "Checkouts started",
+        "paid": "Paid"
+      },
+      "revenueTitle": "Revenue overview",
+      "exportRevenueCsv": "Export CSV",
+      "revenuePeriod": "Monthly reporting period (UTC)",
+      "mrr": "Monthly recurring revenue",
+      "weeklyRevenue": "Subscription revenue, last 7 days",
+      "activeSubscribers": "Active subscribers",
+      "activeSubscribersByPlan": "Active subscribers by plan",
+      "churn": "Monthly subscriber churn",
+      "churnRateUnavailable": "rate unavailable",
+      "churnEstimateNote": "Churn rate is an estimate based on cancellations recorded this month and current active subscribers.",
+      "failedPayments": "Failed subscription payments this month",
+      "accruedCommission": "Accrued commission",
+      "aiCostVsRevenue": "AI cost and subscription revenue by user (USD)",
+      "user": "User",
+      "plan": "Plan",
+      "subscriptionRevenueUsd": "Subscription revenue (USD)",
+      "aiCostUsd": "Estimated AI cost (USD)",
+      "costUnavailable": "Incomplete estimate",
+      "noAIUsage": "No AI usage or subscription revenue was recorded this month.",
+      "revenueUnavailable": "Revenue metrics could not be retrieved.",
+      "kyc_adminTitle": "Investor verification requests",
+      "kyc_approve": "Approve",
+      "kyc_reject": "Reject",
+      "kyc_noRequests": "No verification requests.",
+      "searchUsers": "Search email",
+      "search": "Search",
+      "suspended": "Suspended",
+      "active": "Active",
+      "subscriptions": "Subscriptions",
+      "listingModeration": "Listing moderation queue",
+      "systemHealth": "System health",
+      "healthy": "API is healthy",
+      "healthUnavailable": "API health could not be retrieved.",
+      "role": "Role",
+      "suspend": "Suspend",
+      "unsuspend": "Restore access",
+      "saving": "Saving…"
+>>>>>>> loop/work
     },
     "agent": {
       "title": "Desktop agent",
@@ -1427,6 +2565,56 @@
         "tax": "Tax comparison",
         "loan": "Loan affordability",
         "profit": "Revenue, profit and break-even"
+<<<<<<< HEAD
+=======
+      },
+      "descriptions": {
+        "startup-cost": "Estimate startup costs from your itemized quantities and prices.",
+        "payroll": "Estimate payroll and show employer contributions only when their rate is configured.",
+        "tax": "Compare tax regimes using current rule provenance and estimate status.",
+        "loan": "Review a repayment schedule and test it against available monthly cash.",
+        "profit": "Project operating periods, break-even revenue and sensitivity scenarios."
+      },
+      "saveToPlan": "Save result to a business plan",
+      "backToCalculators": "Back to calculators",
+      "calculate": "Calculate",
+      "loading": "Calculating...",
+      "saveLoading": "Saving...",
+      "selectPlan": "Choose a business plan",
+      "plansLoading": "Loading your plans...",
+      "noPlans": "No saved business plans are available yet.",
+      "createPlan": "Create a business plan",
+      "signInRequired": "Sign in as a business owner to save this result to a plan.",
+      "planSaved": "Calculation saved to your plan.",
+      "savedAt": "Saved",
+      "addPosition": "Add position",
+      "removePosition": "Remove",
+      "estimate": "Estimate",
+      "verified": "Verified",
+      "unverified": "Not verified",
+      "contributionUnavailable": "Employer contribution totals are unavailable until the rate is verified.",
+      "loanAffordable": "All scheduled payments fit within the available monthly cash.",
+      "loanNotAffordable": "At least one scheduled payment exceeds the available monthly cash.",
+      "categories": {
+        "rent_deposit": "Rent deposit",
+        "renovation": "Renovation",
+        "kitchen_equipment": "Kitchen equipment",
+        "furniture": "Furniture",
+        "licenses": "Licenses",
+        "initial_stock": "Initial stock",
+        "marketing": "Marketing",
+        "reserve": "Reserve"
+      },
+      "methods": {
+        "annuity": "Annuity",
+        "differential": "Differential"
+      },
+      "periods": {
+        "daily": "Daily",
+        "weekly": "Weekly",
+        "monthly": "Monthly",
+        "yearly": "Yearly"
+>>>>>>> loop/work
       },
       "descriptions": {
         "startup-cost": "Estimate startup costs from your itemized quantities and prices.",
@@ -1540,15 +2728,43 @@
       "kycTitle": "KYC profile",
       "status": "Status",
       "identitySourceAgreement": "Identity, source of funds, agreement",
-      "savedTitle": "Saved plans"
+      "savedTitle": "Saved plans",
+      "kyc_fullName": "Full name",
+      "kyc_organization": "Organization (optional)",
+      "kyc_country": "Country",
+      "kyc_investmentThesis": "Investment thesis",
+      "kyc_sourceOfFunds": "Source of funds",
+      "kyc_agreement": "I confirm the information is accurate and agree to verification.",
+      "kyc_submit": "Submit for review",
+      "kyc_submitted": "Verification submitted",
+      "kyc_approved": "Approved",
+      "kyc_rejected": "Rejected",
+      "kyc_notSubmitted": "Not submitted",
+      "kyc_reviewNote": "Review note",
+      "kyc_loading": "Loading verification profile...",
+      "kyc_saveFailed": "Could not save verification profile."
     },
     "plans": {
       "title": "Business plans",
+      "description": "Review business plans saved to your account.",
+      "newDescription": "Use the guided workspace to enter business assumptions, calculate results, and save a plan to your account.",
+      "loading": "Loading your saved plans...",
+      "loadFailed": "Could not load your saved plans. Try again.",
+      "detailFailed": "Could not load this plan. Refresh or choose another plan.",
+      "emptyTitle": "No saved plans yet",
+      "emptyDescription": "Create a business plan to save your assumptions and review its finance-engine results here.",
+      "draftSaved": "Draft saved to your account",
+      "noGeneratedReport": "This saved draft does not have a generated plan report yet. Reopen the builder; any browser draft on this device will be restored automatically.",
+      "openPlanBuilder": "Open plan builder",
+      "signInRequired": "Sign in to view business plans saved to your account.",
+      "choosePlan": "Choose a saved plan",
+      "openPlan": "Open plan",
+      "createdAt": "Created {date}",
       "draft": "Draft",
       "review": "Review",
       "newTitle": "Create plan",
       "name": "Plan name",
-      "restaurantName": "Restaurant name",
+      "restaurantName": "Business name",
       "detailsTitle": "Plan: {planId}",
       "currency": "Currency",
       "monthlyRevenue": "Monthly revenue",
@@ -1617,12 +2833,43 @@
     },
     "wizard": {
       "title": "Plan wizard",
-      "profile": "Restaurant profile",
+      "profile": "Business profile",
       "setupCosts": "Setup costs",
       "staffing": "Staffing",
       "scenarioReview": "Scenario review",
       "start": "Start wizard",
       "stepsTitle": "Wizard steps"
     }
+  },
+  "accountant": {
+    "title": "Accountant workspace",
+    "inventory": "Inventory in and out",
+    "sales": "Sales entry",
+    "expenses": "Expense entry",
+    "catalog": "Product catalog",
+    "product": "Product",
+    "quantity": "Quantity",
+    "direction": "Movement",
+    "in": "Stock in",
+    "out": "Stock out",
+    "date": "Date",
+    "amount": "Amount (UZS)",
+    "category": "Category",
+    "description": "Description",
+    "name": "Product name",
+    "unit": "Unit",
+    "item_type": "Item type",
+    "goods": "Goods",
+    "service": "Service",
+    "service_duration_minutes": "Duration (minutes)",
+    "businessType": "Business type",
+    "services": "Services",
+    "mixed": "Goods and services",
+    "loading": "Loading...",
+    "loadError": "Could not load accounting settings.",
+    "save": "Save entry",
+    "saving": "Saving?",
+    "saved": "Entry saved.",
+    "saveError": "Could not save entry. Please try again."
   }
 }

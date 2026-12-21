@@ -4,12 +4,20 @@ from datetime import UTC, date, datetime
 
 from fastapi import HTTPException, status
 from finance_engine.ai_cost import estimate_ai_cost
+<<<<<<< HEAD
 from sqlalchemy import select, update
+=======
+from sqlalchemy import func, select, update
+>>>>>>> loop/work
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from finadvisor_api.ai_client import capture_token_usage
+<<<<<<< HEAD
 from finadvisor_api.models import AIUsageDaily, User
+=======
+from finadvisor_api.models import AdvisorReport, AIUsageDaily, User
+>>>>>>> loop/work
 from finadvisor_api.plan_limits import UPGRADE_HINTS, limits_for_plan
 
 
@@ -87,6 +95,54 @@ def reserve_ai_request(db: Session, user: User) -> date:
     raise RuntimeError("Could not reserve the daily AI request")
 
 
+<<<<<<< HEAD
+=======
+def reserve_advisor_report(db: Session, user: User) -> None:
+    try:
+        limit = limits_for_plan(user.subscription_plan).advisor_reports
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="plans.invalid_subscription_plan",
+        ) from error
+
+    if user.subscription_plan == "free":
+        used = db.scalar(
+            select(func.count(AdvisorReport.id)).where(
+                AdvisorReport.user_id == user.id
+            )
+        )
+        if (used or 0) >= limit:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={
+                    "code": "advisor.report_limit_reached",
+                    "limit": limit,
+                    "period": "lifetime",
+                    "upgrade_hint": UPGRADE_HINTS[user.subscription_plan],
+                },
+            )
+        return
+
+    day_start = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+    used = db.scalar(
+        select(func.count(AdvisorReport.id)).where(
+            AdvisorReport.user_id == user.id,
+            AdvisorReport.created_at >= day_start,
+        )
+    )
+    if (used or 0) >= limit:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail={
+                "code": "advisor.report_limit_reached",
+                "daily_limit": limit,
+                "upgrade_hint": UPGRADE_HINTS[user.subscription_plan],
+            },
+        )
+
+
+>>>>>>> loop/work
 def record_ai_token_usage(
     db: Session,
     user_id: str,
