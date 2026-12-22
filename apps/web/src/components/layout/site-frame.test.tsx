@@ -6,6 +6,9 @@ const mocks = vi.hoisted(() => ({ pathname: "/en/app/finadvisor" }));
 vi.mock("next/navigation", () => ({
   usePathname: () => mocks.pathname
 }));
+vi.mock("next-auth/react", () => ({
+  useSession: () => ({ data: null, status: "unauthenticated" })
+}));
 vi.mock("@/components/layout/header", () => ({
   Header: () => <header>header</header>
 }));

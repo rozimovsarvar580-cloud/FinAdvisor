@@ -10,12 +10,8 @@ from finadvisor_api import auth as auth_module
 from finadvisor_api import plans
 from finadvisor_api.database import Base, get_db
 from finadvisor_api.main import app
-<<<<<<< HEAD
-from finadvisor_api.models import User
-=======
 from finadvisor_api.models import MarketplaceListing, SavedBusinessPlan, User
 from finadvisor_api.seed_demo import seed_demo
->>>>>>> loop/work
 
 
 @pytest.fixture
@@ -199,8 +195,6 @@ def test_plan_generation_streams_progress_and_saves_json_and_markdown(
     ]
 
 
-<<<<<<< HEAD
-=======
 def test_demo_plan_generation_streams_without_persisting(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
@@ -330,7 +324,6 @@ def test_listings_carry_sector_and_support_sector_and_text_filters(
     assert [item["id"] for item in search_items] == [cafe.json()["id"]]
 
 
->>>>>>> loop/work
 def test_only_published_owner_listings_are_public(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,

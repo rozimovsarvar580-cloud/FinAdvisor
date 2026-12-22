@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-from datetime import date
-=======
 from datetime import UTC, date, datetime
->>>>>>> loop/work
 from typing import Annotated
 from uuid import uuid4
 
@@ -16,9 +12,6 @@ from finadvisor_api.ai_client import AIClientError, generate
 from finadvisor_api.auth import get_current_user
 from finadvisor_api.commission import create_revenue_entry
 from finadvisor_api.database import get_db
-<<<<<<< HEAD
-from finadvisor_api.models import AgentCommand, AgentDevice, User
-=======
 from finadvisor_api.feedback_import import scrub_feedback_text
 from finadvisor_api.models import (
     AgentCommand,
@@ -28,7 +21,6 @@ from finadvisor_api.models import (
     User,
 )
 from finadvisor_api.pii_scrubbing import scrub_pii_value
->>>>>>> loop/work
 from finadvisor_api.plan_limits import require_plan_feature
 from finadvisor_api.schemas import (
     AgentCommandRequest,

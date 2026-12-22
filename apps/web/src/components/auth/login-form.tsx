@@ -12,10 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { Input } from "@/components/ui/input";
 import type { SocialProviderAvailability } from "@/lib/social-providers";
-<<<<<<< HEAD
-=======
 import { PasswordField } from "./password-field";
->>>>>>> loop/work
 import { SocialSignInButtons } from "./social-sign-in-buttons";
 
 const loginSchema = z.object({
@@ -37,10 +34,6 @@ export function LoginForm({
   const t = useTranslations("auth");
   const errors = useTranslations("errors");
   const [serverError, setServerError] = useState<string>();
-<<<<<<< HEAD
-  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-=======
->>>>>>> loop/work
   const {
     register,
     handleSubmit,
@@ -117,26 +110,6 @@ export function LoginForm({
               {t("forgotPassword")}
             </Link>
           </div>
-<<<<<<< HEAD
-          <div className="flex gap-2">
-            <Input
-              autoComplete="current-password"
-              className="min-w-0 flex-1"
-              id="login-password"
-              type={isPasswordVisible ? "text" : "password"}
-              {...register("password")}
-            />
-            <Button
-              aria-label={t(isPasswordVisible ? "hidePassword" : "showPassword")}
-              onClick={() => setIsPasswordVisible((visible) => !visible)}
-              type="button"
-              variant="ghost"
-            >
-              {t(isPasswordVisible ? "hidePassword" : "showPassword")}
-            </Button>
-          </div>
-=======
->>>>>>> loop/work
           {formErrors.password?.message ? (
             <p className="text-sm text-destructive" role="alert">
               {errors(formErrors.password.message)}

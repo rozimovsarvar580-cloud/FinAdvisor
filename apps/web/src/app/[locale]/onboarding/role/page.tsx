@@ -49,7 +49,7 @@ export default function RoleOnboardingPage() {
         setHasError(true);
         return;
       }
-      router.replace("/app/finadvisor");
+      router.replace("/app");
     } catch (error) {
       if (error instanceof TypeError) {
         setHasError(true);

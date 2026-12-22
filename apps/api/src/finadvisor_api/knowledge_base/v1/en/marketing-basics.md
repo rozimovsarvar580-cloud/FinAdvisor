@@ -1,9 +1,3 @@
----
-noteId: "f2f2ea20fd4611f18c09f59cb7dbbc0b"
-tags: []
-
----
-
 # Marketing basics
 
 Describe the customer group, the problem they want solved, and the offer in plain language. Treat audience needs and channel fit as hypotheses until customer evidence supports them. Choose a small pilot with a clear audience, message, duration, and observable metric.

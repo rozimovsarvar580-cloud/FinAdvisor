@@ -43,11 +43,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
             delay: reduceMotion ? 0 : 0.12
           }}
         >
-<<<<<<< HEAD
-          <Card className="relative border-white/20 bg-card p-6 text-card-foreground shadow-2xl">
-=======
           <Card className="relative border-white/20 bg-white/95 p-6 text-foreground shadow-2xl dark:bg-card dark:text-card-foreground">
->>>>>>> loop/work
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">{t("revenue")}</p>

@@ -111,74 +111,6 @@ def test_console_sender_delivers_welcome_template_in_development(
     assert "Hello, Restaurant Owner." in output
 
 
-<<<<<<< HEAD
-def test_localized_templates_cover_all_three_auth_email_types() -> None:
-    for locale in ("uz", "ru", "en"):
-        for template in ("verify", "reset", "welcome", "payment_retry"):
-            context = (
-                {"name": "Owner"}
-                if template == "welcome"
-                else {"amount": "10.00", "currency": "USD"}
-                if template == "payment_retry"
-                else {"link": "https://example.test"}
-            )
-            message = email_sender._build_message(
-                "owner@example.test",
-                locale,
-                template,
-                "team@example.test",
-                context,
-            )
-            assert message["Subject"]
-            assert message.get_content().strip()
-
-
-def test_payment_retry_email_is_localized_and_includes_exact_amount(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    settings = load_settings(
-        {
-            "EMAIL_PROVIDER": "smtp",
-            "EMAIL_HOST": "mail.example",
-            "EMAIL_FROM": "team@example.test",
-            "NEXTAUTH_URL": "https://app.example",
-        }
-    )
-    smtp = FakeSMTP("mail.example", 587, 10)
-    monkeypatch.setattr(email_sender, "get_settings", lambda: settings)
-    monkeypatch.setattr(email_sender.smtplib, "SMTP", lambda *args, **kwargs: smtp)
-
-    email_sender.send_payment_retry_email("owner@example.test", "ru", "10.00", "USD")
-
-    assert smtp.message is not None
-    assert smtp.message["Subject"] == "Повторная попытка оплаты подписки"
-    assert "10.00 USD" in smtp.message.get_content()
-
-
-def test_auth_email_requires_configured_provider(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr(
-        email_sender, "get_settings", lambda: load_settings({"EMAIL_PROVIDER": "disabled"})
-    )
-
-    with pytest.raises(email_sender.EmailDeliveryError):
-        email_sender.send_auth_email(
-            "owner@example.test", "uz", "verify", "one-time-token"
-        )
-
-
-def test_console_email_delivery_is_rejected_in_production() -> None:
-    settings = load_settings(
-        {
-            "APP_ENV": "production",
-            "DATABASE_URL": "postgresql+psycopg://db.example/finadvisor",
-            "JWT_SECRET": "test-placeholder-jwt-secret-not-real",
-            "EMAIL_PROVIDER": "console",
-        }
-    )
-
-=======
 def test_team_invite_email_builds_a_localized_acceptance_link(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -401,6 +333,5 @@ def test_console_email_delivery_is_rejected_in_production() -> None:
         }
     )
 
->>>>>>> loop/work
     with pytest.raises(email_sender.EmailDeliveryError):
         email_sender.get_email_sender(settings)

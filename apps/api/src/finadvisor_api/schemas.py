@@ -4,10 +4,6 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 from finadvisor_api.calc_schemas import NonNegativeDecimal, SignedDecimal, StrictInput
-<<<<<<< HEAD
-from finadvisor_api.plan_schemas import PlanGenerateResponse
-=======
->>>>>>> loop/work
 
 UserRole = Literal["tadbirkor", "buxgalter", "investor"]
 AuthenticatedUserRole = Literal["tadbirkor", "buxgalter", "investor", "admin"]
@@ -88,10 +84,7 @@ class UserResponse(BaseModel):
     avatar_url: str | None
     role: AuthenticatedUserRole
     needs_role: bool
-<<<<<<< HEAD
-=======
     is_demo: bool
->>>>>>> loop/work
     locale: Literal["uz", "ru", "en"]
     auth_provider: str
     email_verified: bool
@@ -101,11 +94,7 @@ class UserResponse(BaseModel):
 
 class TokenResponse(BaseModel):
     access_token: str
-<<<<<<< HEAD
-    refresh_token: str
-=======
     refresh_token: str | None
->>>>>>> loop/work
     expires_in: int
     token_type: Literal["bearer"] = "bearer"
     user: UserResponse
@@ -283,18 +272,11 @@ class MarketplacePublicPlan(BaseModel):
 
 
 class MarketplaceListingDetailResponse(MarketplaceListingResponse):
-<<<<<<< HEAD
-    plan: PlanGenerateResponse
-
-
-class LedgerEntryCreateRequest(StrictInput):
-=======
     plan: MarketplacePublicPlan
 
 
 class LedgerEntryCreateRequest(StrictInput):
     business_id: str | None = Field(default=None, min_length=1, max_length=36)
->>>>>>> loop/work
     entry_date: date = Field(strict=False)
     category: str = Field(min_length=1, max_length=64)
     amount: Annotated[SignedDecimal, Field(max_digits=20, decimal_places=2)]
@@ -303,10 +285,7 @@ class LedgerEntryCreateRequest(StrictInput):
 
 class LedgerEntryResponse(BaseModel):
     id: str
-<<<<<<< HEAD
-=======
     business_id: str | None = None
->>>>>>> loop/work
     entry_date: date
     category: str
     amount: str

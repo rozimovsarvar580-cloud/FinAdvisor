@@ -44,6 +44,28 @@ export function taskNeeds(task) {
     .flatMap((match) => match[1].split(",").map((item) => item.trim()).filter(Boolean));
 }
 
+export function blockerApplies(blockerText, task, tasks) {
+  const blockerIds = new Set([
+    ...[...blockerText.matchAll(/\bH\d+\b/gi)].map(([id]) => id.toUpperCase()),
+    ...[...blockerText.matchAll(/\bTask\s+(\d+(?:\.\d+)+)\b/gi)].map(([, id]) => id),
+  ]);
+  if (blockerIds.size === 0) return true;
+
+  const byId = new Map(tasks.map((item) => [item.id, item]));
+  const prerequisites = new Set();
+  const visit = (id) => {
+    if (prerequisites.has(id)) return;
+    prerequisites.add(id);
+    const dependency = byId.get(id);
+    if (dependency) {
+      for (const requiredId of taskNeeds(dependency)) visit(requiredId);
+    }
+  };
+  visit(task.id);
+
+  return [...blockerIds].some((id) => prerequisites.has(id));
+}
+
 export function runTaskChecks(task, { root = process.cwd(), python = "python", runCommand = spawnSync } = {}) {
   const problems = [];
 

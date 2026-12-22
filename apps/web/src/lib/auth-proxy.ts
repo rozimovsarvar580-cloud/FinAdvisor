@@ -36,12 +36,6 @@ export async function forwardAuthenticatedAuthRequest(
     cache: "no-store"
   });
   const responseBody = await response.text();
-<<<<<<< HEAD
-  const contentType = response.headers.get("content-type");
-  return new Response(responseBody || null, {
-    status: response.status,
-    headers: contentType ? { "Content-Type": contentType } : undefined
-=======
   const responseHeaders = new Headers();
   for (const header of ["Content-Type", "Content-Disposition", "Cache-Control"]) {
     const value = response.headers.get(header);
@@ -50,6 +44,5 @@ export async function forwardAuthenticatedAuthRequest(
   return new Response(responseBody || null, {
     status: response.status,
     headers: responseHeaders
->>>>>>> loop/work
   });
 }

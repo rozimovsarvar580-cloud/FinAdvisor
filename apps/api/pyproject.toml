@@ -46,10 +46,7 @@ finadvisor_api = [
   "fonts/OFL.txt",
   "data/*.yaml",
   "knowledge_seed.json",
-<<<<<<< HEAD
-=======
   "lead_magnet_messages.json",
->>>>>>> loop/work
   "pricing_catalog.json"
 ]
 

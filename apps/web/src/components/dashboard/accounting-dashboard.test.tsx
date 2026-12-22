@@ -23,7 +23,7 @@ describe("accounting dashboard", () => {
   });
 
   it("shows cached reports after the API becomes unavailable", async () => {
-    localStorage.setItem("finadvisor.dashboard.reports.v1", JSON.stringify({ day: { period: "day", start_date: "2026-10-26", end_date: "2026-10-26", currency: "UZS", revenue: "1000", expenses: "400", profit: "600", taxes: "50", stock: { in: "8", sold: "3", remaining: "5" } } }));
+    localStorage.setItem("finadvisor.dashboard.reports.v1.all", JSON.stringify({ day: { period: "day", start_date: "2026-10-26", end_date: "2026-10-26", currency: "UZS", revenue: "1000", expenses: "400", profit: "600", taxes: "50", stock: { in: "8", sold: "3", remaining: "5" } } }));
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
     render(<NextIntlClientProvider locale="en" messages={messages as unknown as AbstractIntlMessages}><AccountingDashboard /></NextIntlClientProvider>);
     expect(await screen.findByText("Offline: showing saved reports.")).toBeDefined();

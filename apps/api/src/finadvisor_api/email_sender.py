@@ -11,15 +11,11 @@ import httpx
 from finadvisor_api.config import Settings, get_settings
 from finadvisor_api.formatting import format_money, format_percent
 
-<<<<<<< HEAD
-EmailTemplate = Literal["verify", "reset", "welcome", "payment_retry"]
-=======
 EmailTemplate = Literal[
     "verify", "reset", "welcome", "payment_retry", "receipt",
     "payment_failed", "subscription_ended", "investor_contact_request",
     "support_contact_request", "team_invite", "weekly_digest",
 ]
->>>>>>> loop/work
 _MESSAGES = json.loads(
     files("finadvisor_api")
     .joinpath("auth_email_messages.json")
@@ -170,17 +166,6 @@ def send_welcome_email(recipient: str, locale: str, name: str) -> None:
     _send_template_email(recipient, locale, "welcome", {"name": name})
 
 
-<<<<<<< HEAD
-def send_payment_retry_email(
-    recipient: str, locale: str, amount: str, currency: str
-) -> None:
-    _send_template_email(
-        recipient,
-        locale,
-        "payment_retry",
-        {"amount": amount, "currency": currency},
-    )
-=======
 def send_team_invite_email(
     recipient: str, locale: str, inviter: str, token: str
 ) -> None:
@@ -346,4 +331,3 @@ def send_marketplace_email(recipient: str, locale: str, subject: str, body: str)
     message["To"] = recipient
     message.set_content(body)
     get_email_sender(settings).send(message)
->>>>>>> loop/work

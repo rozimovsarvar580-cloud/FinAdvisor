@@ -8,15 +8,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from finadvisor_api.database import SessionLocal
-<<<<<<< HEAD
-from finadvisor_api.email_sender import send_payment_retry_email
-=======
 from finadvisor_api.email_sender import (
     EmailDeliveryError,
     send_payment_retry_email,
     send_transactional_email,
 )
->>>>>>> loop/work
 from finadvisor_api.models import Invoice, Payment, Subscription, User
 from finadvisor_api.payment_provider import (
     PaymentProvider,
@@ -43,15 +39,11 @@ def _as_utc(value: datetime) -> datetime:
     return value.astimezone(_UTC)
 
 
-<<<<<<< HEAD
-def _expire_subscription(db: Session, subscription: Subscription) -> None:
-=======
 def _expire_subscription(
     db: Session,
     subscription: Subscription,
     send_ended_email: Callable[[str, str, str | None], None] | None = None,
 ) -> None:
->>>>>>> loop/work
     subscription.status = "expired"
     user = db.get(User, subscription.user_id)
     if user is not None:
@@ -63,14 +55,11 @@ def _expire_subscription(
     ):
         invoice.status = "uncollectible"
     db.commit()
-<<<<<<< HEAD
-=======
     if user is not None and send_ended_email is not None:
         try:
             send_ended_email(user.email, user.locale, user.telegram_chat_id)
         except EmailDeliveryError:
             pass
->>>>>>> loop/work
 
 
 def _create_due_invoices(db: Session, now: datetime) -> int:
@@ -187,11 +176,7 @@ def _start_or_resume_attempt(
     attempt: Payment,
     now: datetime,
     provider: PaymentProvider,
-<<<<<<< HEAD
-    send_retry_email: Callable[[str, str, str, str], None],
-=======
     send_retry_email: Callable[[str, str, str, str, str | None], None],
->>>>>>> loop/work
 ) -> tuple[bool, bool]:
     if attempt.status != "pending":
         return False, False
@@ -227,10 +212,7 @@ def _start_or_resume_attempt(
             user.locale,
             minor_units_to_decimal_string(invoice.amount_minor),
             invoice.currency,
-<<<<<<< HEAD
-=======
             user.telegram_chat_id,
->>>>>>> loop/work
         )
         attempt.retry_email_sent_at = now
         db.commit()
@@ -243,14 +225,10 @@ def run_renewals(
     *,
     now: datetime,
     provider: PaymentProvider,
-<<<<<<< HEAD
-    send_retry_email: Callable[[str, str, str, str], None] = send_payment_retry_email,
-=======
     send_retry_email: Callable[
         [str, str, str, str, str | None], None
     ] = send_payment_retry_email,
     send_ended_email: Callable[[str, str, str | None], None] | None = None,
->>>>>>> loop/work
 ) -> RenewalRunResult:
     if now.tzinfo is None:
         raise ValueError("Renewal job clock must be timezone-aware")
@@ -326,15 +304,11 @@ def run_renewals(
             for attempt in failed_attempts
         )
         if now >= first_failure + timedelta(days=GRACE_DAYS):
-<<<<<<< HEAD
-            _expire_subscription(db, subscription)
-=======
             _expire_subscription(
                 db,
                 subscription,
                 send_ended_email or _send_subscription_ended_email,
             )
->>>>>>> loop/work
             downgraded += 1
             continue
 
@@ -367,8 +341,6 @@ def run_renewals(
     )
 
 
-<<<<<<< HEAD
-=======
 def _send_subscription_ended_email(
     recipient: str, locale: str, chat_id: str | None
 ) -> None:
@@ -377,7 +349,6 @@ def _send_subscription_ended_email(
     )
 
 
->>>>>>> loop/work
 def main() -> None:
     provider = get_payment_provider()
     with SessionLocal() as db:

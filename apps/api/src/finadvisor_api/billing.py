@@ -16,10 +16,7 @@ from sqlalchemy.orm import Session
 from finadvisor_api.auth import get_current_user
 from finadvisor_api.config import get_settings
 from finadvisor_api.database import get_db
-<<<<<<< HEAD
-=======
 from finadvisor_api.email_sender import EmailDeliveryError, send_transactional_email
->>>>>>> loop/work
 from finadvisor_api.models import (
     Invoice,
     Payment,
@@ -38,13 +35,10 @@ from finadvisor_api.payment_provider import (
     get_payment_provider,
 )
 from finadvisor_api.pricing import PRICING_CATALOG
-<<<<<<< HEAD
-=======
 from finadvisor_api.referrals import (
     apply_pending_referral_rewards,
     grant_first_payment_referral_rewards,
 )
->>>>>>> loop/work
 
 router = APIRouter(prefix="/billing", tags=["billing"])
 
@@ -497,8 +491,6 @@ async def receive_webhook(
             user = db.get(User, subscription.user_id)
             if user is not None:
                 user.subscription_plan = subscription.plan
-<<<<<<< HEAD
-=======
         grant_first_payment_referral_rewards(db, invoice, now)
         if (
             subscription is not None
@@ -506,7 +498,6 @@ async def receive_webhook(
             and not subscription.cancel_at_period_end
         ):
             apply_pending_referral_rewards(db, invoice.user_id, subscription)
->>>>>>> loop/work
     elif event_type == "payment.failed" and payment_record.status == "pending":
         payment_record.status = "failed"
         payment_record.failed_at = payment_record.failed_at or now
@@ -522,8 +513,6 @@ async def receive_webhook(
         db.rollback()
         return {"received": True, "duplicate": True}
 
-<<<<<<< HEAD
-=======
     user = db.get(User, invoice.user_id)
     if user is not None:
         try:
@@ -543,7 +532,6 @@ async def receive_webhook(
         except EmailDeliveryError:
             pass
 
->>>>>>> loop/work
     return {"received": True, "duplicate": False}
 
 

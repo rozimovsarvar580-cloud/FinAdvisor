@@ -23,12 +23,6 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-<<<<<<< HEAD
-function request(path: string, cookies?: Record<string, string>) {
-  return new NextRequest(`http://localhost${path}`, {
-    headers: {
-      "x-forwarded-for": `${Math.random()}`,
-=======
 function request(
   path: string,
   cookies?: Record<string, string>,
@@ -37,7 +31,6 @@ function request(
   return new NextRequest(`http://localhost${path}`, {
     headers: {
       "x-forwarded-for": clientIp,
->>>>>>> loop/work
       ...(cookies
         ? {
             cookie: Object.entries(cookies)
@@ -46,8 +39,6 @@ function request(
           }
         : {})
     }
-<<<<<<< HEAD
-=======
   });
 }
 
@@ -59,14 +50,8 @@ describe("onboarding route protection", () => {
     }
 
     expect(i18nHandler).not.toHaveBeenCalled();
->>>>>>> loop/work
   });
-}
 
-<<<<<<< HEAD
-describe("onboarding route protection", () => {
-=======
->>>>>>> loop/work
   it("redirects unauthenticated users to the localized sign-in page", async () => {
     getToken.mockResolvedValue(null);
 
@@ -93,11 +78,26 @@ describe("onboarding route protection", () => {
     const response = await middleware(request("/en/onboarding/role"));
 
     expect(response?.status).toBe(200);
-<<<<<<< HEAD
-=======
     expect(response?.headers.get("x-middleware-request-x-next-intl-locale")).toBe(
       "en"
     );
+  });
+
+  it("allows business owners through to business onboarding", async () => {
+    getToken.mockResolvedValue({ needsRole: false, role: "tadbirkor" });
+
+    const response = await middleware(request("/en/onboarding/business"));
+
+    expect(response?.status).toBe(200);
+  });
+
+  it("keeps accountants out of owner business onboarding", async () => {
+    getToken.mockResolvedValue({ needsRole: false, role: "buxgalter" });
+
+    const response = await middleware(request("/ru/onboarding/business"));
+
+    expect(response?.status).toBe(307);
+    expect(response?.headers.get("location")).toContain("/ru/app");
   });
 
   it("forwards the locale for localized routes without rewriting back to themselves", async () => {
@@ -114,7 +114,6 @@ describe("onboarding route protection", () => {
     const response = await middleware(request("/"));
 
     expect(response?.status).toBe(200);
->>>>>>> loop/work
     expect(i18nHandler).toHaveBeenCalledOnce();
   });
 
@@ -151,12 +150,8 @@ describe("admin route protection", () => {
     const response = await middleware(request("/uz/admin"));
 
     expect(response?.status).toBe(200);
-<<<<<<< HEAD
-    expect(i18nHandler).toHaveBeenCalledOnce();
-=======
     expect(response?.headers.get("x-middleware-request-x-next-intl-locale")).toBe(
       "uz"
     );
->>>>>>> loop/work
   });
 });

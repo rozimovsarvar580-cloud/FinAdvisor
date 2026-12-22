@@ -37,11 +37,8 @@ const restaurantFormatSchema = z.enum([
 
 const planAssumptionsSchema = z.object({
   locale: z.enum(["uz", "ru", "en"]),
-<<<<<<< HEAD
-=======
   sector_id: z.string().default("restaurant_cafe"),
   inputs: z.record(z.unknown()).default({}),
->>>>>>> loop/work
   business_name: z.string(),
   restaurant_format: restaurantFormatSchema,
   location: z.string(),
@@ -665,16 +662,12 @@ export function PlanWizard({
               {t("next")}
             </Button>
           ) : (
-<<<<<<< HEAD
-            <Button disabled={isSubmitting} loading={isSubmitting} type="submit">
-=======
             <Button
               key="generate"
               disabled={isSubmitting}
               loading={isSubmitting}
               type="submit"
             >
->>>>>>> loop/work
               {isSubmitting ? t("generating") : t("generate")}
             </Button>
           )}

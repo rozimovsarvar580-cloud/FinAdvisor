@@ -1,9 +1,3 @@
-<<<<<<< HEAD
-from typing import Annotated
-from uuid import uuid4
-
-from fastapi import APIRouter, Depends, HTTPException, status
-=======
 import csv
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
@@ -16,19 +10,10 @@ from fastapi.responses import Response
 from finance_engine.money import accounting_totals, quantize_money, sum_decimal_amounts
 from openpyxl import Workbook, load_workbook
 from pydantic import BaseModel, Field
->>>>>>> loop/work
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from finadvisor_api.auth import get_current_user
-<<<<<<< HEAD
-from finadvisor_api.database import get_db
-from finadvisor_api.models import LedgerEntry, User
-from finadvisor_api.schemas import LedgerEntryCreateRequest, LedgerEntryResponse
-
-router = APIRouter(prefix="/accounting", tags=["accounting"])
-ACCOUNTING_ROLES = {"tadbirkor", "buxgalter"}
-=======
 from finadvisor_api.businesses import require_owned_business
 from finadvisor_api.database import get_db
 from finadvisor_api.models import (
@@ -108,13 +93,23 @@ def _record_date(data: dict[str, Any]) -> date | None:
         return None
 
 
-def _build_report(db: Session, user: User, period: str, today: date) -> dict[str, Any]:
+def _build_report(
+    db: Session,
+    user: User,
+    period: str,
+    today: date,
+    business_id: str | None = None,
+) -> dict[str, Any]:
     start, end = _report_dates(period, today)
     owner_id = resolve_accounting_owner_id(db, user)
-    records = db.scalars(select(AccountingRecord).where(
+    require_owned_business(db, business_id, owner_id)
+    record_query = select(AccountingRecord).where(
         AccountingRecord.owner_id == owner_id,
         AccountingRecord.resource.in_(("sales", "expenses", "stock-movements", "inventory")),
-    )).all()
+    )
+    if business_id is not None:
+        record_query = record_query.where(AccountingRecord.business_id == business_id)
+    records = db.scalars(record_query).all()
     selected = [r for r in records if (d := _record_date(r.data)) is not None and start <= d <= end]
     sales = [r for r in selected if r.resource == "sales"]
     expenses = [r for r in selected if r.resource == "expenses"]
@@ -150,7 +145,6 @@ class AccountingPreferenceRequest(BaseModel):
 def _require_role(user: User, roles: set[str]) -> None:
     if user.role not in roles:
         raise HTTPException(status_code=403, detail="accounting.role_required")
->>>>>>> loop/work
 
 
 def _require_accounting_role(user: User) -> None:
@@ -164,10 +158,7 @@ def _require_accounting_role(user: User) -> None:
 def _entry_response(entry: LedgerEntry) -> LedgerEntryResponse:
     return LedgerEntryResponse(
         id=entry.id,
-<<<<<<< HEAD
-=======
         business_id=entry.business_id,
->>>>>>> loop/work
         entry_date=entry.entry_date,
         category=entry.category,
         amount=format(entry.amount, "f"),
@@ -180,15 +171,6 @@ def _entry_response(entry: LedgerEntry) -> LedgerEntryResponse:
 def list_entries(
     user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
-<<<<<<< HEAD
-) -> dict[str, list[LedgerEntryResponse]]:
-    _require_accounting_role(user)
-    entries = db.scalars(
-        select(LedgerEntry)
-        .where(LedgerEntry.owner_id == user.id)
-        .order_by(LedgerEntry.entry_date.desc(), LedgerEntry.created_at.desc())
-    ).all()
-=======
     business_id: str | None = None,
 ) -> dict[str, list[LedgerEntryResponse]]:
     _require_accounting_role(user)
@@ -200,7 +182,6 @@ def list_entries(
     entries = db.scalars(query.order_by(
         LedgerEntry.entry_date.desc(), LedgerEntry.created_at.desc()
     )).all()
->>>>>>> loop/work
     return {"items": [_entry_response(entry) for entry in entries]}
 
 
@@ -215,18 +196,12 @@ def create_entry(
     db: Annotated[Session, Depends(get_db)],
 ) -> LedgerEntryResponse:
     _require_accounting_role(user)
-<<<<<<< HEAD
-    entry = LedgerEntry(
-        id=f"ledger-{uuid4().hex}",
-        owner_id=user.id,
-=======
     owner_id = resolve_accounting_owner_id(db, user)
     business = require_owned_business(db, payload.business_id, owner_id)
     entry = LedgerEntry(
         id=f"ledger-{uuid4().hex}",
         owner_id=owner_id,
         business_id=business.id if business is not None else None,
->>>>>>> loop/work
         entry_date=payload.entry_date,
         category=payload.category,
         amount=payload.amount,
@@ -237,8 +212,6 @@ def create_entry(
     db.commit()
     db.refresh(entry)
     return _entry_response(entry)
-<<<<<<< HEAD
-=======
 
 
 @router.get("/preferences")
@@ -611,9 +584,10 @@ def get_report(
     period: str,
     user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
+    business_id: str | None = None,
 ) -> dict[str, Any]:
     _require_accounting_role(user)
-    return _build_report(db, user, period, datetime.now(UTC).date())
+    return _build_report(db, user, period, datetime.now(UTC).date(), business_id)
 
 
 @reports_router.get("/{period}/export.{format}")
@@ -622,9 +596,12 @@ def export_report(
     format: str,
     user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
+    business_id: str | None = None,
 ) -> Response:
     _require_accounting_role(user)
-    report = _build_report(db, user, period, datetime.now(UTC).date())
+    report = _build_report(
+        db, user, period, datetime.now(UTC).date(), business_id
+    )
     if format == "xlsx":
         from openpyxl import Workbook
 
@@ -658,6 +635,3 @@ def export_report(
         return Response(output.getvalue(), media_type="application/pdf",
                         headers={"Content-Disposition": f'attachment; filename="report-{period}.pdf"'})
     raise HTTPException(status_code=404, detail="reports.format_not_found")
-
-
->>>>>>> loop/work

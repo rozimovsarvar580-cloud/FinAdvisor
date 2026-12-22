@@ -303,11 +303,8 @@ def test_saved_plan_edits_create_owner_scoped_revisions(
     with api_database() as db:
         saved = db.get(SavedBusinessPlan, created_body["plan_id"])
         assert saved is not None
-<<<<<<< HEAD
-=======
         assert saved.sector_id == "restaurant_cafe"
         assert saved.inputs == {}
->>>>>>> loop/work
         assert saved.generated_plan["version"] == 2
         assert len(saved.generated_plan["calculator_results"]) == 1
         assert [item["summary"] for item in saved.generated_plan["versions"]] == [
@@ -398,8 +395,6 @@ def test_plan_history_and_sharing_are_owner_scoped(
     ]
 
 
-<<<<<<< HEAD
-=======
 def test_saved_plan_can_be_reloaded_only_by_its_owner(
     business_owner: User,
     api_database,
@@ -455,7 +450,6 @@ def test_saved_plan_draft_can_be_reloaded_before_generation(
     assert response.json()["generated_plan"] is None
 
 
->>>>>>> loop/work
 def test_saved_plan_edits_cannot_access_another_owners_plan(
     business_owner: User,
     api_database,
@@ -574,8 +568,6 @@ def test_investor_qa_uses_saved_plan_and_returns_grounded_answers(
     assert "Do not calculate, estimate, invent" in captured["prompt"]
 
 
-<<<<<<< HEAD
-=======
 def test_investor_qa_adapts_questions_to_saved_sector(
     monkeypatch: pytest.MonkeyPatch,
     business_owner: User,
@@ -642,7 +634,6 @@ def test_investor_qa_adapts_questions_to_saved_sector(
     assert "Adapt questions to the selected sector" in captured["prompt"]
 
 
->>>>>>> loop/work
 def test_save_calculator_result_recalculates_and_attaches_to_owned_plan(
     business_owner: User, api_database
 ) -> None:
@@ -730,6 +721,72 @@ def test_save_calculator_result_does_not_accept_another_owners_plan(
 
     assert response.status_code == 404
     assert response.json()["detail"] == "plans.plan_not_found"
+
+
+def test_history_lists_renames_and_deletes_only_owned_business_plans(
+    business_owner: User, api_database
+) -> None:
+    session_factory = api_database
+    other_owner = User(
+        id="other-history-owner",
+        email="other-history-owner@example.com",
+        name="Other Owner",
+        role="tadbirkor",
+    )
+    with session_factory() as db:
+        db.add_all(
+            [
+                business_owner,
+                other_owner,
+                SavedBusinessPlan(
+                    id="history-plan-one",
+                    owner_id=business_owner.id,
+                    business_id="business-one",
+                    business_name="First plan",
+                    location="Tashkent",
+                    request_payload=plan_payload,
+                    generated_plan={"summary": "First"},
+                ),
+                SavedBusinessPlan(
+                    id="history-plan-two",
+                    owner_id=business_owner.id,
+                    business_id="business-two",
+                    business_name="Second plan",
+                    location="Tashkent",
+                    request_payload=plan_payload,
+                    generated_plan={"summary": "Second"},
+                ),
+                SavedBusinessPlan(
+                    id="private-history-plan",
+                    owner_id=other_owner.id,
+                    business_name="Private plan",
+                    location="Tashkent",
+                    request_payload=plan_payload,
+                    generated_plan={"summary": "Private"},
+                ),
+            ]
+        )
+        db.commit()
+
+    listing = client.get("/plans/mine?business_id=business-one")
+    assert listing.status_code == 200
+    assert [item["id"] for item in listing.json()["items"]] == ["history-plan-one"]
+
+    renamed = client.patch(
+        "/plans/history-plan-one",
+        json={"title": "Renamed plan"},
+    )
+    assert renamed.status_code == 200
+    assert renamed.json()["business_name"] == "Renamed plan"
+    assert client.patch(
+        "/plans/private-history-plan",
+        json={"title": "Not yours"},
+    ).status_code == 404
+    assert client.delete("/plans/private-history-plan").status_code == 404
+
+    deleted = client.delete("/plans/history-plan-one")
+    assert deleted.status_code == 204
+    assert client.get("/plans/history-plan-one").status_code == 404
 
 
 def test_investor_qa_rejects_unprovided_numbers(

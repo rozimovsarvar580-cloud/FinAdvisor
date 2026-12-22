@@ -48,9 +48,9 @@ const goalDestinations: Record<
     investor: "/investors"
   },
   get_loan: {
-    tadbirkor: "/calculators/loan",
-    buxgalter: "/calculators/loan",
-    investor: "/calculators/loan"
+    tadbirkor: "/app/finadvisor",
+    buxgalter: "/app/finadvisor",
+    investor: "/app/finadvisor"
   },
   invest: {
     tadbirkor: "/investors",

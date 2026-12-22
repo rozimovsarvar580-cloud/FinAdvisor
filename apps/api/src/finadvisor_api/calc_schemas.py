@@ -409,8 +409,6 @@ class RevenueProjectionResponse(BaseModel):
     explanation: ExplanationResponse
 
 
-<<<<<<< HEAD
-=======
 class HealthMetricResponse(BaseModel):
     key: str
     value: str
@@ -509,7 +507,6 @@ class PricingMarginResponse(BaseModel):
     explanation: ExplanationResponse
 
 
->>>>>>> loop/work
 CalculationResponse: TypeAlias = Annotated[
     AnnuityResponse
     | DifferentialResponse
@@ -522,12 +519,8 @@ CalculationResponse: TypeAlias = Annotated[
     | ReverseRevenueResponse
     | StartupCostResponse
     | LoanAffordabilityResponse
-<<<<<<< HEAD
-    | RevenueProjectionResponse,
-=======
     | RevenueProjectionResponse
     | HealthCheckResponse
     | PricingMarginResponse,
->>>>>>> loop/work
     Field(discriminator="calculation_type"),
 ]

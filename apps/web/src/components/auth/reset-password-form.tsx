@@ -7,13 +7,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-<<<<<<< HEAD
-import { Input } from "@/components/ui/input";
-import { Link } from "@/i18n/navigation";
-=======
 import { Link } from "@/i18n/navigation";
 import { PasswordField } from "./password-field";
->>>>>>> loop/work
 
 const resetPasswordSchema = z
   .object({
@@ -94,16 +89,9 @@ export function ResetPasswordForm({ token }: { token: string }) {
             <label className="text-sm font-medium" htmlFor="reset-password">
               {t("password")}
             </label>
-<<<<<<< HEAD
-            <Input
-              autoComplete="new-password"
-              id="reset-password"
-              type="password"
-=======
             <PasswordField
               autoComplete="new-password"
               id="reset-password"
->>>>>>> loop/work
               {...register("password")}
             />
             {formErrors.password?.message ? (
@@ -119,16 +107,9 @@ export function ResetPasswordForm({ token }: { token: string }) {
             >
               {t("confirmation")}
             </label>
-<<<<<<< HEAD
-            <Input
-              autoComplete="new-password"
-              id="reset-password-confirmation"
-              type="password"
-=======
             <PasswordField
               autoComplete="new-password"
               id="reset-password-confirmation"
->>>>>>> loop/work
               {...register("confirmation")}
             />
             {formErrors.confirmation?.message ? (

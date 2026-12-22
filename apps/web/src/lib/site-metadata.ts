@@ -38,11 +38,7 @@ export function buildMetadata({
   const copy = messages[localizedLocale];
   const canonicalUrl = getCanonicalUrl(pathname, localizedLocale);
   const title = `${siteConfig.name} | ${copy.landing.hero.title}`;
-<<<<<<< HEAD
-  const description = copy.landing.hero.description;
-=======
   const description = `${siteConfig.name}: ${copy.landing.hero.description}`;
->>>>>>> loop/work
   const languages = Object.fromEntries(
     routing.locales.map((item) => {
       const localizedPath = pathname === "/" ? `/${item}` : `/${item}${pathname}`;
@@ -96,9 +92,6 @@ export function buildProductStructuredData(locale = routing.defaultLocale) {
   };
 }
 
-<<<<<<< HEAD
-export function buildSitemapEntries() {
-=======
 export function buildSectorMetadata(
   locale: string,
   sectorId: string,
@@ -174,7 +167,6 @@ export function buildSectorStructuredData(
 }
 
 export function buildSitemapEntries(sectorIds: readonly string[] = []) {
->>>>>>> loop/work
   const routes = [
     "/",
     "/about",

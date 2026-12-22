@@ -4,20 +4,12 @@ from datetime import UTC, date, datetime
 
 from fastapi import HTTPException, status
 from finance_engine.ai_cost import estimate_ai_cost
-<<<<<<< HEAD
-from sqlalchemy import select, update
-=======
 from sqlalchemy import func, select, update
->>>>>>> loop/work
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from finadvisor_api.ai_client import capture_token_usage
-<<<<<<< HEAD
-from finadvisor_api.models import AIUsageDaily, User
-=======
 from finadvisor_api.models import AdvisorReport, AIUsageDaily, User
->>>>>>> loop/work
 from finadvisor_api.plan_limits import UPGRADE_HINTS, limits_for_plan
 
 
@@ -95,8 +87,6 @@ def reserve_ai_request(db: Session, user: User) -> date:
     raise RuntimeError("Could not reserve the daily AI request")
 
 
-<<<<<<< HEAD
-=======
 def reserve_advisor_report(db: Session, user: User) -> None:
     try:
         limit = limits_for_plan(user.subscription_plan).advisor_reports
@@ -142,7 +132,6 @@ def reserve_advisor_report(db: Session, user: User) -> None:
         )
 
 
->>>>>>> loop/work
 def record_ai_token_usage(
     db: Session,
     user_id: str,

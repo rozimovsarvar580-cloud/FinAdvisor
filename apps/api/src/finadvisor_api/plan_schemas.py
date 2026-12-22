@@ -78,8 +78,6 @@ class PlanGenerateResponse(StrictInput):
     markdown: str
     calculations: PlanCalculations
     assumptions: PlanGenerateRequest
-<<<<<<< HEAD
-=======
 
 
 class SectorPlanGenerateRequest(StrictInput):
@@ -121,7 +119,6 @@ class SectorPlanGenerateResponse(StrictInput):
     assumptions: SectorPlanGenerateRequest
     clarifying_questions: list[ClarificationText]
     stated_assumptions: list[ClarificationText]
->>>>>>> loop/work
 
 
 class SavedPlanSummary(StrictInput):
@@ -134,8 +131,10 @@ class SavedPlanSummary(StrictInput):
     created_at: datetime
 
 
-<<<<<<< HEAD
-=======
+class SavedPlanRenameRequest(StrictInput):
+    title: str = Field(min_length=1, max_length=200)
+
+
 class SectorPlanCreateRequest(StrictInput):
     business_id: str | None = Field(default=None, min_length=1, max_length=36)
     business_name: str = Field(min_length=1, max_length=200)
@@ -154,7 +153,6 @@ class SectorPlanCreateResponse(StrictInput):
     created_at: datetime
 
 
->>>>>>> loop/work
 class PlanVersionSnapshot(StrictInput):
     version: int = Field(ge=1)
     created_at: datetime
@@ -175,11 +173,6 @@ class PlanShareResponse(StrictInput):
 
 class SavedPlanGenerateResponse(PlanGenerateResponse):
     plan_id: str
-<<<<<<< HEAD
-    version: int = Field(ge=1)
-
-
-=======
     business_id: str | None = None
     version: int = Field(ge=1)
 
@@ -195,7 +188,6 @@ class SavedPlanDetailsResponse(StrictInput):
     generated_plan: SavedPlanGenerateResponse | None
 
 
->>>>>>> loop/work
 CalculatorType = Literal[
     "annuity",
     "differential",

@@ -5,8 +5,11 @@ export async function proxyReportRequest(request: Request, period: string) {
   if (!authorization) return Response.json({ detail: "reports.authentication_required" }, { status: 401 });
   if (!periods.has(period)) return Response.json({ detail: "reports.period_not_found" }, { status: 404 });
   const apiUrl = process.env.FINADVISOR_API_URL ?? "http://127.0.0.1:8000";
+  const businessId = new URL(request.url).searchParams.get("business_id");
+  const upstreamUrl = new URL(`${apiUrl}/reports/${period}`);
+  if (businessId) upstreamUrl.searchParams.set("business_id", businessId);
   try {
-    const response = await fetch(`${apiUrl}/reports/${period}`, {
+    const response = await fetch(upstreamUrl.toString(), {
       headers: { Authorization: authorization }, cache: "no-store"
     });
     return new Response(await response.text(), {

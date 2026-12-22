@@ -20,12 +20,9 @@ export default function SignupPage({
     <AuthShell>
       <SignupForm
         callbackUrl={callbackUrl}
-<<<<<<< HEAD
-=======
         initialRole={
           searchParams.role === "buxgalter" ? "buxgalter" : "tadbirkor"
         }
->>>>>>> loop/work
         providersAvailable={getSocialProviderAvailability()}
       />
     </AuthShell>

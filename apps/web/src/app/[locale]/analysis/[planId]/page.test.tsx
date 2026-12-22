@@ -12,14 +12,12 @@ vi.mock("next/navigation", () => mocks);
 import AnalysisPage from "./page";
 
 describe("legacy analysis route", () => {
-  it("redirects to the functional plan analyzer instead of showing sample results", async () => {
+  it("redirects to FinAdvisor instead of showing sample results", async () => {
     await AnalysisPage({
       params: Promise.resolve({ locale: "en", planId: "legacy-id" })
     });
 
-    expect(mocks.redirect).toHaveBeenCalledWith(
-      "/en/app/tools/plan-analysis"
-    );
+    expect(mocks.redirect).toHaveBeenCalledWith("/en/app/finadvisor");
   });
 
   it("rejects unsupported locales", async () => {

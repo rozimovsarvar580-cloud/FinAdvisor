@@ -1,12 +1,7 @@
-import { notFound } from "next/navigation";
-
-import {
-  FinAdvisorToolPage,
-  type FinAdvisorTool
-} from "@/components/finadvisor/finadvisor-tool-page";
+import { notFound, redirect } from "next/navigation";
 
 const locales = ["uz", "ru", "en"] as const;
-const tools: FinAdvisorTool[] = [
+const tools = [
   "what-if",
   "plan-analysis",
   "ai-chat",
@@ -27,10 +22,10 @@ export default async function ToolPage({
   const { locale, tool } = await params;
   if (
     !locales.includes(locale as (typeof locales)[number]) ||
-    !tools.includes(tool as FinAdvisorTool)
+    !tools.includes(tool as (typeof tools)[number])
   ) {
     notFound();
   }
 
-  return <FinAdvisorToolPage tool={tool as FinAdvisorTool} />;
+  redirect(`/${locale}/app/finadvisor`);
 }

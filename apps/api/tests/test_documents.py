@@ -79,8 +79,6 @@ plan_response = {
 document_request = {"locale": "uz", "plan": plan_response}
 
 
-<<<<<<< HEAD
-=======
 def expected_pdf_money(value: str, locale: str) -> str:
     formatted = format_money(value, "UZS", locale)
     if locale == "en":
@@ -88,7 +86,6 @@ def expected_pdf_money(value: str, locale: str) -> str:
     return " ".join(formatted.split()[:3])
 
 
->>>>>>> loop/work
 def authorize_export_plan(monkeypatch: pytest.MonkeyPatch, plan: str = "pro") -> User:
     user = User(
         id="document-export-user",
@@ -117,13 +114,8 @@ def test_render_plan_pdf_returns_a_pdf_with_localized_document_content(locale: s
     assert "The restaurant will operate daily." in text
     assert "The plan includes cooks and servers." in text
     assert "Risks require ongoing review." in text
-<<<<<<< HEAD
-    assert "150,000,000.00 UZS" in text
-    assert "60,000,000.00" in text
-=======
     assert expected_pdf_money("150000000.00", locale) in text
     assert expected_pdf_money("60000000.00", locale) in text
->>>>>>> loop/work
 
     localized_headings = DOCUMENT_MESSAGES[locale]
     assert all(
@@ -143,13 +135,8 @@ def test_pdf_uses_engine_results_instead_of_submitted_calculations() -> None:
         page.extract_text() or "" for page in PdfReader(BytesIO(render_plan_pdf(request))).pages
     )
 
-<<<<<<< HEAD
-    assert "150,000,000.00 UZS" in text
-    assert "1.00 UZS" not in text
-=======
     assert expected_pdf_money("150000000.00", "en") in text
     assert expected_pdf_money("1.00", "en") not in text.splitlines()
->>>>>>> loop/work
 
 
 def test_render_plan_excel_has_multiple_sheets_and_engine_linked_formulas() -> None:
@@ -173,8 +160,6 @@ def test_render_plan_excel_has_multiple_sheets_and_engine_linked_formulas() -> N
     assert Decimal(str(workbook["Moliya"]["B2"].value)) == Decimal("150000000.00")
     assert workbook["Reja"]["B2"].value == plan_response["summary"]
     assert workbook["Taxminlar"]["B2"].value == "Oshxona"
-<<<<<<< HEAD
-=======
     assert workbook["Moliya"]["B2"].number_format == "#,##0.##"
     assert Decimal(str(workbook["Taxminlar"]["B12"].value)) == Decimal(30)
     assert (
@@ -185,7 +170,6 @@ def test_render_plan_excel_has_multiple_sheets_and_engine_linked_formulas() -> N
         workbook["Zararsizlik"]["B3"].number_format
         == excel_percent_number_format()
     )
->>>>>>> loop/work
     assert Decimal(str(workbook["Boshlang‘ich xarajatlar"]["D4"].value)) == Decimal("60000000.00")
     assert Decimal(str(workbook["Ish haqi"]["D4"].value)) == Decimal("70000000.00")
     monthly_pnl = workbook["Oylik P&L"]
@@ -286,12 +270,8 @@ def test_bank_pack_export_includes_loan_schedule_collateral_and_readiness(
         page.extract_text() or "" for page in PdfReader(BytesIO(response.content)).pages
     )
     assert "Loan request" in text
-<<<<<<< HEAD
-    assert "1,200,000.00 UZS" in text
-=======
     assert expected_pdf_money("1200000", "en") in text
     assert "12%" in text
->>>>>>> loop/work
     assert "Repayment schedule" in text
     assert "Collateral details were not supplied" in text
     assert "Bank readiness evidence score" in text
@@ -325,11 +305,7 @@ def test_synergy_export_includes_operating_strategy_and_engine_financials(
     assert "The restaurant will operate daily." in text
     assert "Staffing and responsibilities" in text
     assert "Operating financial signals" in text
-<<<<<<< HEAD
-    assert "150,000,000.00 UZS" in text
-=======
     assert expected_pdf_money("150000000.00", "en") in text
->>>>>>> loop/work
 
 
 @pytest.mark.parametrize("locale", ["uz", "ru", "en"])

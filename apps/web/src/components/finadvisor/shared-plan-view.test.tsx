@@ -83,10 +83,7 @@ describe("shared plan view", () => {
     expect(screen.getByText("Read-only summary")).toBeDefined();
     expect(screen.getByText("Daily service.")).toBeDefined();
     expect(screen.getByText("Read-only access")).toBeDefined();
-<<<<<<< HEAD
-=======
     expect(screen.getByText(/Created Oct 17, 2026/)).toBeDefined();
->>>>>>> loop/work
     expect(screen.queryByRole("button")).toBeNull();
   });
 

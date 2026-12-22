@@ -9,19 +9,14 @@ from finadvisor_api import ai_client
 from finadvisor_api.ai_client import (
     AIClientError,
     AIProvider,
-<<<<<<< HEAD
-    OpenAIClient,
-    capture_token_usage,
-    generate,
-    stream,
-)
-=======
+    AIToolDefinition,
     GeminiClient,
     OpenAIClient,
     capture_token_usage,
     generate,
     get_ai_provider,
     stream,
+    stream_with_tools,
 )
 from finadvisor_api.config import load_settings
 
@@ -180,7 +175,6 @@ def test_get_ai_provider_builds_gemini_client(monkeypatch: pytest.MonkeyPatch) -
     assert isinstance(provider, GeminiClient)
     assert provider.model == "gemini-test-model"
     assert provider.timeout == 12.5
->>>>>>> loop/work
 
 
 @pytest.mark.anyio
@@ -349,3 +343,180 @@ async def test_generate_requires_configured_api_key(
 
     with pytest.raises(AIClientError, match="OPENAI_API_KEY"):
         await generate("prompt", {})
+
+
+@pytest.mark.anyio
+async def test_openai_stream_with_tools_parses_function_call_and_usage() -> None:
+    async def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        assert body["tools"][0]["function"]["name"] == "finance_calculate"
+        assert body["tool_choice"] == "auto"
+        events = [
+            {
+                "choices": [
+                    {
+                        "delta": {
+                            "tool_calls": [
+                                {
+                                    "index": 0,
+                                    "id": "call-1",
+                                    "function": {
+                                        "name": "finance_calculate",
+                                        "arguments": '{"calculation_type":',
+                                    },
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            {
+                "choices": [
+                    {
+                        "delta": {
+                            "tool_calls": [
+                                {
+                                    "index": 0,
+                                    "function": {
+                                        "arguments": '"payroll","inputs":{}}',
+                                    },
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            {
+                "choices": [],
+                "usage": {"prompt_tokens": 12, "completion_tokens": 4},
+            },
+        ]
+        return httpx.Response(
+            200,
+            headers={"Content-Type": "text/event-stream"},
+            content="\n\n".join(
+                f"data: {json.dumps(event)}" for event in events
+            )
+            + "\n\ndata: [DONE]\n\n",
+            request=request,
+        )
+
+    client = OpenAIClient(
+        "test-key",
+        transport=httpx.MockTransport(handler),
+        sleep=lambda _: asyncio.sleep(0),
+    )
+    tools = [
+        AIToolDefinition(
+            "finance_calculate",
+            "Calculate using finance engine.",
+            {"type": "object"},
+        )
+    ]
+    token_usage: list[tuple[int | None, int | None]] = []
+    with capture_token_usage(
+        lambda input_count, output_count: token_usage.append(
+            (input_count, output_count)
+        )
+    ):
+        chunks = [
+            chunk
+            async for chunk in client.stream_with_tools("prompt", {}, tools)
+        ]
+
+    assert len(chunks) == 1
+    assert chunks[0].tool_calls[0].name == "finance_calculate"
+    assert chunks[0].tool_calls[0].arguments == {
+        "calculation_type": "payroll",
+        "inputs": {},
+    }
+    assert token_usage == [(12, 4)]
+
+
+@pytest.mark.anyio
+async def test_gemini_stream_with_tools_parses_function_call() -> None:
+    async def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        assert body["tools"][0]["functionDeclarations"][0]["name"] == "cashflow_forecast"
+        assert body["tools"][0]["functionDeclarations"][0]["parameters"]["type"] == "OBJECT"
+        event = {
+            "candidates": [
+                {
+                    "content": {
+                        "parts": [
+                            {
+                                "functionCall": {
+                                    "name": "cashflow_forecast",
+                                    "args": {},
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "usageMetadata": {
+                "promptTokenCount": 8,
+                "candidatesTokenCount": 2,
+            },
+        }
+        return httpx.Response(
+            200,
+            headers={"Content-Type": "text/event-stream"},
+            content=f"data: {json.dumps(event)}\n\n",
+            request=request,
+        )
+
+    client = GeminiClient(
+        "test-key",
+        transport=httpx.MockTransport(handler),
+        sleep=lambda _: asyncio.sleep(0),
+    )
+    tools = [
+        AIToolDefinition(
+            "cashflow_forecast",
+            "Forecast cash flow.",
+            {"type": "object", "properties": {}, "additionalProperties": False},
+        )
+    ]
+
+    chunks = [chunk async for chunk in client.stream_with_tools("prompt", {}, tools)]
+
+    assert len(chunks) == 1
+    assert chunks[0].tool_calls[0].name == "cashflow_forecast"
+    assert chunks[0].tool_calls[0].arguments == {}
+
+
+@pytest.mark.anyio
+async def test_stream_with_tools_uses_fake_provider(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    call = ai_client.AIToolCall("fake-call", "cashflow_forecast", {})
+
+    class FakeToolProvider:
+        async def generate(self, prompt: str, context: dict[str, object]) -> str:
+            return ""
+
+        async def stream(self, prompt: str, context: dict[str, object]):
+            yield "fallback"
+
+        async def stream_with_tools(
+            self,
+            prompt: str,
+            context: dict[str, object],
+            tools: list[AIToolDefinition],
+        ):
+            yield ai_client.AIStreamChunk(tool_calls=(call,))
+
+    fake_provider = FakeToolProvider()
+    monkeypatch.setattr(ai_client, "get_ai_provider", lambda: fake_provider)
+    tools = [
+        AIToolDefinition(
+            "cashflow_forecast",
+            "Forecast cash flow.",
+            {"type": "object"},
+        )
+    ]
+
+    chunks = [chunk async for chunk in stream_with_tools("prompt", {}, tools)]
+
+    assert chunks == [ai_client.AIStreamChunk(tool_calls=(call,))]

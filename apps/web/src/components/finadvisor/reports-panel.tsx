@@ -9,10 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
-<<<<<<< HEAD
-=======
 import { formatDateTime } from "@/lib/format";
->>>>>>> loop/work
 import {
   DocumentExportError,
   requestPlanDocument,
@@ -66,19 +63,12 @@ const documentFormats: { format: DocumentFormat; label: string }[] = [
 
 export function ReportsPanel({
   planResult,
-<<<<<<< HEAD
-  onPlanUpdated
-}: {
-  planResult?: PlanResult;
-  onPlanUpdated: (result: PlanResult) => void;
-=======
   onPlanUpdated,
   onCreatePlan
 }: {
   planResult?: PlanResult;
   onPlanUpdated: (result: PlanResult) => void;
   onCreatePlan: () => void;
->>>>>>> loop/work
 }) {
   const t = useTranslations("finadvisor.reports");
   const errors = useTranslations("errors");
@@ -618,11 +608,7 @@ export function ReportsPanel({
                     className="text-sm text-muted-foreground"
                     dateTime={item.created_at}
                   >
-<<<<<<< HEAD
-                    {new Date(item.created_at).toLocaleString(locale)}
-=======
                     {formatDateTime(item.created_at, locale)}
->>>>>>> loop/work
                   </time>
                   <p className="mt-1 text-sm text-muted-foreground">{item.summary}</p>
                 </div>

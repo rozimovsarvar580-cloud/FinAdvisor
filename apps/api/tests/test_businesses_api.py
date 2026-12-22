@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -274,6 +276,67 @@ def test_accounting_entries_and_records_are_attached_to_owned_businesses(
         assert ledger_entry.business_id == business_id
         assert accounting_record is not None
         assert accounting_record.business_id == business_id
+
+
+def test_reports_filter_by_business_and_check_business_ownership(
+    business_users,
+) -> None:
+    session_factory, owner, other_owner = business_users
+    with session_factory() as session:
+        db_owner = session.get(User, owner.id)
+        assert db_owner is not None
+        db_owner.subscription_plan = "business"
+        session.commit()
+    own_business = client.post("/businesses", json=_business_payload())
+    assert own_business.status_code == 201
+    second_business = client.post(
+        "/businesses", json=_business_payload("Second bakery")
+    )
+    assert second_business.status_code == 201
+    other_business = Business(
+        id="report-other-business",
+        owner_id=other_owner.id,
+        name="Other business",
+        sector_id="retail_shop",
+        location="Samarkand",
+        currency="UZS",
+    )
+    with session_factory() as session:
+        session.add_all(
+            [
+                other_business,
+                AccountingRecord(
+                    id="report-own-sale",
+                    owner_id=owner.id,
+                    business_id=own_business.json()["id"],
+                    resource="sales",
+                    client_id="own-sale",
+                    data={"date": datetime.now(UTC).date().isoformat(), "amount": "125"},
+                ),
+                AccountingRecord(
+                    id="report-other-sale",
+                    owner_id=owner.id,
+                    business_id=second_business.json()["id"],
+                    resource="sales",
+                    client_id="other-sale",
+                    data={"date": datetime.now(UTC).date().isoformat(), "amount": "75"},
+                ),
+            ]
+        )
+        session.commit()
+
+    all_businesses = client.get("/reports/year")
+    one_business = client.get(
+        f"/reports/year?business_id={own_business.json()['id']}"
+    )
+    assert all_businesses.status_code == 200
+    assert one_business.status_code == 200
+    assert all_businesses.json()["revenue"] == "200.00"
+    assert one_business.json()["revenue"] == "125.00"
+    assert (
+        client.get(f"/reports/year?business_id={other_business.id}").status_code
+        == 404
+    )
 
 
 def test_invalid_business_fields_and_sector_are_rejected(business_users) -> None:

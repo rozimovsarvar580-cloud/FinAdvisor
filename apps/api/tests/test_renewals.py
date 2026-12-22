@@ -74,15 +74,11 @@ def renewal_context(monkeypatch: pytest.MonkeyPatch):
     engine.dispose()
 
 
-<<<<<<< HEAD
-def _run(context, now: datetime, emails: list[tuple[str, str, str, str]] | None = None):
-=======
 def _run(
     context,
     now: datetime,
     emails: list[tuple[str, str, str, str, str | None]] | None = None,
 ):
->>>>>>> loop/work
     session_factory, _user_id, _subscription_id, provider = context
     sent_emails = emails if emails is not None else []
     with session_factory() as session:
@@ -144,11 +140,7 @@ def test_due_weekly_subscription_creates_one_idempotent_invoice_and_charge(
 
 
 def test_retries_follow_d6_schedule_and_downgrade_after_grace(renewal_context) -> None:
-<<<<<<< HEAD
-    emails: list[tuple[str, str, str, str]] = []
-=======
     emails: list[tuple[str, str, str, str, str | None]] = []
->>>>>>> loop/work
     _run(renewal_context, NOW, emails)
     _fail_attempt(renewal_context, NOW)
 
@@ -195,12 +187,8 @@ def test_retries_follow_d6_schedule_and_downgrade_after_grace(renewal_context) -
         and locale == "ru"
         and amount == "10.00"
         and currency == "USD"
-<<<<<<< HEAD
-        for recipient, locale, amount, currency in emails
-=======
         and chat_id is None
         for recipient, locale, amount, currency, chat_id in emails
->>>>>>> loop/work
     )
     assert _run(renewal_context, NOW + timedelta(days=8)).subscriptions_downgraded == 0
 
@@ -214,11 +202,7 @@ def test_failed_payment_webhook_starts_dunning_clock(
             return NOW
 
     monkeypatch.setattr(billing, "datetime", FrozenDateTime)
-<<<<<<< HEAD
-    emails: list[tuple[str, str, str, str]] = []
-=======
     emails: list[tuple[str, str, str, str, str | None]] = []
->>>>>>> loop/work
     _run(renewal_context, NOW, emails)
     session_factory, user_id, subscription_id, provider = renewal_context
     charge = provider.renewal_charges[0]

@@ -103,13 +103,10 @@ describe("billing checkout page", () => {
     renderBillingPage("weekly", redirect);
 
     expect(screen.getByText("$10")).toBeTruthy();
-<<<<<<< HEAD
-=======
     expect(await screen.findByText("No invoices yet.")).toBeTruthy();
     expect(
       screen.getByRole("link", { name: "View subscription options" }).getAttribute("href")
     ).toBe("#billing-checkout");
->>>>>>> loop/work
     const checkoutButton = screen.getByRole("button", {
       name: "Continue to checkout"
     });

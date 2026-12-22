@@ -67,7 +67,7 @@ describe("role onboarding page", () => {
         })
       );
       expect(update).toHaveBeenCalledOnce();
-      expect(replace).toHaveBeenCalledWith("/app/finadvisor");
+      expect(replace).toHaveBeenCalledWith("/app");
     });
   });
 

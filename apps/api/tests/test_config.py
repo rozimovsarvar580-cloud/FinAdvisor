@@ -10,10 +10,7 @@ def test_development_settings_have_local_defaults() -> None:
     assert settings.database_url == "sqlite:///./finadvisor.db"
     assert settings.redis_url == "redis://localhost:6379/0"
     assert settings.email_provider == "disabled"
-<<<<<<< HEAD
-=======
     assert settings.notifier_provider == "email"
->>>>>>> loop/work
     assert settings.payment_provider == "disabled"
     assert settings.email_port == 587
     assert settings.gemini_model == "gemini-3.5-flash-lite"
@@ -48,13 +45,10 @@ def test_settings_load_optional_integrations_and_api_urls() -> None:
             "EMAIL_USERNAME": "mailer",
             "EMAIL_PASSWORD": "email-password-placeholder",
             "EMAIL_FROM": "team@example.test",
-<<<<<<< HEAD
-=======
             "NOTIFIER_PROVIDER": "telegram",
             "TELEGRAM_BOT_TOKEN": "bot-token-placeholder",
             "TELEGRAM_BOT_USERNAME": "finadvisor_test_bot",
             "TELEGRAM_WEBHOOK_SECRET": "webhook-secret-placeholder",
->>>>>>> loop/work
             "RESEND_API_KEY": "resend-key-placeholder",
             "PAYMENT_PROVIDER": "test-provider",
             "PAYMENT_PUBLIC_KEY": "payment-public-placeholder",
@@ -76,13 +70,10 @@ def test_settings_load_optional_integrations_and_api_urls() -> None:
     assert settings.email_host == "mail.example"
     assert settings.email_username == "mailer"
     assert settings.email_from == "team@example.test"
-<<<<<<< HEAD
-=======
     assert settings.notifier_provider == "telegram"
     assert settings.telegram_bot_token == "bot-token-placeholder"
     assert settings.telegram_bot_username == "finadvisor_test_bot"
     assert settings.telegram_webhook_secret == "webhook-secret-placeholder"
->>>>>>> loop/work
     assert settings.resend_api_key == "resend-key-placeholder"
     assert settings.payment_provider == "test-provider"
     assert settings.payment_public_key == "payment-public-placeholder"

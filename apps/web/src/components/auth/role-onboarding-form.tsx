@@ -19,16 +19,11 @@ export function RoleOnboardingForm() {
   const { data: session, status, update } = useSession();
   const router = useRouter();
   const t = useTranslations("auth");
-<<<<<<< HEAD
-  const [role, setRole] = useState<UserRole>(() =>
-    getOnboardingRole(session?.user.role)
-=======
   const currentRole = session?.user.role;
   const [role, setRole] = useState<UserRole>(
     currentRole === "buxgalter" || currentRole === "investor"
       ? currentRole
       : "tadbirkor"
->>>>>>> loop/work
   );
   const [isSaving, setIsSaving] = useState(false);
   const [hasError, setHasError] = useState(false);
@@ -59,13 +54,8 @@ export function RoleOnboardingForm() {
       const updatedSession = await update();
       if (
         !updatedSession ||
-<<<<<<< HEAD
-        updatedSession.needsRole !== false ||
-        updatedSession.error === "RefreshAccessTokenError"
-=======
         updatedSession.needsRole ||
         updatedSession.user.role !== role
->>>>>>> loop/work
       ) {
         setHasError(true);
         return;

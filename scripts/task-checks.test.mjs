@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseTasks, hasMachineChecks, taskNeeds, runTaskChecks, markTasksDone } from "./task-checks.mjs";
+import {
+  blockerApplies,
+  parseTasks,
+  hasMachineChecks,
+  taskNeeds,
+  runTaskChecks,
+  markTasksDone,
+} from "./task-checks.mjs";
 
 test("parses task status, stage, and machine checks", () => {
   const tasks = parseTasks([
@@ -65,4 +72,26 @@ test("marks only specified incomplete tasks and preserves line endings", () => {
   const text = "- [ ] A1 First\r\n- [x] A2 Second\r\n";
   assert.equal(markTasksDone(text, ["A1", "A2"]), "- [x] A1 First\r\n- [x] A2 Second\r\n");
   assert.equal(markTasksDone(text, []), text);
+});
+
+test("applies existing human blockers only to tasks that depend on them", () => {
+  const tasks = parseTasks([
+    "## Stage 17",
+    "- [ ] 17.1 Business model",
+    "- [ ] 17.3 App shell",
+    "  - needs: 17.1",
+    "## Stage 5",
+    "- [ ] H5 Verify official rules",
+    "- [ ] 5.3 Payroll",
+    "  - needs: H5",
+  ].join("\n"));
+  const blockerText = "H17 provider setup and Task 5.3 are waiting for human action.";
+
+  assert.equal(blockerApplies(blockerText, tasks[1], tasks), false);
+  assert.equal(blockerApplies(blockerText, tasks[3], tasks), true);
+});
+
+test("keeps unscoped blocker notes fail-closed", () => {
+  const task = { id: "17.3", body: ["- needs: 17.1"] };
+  assert.equal(blockerApplies("A previous task needs human review.", task, [task]), true);
 });

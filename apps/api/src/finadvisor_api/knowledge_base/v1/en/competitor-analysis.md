@@ -1,9 +1,3 @@
----
-noteId: "f2f24de0fd4611f18c09f59cb7dbbc0b"
-tags: []
-
----
-
 # Competitor analysis
 
 Compare businesses using the same customer need and clearly defined dimensions, such as offer, service, channel, and published prices. Record the observation date and retain the original public source. Separate observed facts from interpretation and label unsupported comparisons as hypotheses.

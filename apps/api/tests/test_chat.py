@@ -7,12 +7,17 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from finadvisor_api import chat
-from finadvisor_api.ai_client import AIClientError
+from finadvisor_api.ai_client import (
+    AIClientError,
+    AIProviderStatus,
+    AIStreamChunk,
+    AIToolCall,
+)
 from finadvisor_api.auth import get_current_user
 from finadvisor_api.database import Base, get_db
 from finadvisor_api.knowledge import KnowledgeResult
 from finadvisor_api.main import app
-from finadvisor_api.models import ChatConversation, ChatMessage, User
+from finadvisor_api.models import AIUsageDaily, ChatConversation, ChatMessage, User
 
 client = TestClient(app)
 
@@ -74,11 +79,7 @@ def test_chat_stream_includes_retrieved_sources_and_prepared_plan(
 ) -> None:
     captured: dict[str, object] = {}
 
-<<<<<<< HEAD
-    def fake_search(db, query: str, top_k: int):
-=======
     def fake_search(db, query: str, top_k: int, locale: str):
->>>>>>> loop/work
         assert query == "How should I handle taxes?"
         assert top_k == 5
         assert locale == "en"
@@ -111,10 +112,7 @@ def test_chat_stream_includes_retrieved_sources_and_prepared_plan(
         json={
             "locale": "en",
             "message": "How should I handle taxes?",
-<<<<<<< HEAD
-=======
             "business_id": business_response.json()["id"],
->>>>>>> loop/work
             "plan_calculations": {
                 "monthly_revenue": "1000",
                 "monthly_payroll": "100",
@@ -168,67 +166,88 @@ def test_chat_stream_includes_retrieved_sources_and_prepared_plan(
     assert messages[0].content == "How should I handle taxes?"
     assert messages[1].content == "Answer stream"
     assert conversation.owner_id == chat_database[1].id
-<<<<<<< HEAD
+    assert conversation.business_id == business_response.json()["id"]
 
 
-def test_chat_reuses_owner_history_and_exposes_saved_conversation(
+def test_chat_executes_tools_and_requests_confirmation_for_external_search(
     monkeypatch: pytest.MonkeyPatch,
     chat_database,
 ) -> None:
-    contexts: list[dict[str, object]] = []
-
+    captured: dict[str, object] = {}
     monkeypatch.setattr(
         chat,
         "search_knowledge",
-        lambda db, query, top_k: [],
+        lambda db, query, top_k, locale: [],
+    )
+    monkeypatch.setattr(
+        chat,
+        "get_ai_provider_status",
+        lambda: AIProviderStatus(True, "openai", "fake-model"),
     )
 
-    async def fake_stream(prompt: str, context: dict[str, object]):
-        contexts.append(context)
-        yield "Grounded answer."
+    async def fake_tool_stream(prompt, context, tools):
+        assert {tool.name for tool in tools} >= {
+            "finance_calculate",
+            "market_research",
+        }
+        yield AIStreamChunk(
+            tool_calls=(
+                AIToolCall(
+                    "call-research",
+                    "market_research",
+                    {},
+                ),
+                AIToolCall("call-invalid", "unknown_tool", {}),
+            )
+        )
 
+    async def fake_stream(prompt, context):
+        captured["tool_results"] = context["tool_results"]
+        yield "Please confirm before I search."
+
+    monkeypatch.setattr(chat, "stream_with_tools", fake_tool_stream)
     monkeypatch.setattr(chat, "stream", fake_stream)
-    first = client.post(
-        "/chat/stream",
-        json={"locale": "en", "message": "What is my project?"},
+
+    business_response = client.post(
+        "/businesses",
+        json={
+            "name": "Confirmation bakery",
+            "sector_id": "retail_shop",
+            "location": "Tashkent",
+        },
     )
-    conversation_id = first.headers["x-conversation-id"]
-    second = client.post(
+    response = client.post(
         "/chat/stream",
         json={
             "locale": "en",
-            "message": "What marketing should I use?",
-            "conversation_id": conversation_id,
+            "message": "Find local market information for my business.",
+            "business_id": business_response.json()["id"],
+            "use_tools": True,
         },
     )
-    assert second.status_code == 200, second.text
-    assert contexts[1]["intent"] == "marketing"
-    assert contexts[1]["conversation_history"] == [
-        {"role": "user", "content": "What is my project?"},
-        {"role": "assistant", "content": "Grounded answer."},
-    ]
 
-    history = client.get(f"/chat/conversations/{conversation_id}")
-    listings = client.get("/chat/conversations")
+    confirmation_frame = next(
+        frame
+        for frame in response.text.split("\n\n")
+        if frame.startswith("event: tool_confirmation_required")
+    )
+    confirmation = json.loads(confirmation_frame.split("data:", 1)[1])
+    tool_result_frame = next(
+        frame
+        for frame in response.text.split("\n\n")
+        if frame.startswith("event: tool_result")
+    )
+    tool_result = json.loads(tool_result_frame.split("data:", 1)[1])
+    assert response.status_code == 200
+    assert confirmation["tool_name"] == "market_research"
+    assert captured["tool_results"][0]["result"]["confirmation_required"] is True
+    assert tool_result["result"]["error_code"] == "ai_tools.unknown_tool"
 
-    assert history.status_code == 200
-    assert [message["role"] for message in history.json()["messages"]] == [
-        "user",
-        "assistant",
-        "user",
-        "assistant",
-    ]
-    assert history.json()["id"] == conversation_id
-    assert listings.status_code == 200
-    assert [item["id"] for item in listings.json()] == [conversation_id]
-
-
-def test_chat_stream_surfaces_ai_errors_as_sse_event(
-    monkeypatch: pytest.MonkeyPatch,
-    chat_database,
-) -> None:
-=======
-    assert conversation.business_id == business_response.json()["id"]
+    with chat_database[0]() as db:
+        usage = db.query(AIUsageDaily).one()
+    assert usage.requests == 1
+    assert usage.completed_requests == 1
+    assert usage.unknown_token_usage_requests == 1
 
 
 def test_plan_builder_mode_uses_the_plan_builder_prompt(
@@ -237,7 +256,6 @@ def test_plan_builder_mode_uses_the_plan_builder_prompt(
 ) -> None:
     captured: dict[str, object] = {}
 
->>>>>>> loop/work
     monkeypatch.setattr(
         chat,
         "search_knowledge",
@@ -347,8 +365,6 @@ def test_chat_stream_surfaces_ai_errors_as_sse_event(
     assert "chat.ai_unavailable" in response.text
 
 
-<<<<<<< HEAD
-=======
 def test_demo_chat_stream_does_not_persist_conversation(
     monkeypatch: pytest.MonkeyPatch,
     chat_database,
@@ -379,20 +395,15 @@ def test_demo_chat_stream_does_not_persist_conversation(
         assert db.scalar(select(ChatMessage)) is None
 
 
->>>>>>> loop/work
 def test_chat_conversation_history_is_owner_scoped(
     monkeypatch: pytest.MonkeyPatch,
     chat_database,
 ) -> None:
-<<<<<<< HEAD
-    monkeypatch.setattr(chat, "search_knowledge", lambda db, query, top_k: [])
-=======
     monkeypatch.setattr(
         chat,
         "search_knowledge",
         lambda db, query, top_k, locale: [],
     )
->>>>>>> loop/work
 
     async def fake_stream(prompt: str, context: dict[str, object]):
         yield "Answer."
@@ -416,6 +427,14 @@ def test_chat_conversation_history_is_owner_scoped(
     monkeypatch.setitem(app.dependency_overrides, get_current_user, lambda: other_user)
 
     assert client.get(f"/chat/conversations/{conversation_id}").status_code == 404
+    assert (
+        client.patch(
+            f"/chat/conversations/{conversation_id}",
+            json={"title": "Private conversation"},
+        ).status_code
+        == 404
+    )
+    assert client.delete(f"/chat/conversations/{conversation_id}").status_code == 404
     continuation = client.post(
         "/chat/stream",
         json={
@@ -425,3 +444,51 @@ def test_chat_conversation_history_is_owner_scoped(
         },
     )
     assert continuation.status_code == 404, continuation.text
+
+
+def test_chat_conversations_can_be_filtered_renamed_and_deleted(chat_database) -> None:
+    session_factory, user = chat_database
+    with session_factory() as db:
+        db.add_all(
+            [
+                ChatConversation(
+                    id="11111111-1111-4111-8111-111111111111",
+                    owner_id=user.id,
+                    business_id="business-one",
+                    title="First conversation",
+                ),
+                ChatConversation(
+                    id="22222222-2222-4222-8222-222222222222",
+                    owner_id=user.id,
+                    business_id="business-two",
+                    title="Second conversation",
+                ),
+                ChatMessage(
+                    conversation_id="11111111-1111-4111-8111-111111111111",
+                    role="user",
+                    content="First message",
+                ),
+            ]
+        )
+        db.commit()
+
+    filtered = client.get("/chat/conversations?business_id=business-one")
+    assert filtered.status_code == 200
+    assert [item["title"] for item in filtered.json()] == ["First conversation"]
+
+    renamed = client.patch(
+        "/chat/conversations/11111111-1111-4111-8111-111111111111",
+        json={"title": "  Updated conversation  "},
+    )
+    assert renamed.status_code == 200
+    assert renamed.json()["title"] == "Updated conversation"
+
+    deleted = client.delete(
+        "/chat/conversations/11111111-1111-4111-8111-111111111111"
+    )
+    assert deleted.status_code == 204
+    assert client.get(
+        "/chat/conversations/11111111-1111-4111-8111-111111111111"
+    ).status_code == 404
+    with session_factory() as db:
+        assert db.scalar(select(ChatMessage)) is None

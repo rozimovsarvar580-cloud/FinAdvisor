@@ -1,9 +1,13 @@
-import { SavedPlanReports } from "@/components/finadvisor/saved-plan-reports";
+import { notFound, redirect } from "next/navigation";
+
+const locales = ["uz", "ru", "en"] as const;
 
 export default async function ReportsPage({
-  searchParams
+  params
 }: {
-  searchParams: { planId?: string };
+  params: Promise<{ locale: string }>;
 }) {
-  return <SavedPlanReports requestedPlanId={searchParams.planId} />;
+  const { locale } = await params;
+  if (!locales.includes(locale as (typeof locales)[number])) notFound();
+  redirect(`/${locale}/app/finadvisor`);
 }

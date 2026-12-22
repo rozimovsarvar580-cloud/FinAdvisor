@@ -11,6 +11,18 @@ from .admin_metrics import (
     sum_decimal_amounts,
     sum_minor_units,
 )
+from .business_dashboard import (
+    BusinessDashboardInput,
+    BusinessDashboardResult,
+    DashboardActualBars,
+    DashboardChartPoint,
+    DashboardComparison,
+    DashboardComparisonInput,
+    DashboardLedgerEntry,
+    DashboardMonth,
+    calculate_business_dashboard,
+    calculate_dashboard_comparison,
+)
 from .capex import CapexInput, CapexItem, CapexResult, calculate_capex
 from .cashflow_forecast import (
     BudgetVsActualInput,
@@ -51,13 +63,11 @@ from .metrics import (
     calculate_break_even,
     calculate_payback,
 )
-<<<<<<< HEAD
 from .money import (
     decimal_amount_to_string,
     decimal_to_minor_units,
     usd_price_to_minor_units,
-=======
-from .money import decimal_to_minor_units, usd_price_to_minor_units
+)
 from .multi_sector_model import (
     BreakEvenAnalysis,
     CapacityUtilizationRevenue,
@@ -89,7 +99,6 @@ from .pricing_margin import (
     calculate_minimum_viable_price,
     calculate_price_change_what_if,
     calculate_product_margin,
->>>>>>> loop/work
 )
 from .projections import (
     PeriodProjection,
@@ -104,14 +113,11 @@ from .revenue_profit import (
     RevenueStream,
     calculate_revenue_profit,
 )
-<<<<<<< HEAD
-=======
 from .sectors import (
     REQUIRED_SECTOR_IDS,
     SectorDefinition,
     load_sectors,
 )
->>>>>>> loop/work
 from .startup_cost import (
     STARTUP_COST_CATEGORIES,
     StartupCostCategory,
@@ -180,19 +186,17 @@ def calculate_progressive_commission(annual_revenue: Decimal) -> CommissionResul
 
 
 __all__ = [
-<<<<<<< HEAD
-    "STARTUP_COST_CATEGORIES",
-=======
     "REQUIRED_SECTOR_IDS",
     "STARTUP_COST_CATEGORIES",
     "BreakEvenAnalysis",
->>>>>>> loop/work
     "BreakEvenInput",
     "BreakEvenResult",
     "BreakEvenVolumeInput",
     "BreakEvenVolumeResult",
     "BudgetVsActualInput",
     "BudgetVsActualResult",
+    "BusinessDashboardInput",
+    "BusinessDashboardResult",
     "CapacityUtilizationRevenue",
     "CapexInput",
     "CapexItem",
@@ -206,6 +210,12 @@ __all__ = [
     "CommissionResult",
     "CommissionTier",
     "CostOfGoods",
+    "DashboardActualBars",
+    "DashboardChartPoint",
+    "DashboardComparison",
+    "DashboardComparisonInput",
+    "DashboardLedgerEntry",
+    "DashboardMonth",
     "FinancialAdviceAction",
     "FinancialManagementAdviceInput",
     "FinancialManagementAdviceResult",
@@ -228,42 +238,34 @@ __all__ = [
     "PaybackInput",
     "PaybackResult",
     "PeriodProjection",
-<<<<<<< HEAD
-    "RecurringRevenueMinor",
-=======
     "PriceChangeWhatIfInput",
     "PriceChangeWhatIfResult",
     "ProductMarginInput",
     "ProductMarginResult",
     "ProjectBasedRevenue",
     "RecurringRevenue",
->>>>>>> loop/work
+    "RecurringRevenueMinor",
     "RevenueProfitInput",
     "RevenueProfitResult",
     "RevenueProjectionInput",
     "RevenueProjectionResult",
     "RevenueStream",
-<<<<<<< HEAD
-=======
     "SectorDefinition",
->>>>>>> loop/work
     "SensitivityScenario",
     "StartupCostCategory",
     "StartupCostEstimate",
     "StartupCostItem",
     "StartupCostLine",
-<<<<<<< HEAD
-    "calculate_break_even",
-    "calculate_cancellation_rate_percent",
-=======
     "UnitSalesRevenue",
     "calculate_13_week_cashflow_forecast",
     "calculate_break_even",
     "calculate_break_even_volume",
     "calculate_budget_vs_actual",
->>>>>>> loop/work
+    "calculate_business_dashboard",
+    "calculate_cancellation_rate_percent",
     "calculate_capex",
     "calculate_cashflow_forecast",
+    "calculate_dashboard_comparison",
     "calculate_financial_management_advice",
     "calculate_health_check",
     "calculate_marketing_budget_split",
@@ -275,19 +277,14 @@ __all__ = [
     "calculate_progressive_commission",
     "calculate_revenue_profit",
     "calculate_revenue_projection",
-<<<<<<< HEAD
     "decimal_amount_to_string",
-    "decimal_to_minor_units",
-    "estimate_startup_cost",
-    "normalize_recurring_revenue_minor",
-    "sum_decimal_amounts",
-    "sum_minor_units",
-=======
     "decimal_to_minor_units",
     "estimate_startup_cost",
     "load_health_benchmarks",
     "load_sectors",
     "load_tax_calendar",
->>>>>>> loop/work
+    "normalize_recurring_revenue_minor",
+    "sum_decimal_amounts",
+    "sum_minor_units",
     "usd_price_to_minor_units",
 ]

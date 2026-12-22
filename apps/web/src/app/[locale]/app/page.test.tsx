@@ -1,14 +1,14 @@
 import { render, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { session, replace } = vi.hoisted(() => ({
   session: {
     status: "loading" as string,
-<<<<<<< HEAD
-    data: { needsRole: false }
-=======
-    data: { needsRole: false, user: { role: "tadbirkor" as string } }
->>>>>>> loop/work
+    data: {
+      needsRole: false,
+      accessToken: "owner-token",
+      user: { role: "tadbirkor" as string }
+    }
   },
   replace: vi.fn()
 }));
@@ -26,12 +26,20 @@ import AppIndex from "./page";
 describe("localized app index", () => {
   beforeEach(() => {
     session.status = "loading";
-<<<<<<< HEAD
-    session.data = { needsRole: false };
-=======
-    session.data = { needsRole: false, user: { role: "tadbirkor" } };
->>>>>>> loop/work
+    session.data = {
+      needsRole: false,
+      accessToken: "owner-token",
+      user: { role: "tadbirkor" }
+    };
     replace.mockClear();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(Response.json([{ id: "biz-1" }]))
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("waits for the session before redirecting", () => {
@@ -42,16 +50,39 @@ describe("localized app index", () => {
 
   it("sends a new OAuth account to onboarding", async () => {
     session.status = "authenticated";
-<<<<<<< HEAD
-    session.data = { needsRole: true };
-=======
     session.data.needsRole = true;
->>>>>>> loop/work
 
     render(<AppIndex params={{ locale: "ru" }} />);
 
     await waitFor(() => {
       expect(replace).toHaveBeenCalledWith("/ru/onboarding/role");
+    });
+  });
+
+  it("sends a new owner without businesses to business onboarding", async () => {
+    session.status = "authenticated";
+    session.data.user.role = "tadbirkor";
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json([])));
+
+    render(<AppIndex params={{ locale: "uz" }} />);
+
+    await waitFor(() => {
+      expect(replace).toHaveBeenCalledWith("/uz/onboarding/business");
+    });
+  });
+
+  it("sends returning owners to their workspace", async () => {
+    session.status = "authenticated";
+    session.data.user.role = "tadbirkor";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(Response.json([{ id: "biz-1" }]))
+    );
+
+    render(<AppIndex params={{ locale: "en" }} />);
+
+    await waitFor(() => {
+      expect(replace).toHaveBeenCalledWith("/en/app/home");
     });
   });
 
@@ -64,8 +95,6 @@ describe("localized app index", () => {
       expect(replace).toHaveBeenCalledWith("/en/app/finadvisor");
     });
   });
-<<<<<<< HEAD
-=======
 
   it.each([
     ["tadbirkor", "/en/app/home"],
@@ -82,5 +111,4 @@ describe("localized app index", () => {
       expect(replace).toHaveBeenCalledWith(destination);
     });
   });
->>>>>>> loop/work
 });

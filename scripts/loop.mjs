@@ -4,6 +4,7 @@
 //   node scripts/loop.mjs              run the loop (needs AGENT_CMD)
 //   node scripts/loop.mjs --status     progress summary, next task, what waits on humans
 //   node scripts/loop.mjs --review     run a read-only review pass with a fresh agent session
+//   node scripts/loop.mjs --stage 17   restrict task selection to one stage
 //   DRY_RUN=1 node scripts/loop.mjs    print the next prompt, run nothing
 //
 // Environment:
@@ -25,7 +26,7 @@ import { createHash as hash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseTasks, runTaskChecks, taskNeeds } from "./task-checks.mjs";
+import { blockerApplies, parseTasks, runTaskChecks, taskNeeds } from "./task-checks.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);
@@ -39,6 +40,12 @@ const AGENT_TIMEOUT_MS = Number(process.env.AGENT_TIMEOUT_MIN ?? 30) * 60 * 1000
 const AGENT = process.env.AGENT_CMD;
 const DRY = process.env.DRY_RUN === "1";
 const args = new Set(process.argv.slice(2));
+const stageOptionIndex = process.argv.indexOf("--stage");
+const stageFilter = stageOptionIndex < 0 ? "" : process.argv[stageOptionIndex + 1] || "";
+if (stageOptionIndex >= 0 && (!stageFilter || stageFilter.startsWith("--"))) {
+  console.error("Pass a stage number after --stage, for example: node scripts/loop.mjs --stage 17");
+  process.exit(2);
+}
 
 mkdirSync(".loop", { recursive: true });
 const log = (m) => appendFileSync(".loop/progress.log", `${new Date().toISOString()} ${m}\n`);
@@ -55,9 +62,14 @@ const field = (t, key) => {
 const needsOf = taskNeeds;
 const fullText = (t) => `- [ ] ${t.id} ${t.title}\n${t.body.join("\n")}`.trimEnd();
 
-function pickNext(tasks) {
+function pickNext(tasks, selectedStage = "") {
   const byId = new Map(tasks.map((t) => [t.id, t]));
-  const open = tasks.filter((t) => !t.done && !isHuman(t));
+  const open = tasks.filter(
+    (t) =>
+      !t.done &&
+      !isHuman(t) &&
+      (!selectedStage || t.stage.toLowerCase().startsWith(`stage ${selectedStage.toLowerCase()}`)),
+  );
   const eligible = open.filter((t) => needsOf(t).every((id) => byId.get(id)?.done));
   return { next: eligible[0] ?? null, open, byId };
 }
@@ -164,11 +176,6 @@ if (!DRY && !process.env.ALLOW_DIRTY && gitOut(["status", "--porcelain"]).trim()
   console.error("Working tree is not clean. Commit or stash your changes first (or set ALLOW_DIRTY=1).");
   process.exit(2);
 }
-if (existsSync(".loop/blocked.md")) {
-  console.error(`A previous run left .loop/blocked.md:\n${read(".loop/blocked.md")}\nResolve it, delete the file, then run again.`);
-  process.exit(1);
-}
-
 const startedAt = Date.now();
 let fails = 0;
 let lastId = "";
@@ -180,7 +187,7 @@ for (let i = 1; i <= MAX_ITER; i++) {
     break;
   }
   const tasks = parseTasks(read(TASKS_FILE));
-  const { next, open, byId } = pickNext(tasks);
+  const { next, open, byId } = pickNext(tasks, stageFilter);
   if (!next) {
     if (open.length === 0) {
       console.log("All agent tasks are done.");
@@ -190,6 +197,13 @@ for (let i = 1; i <= MAX_ITER; i++) {
     for (const t of open) for (const id of needsOf(t)) if (!byId.get(id)?.done) waiting.add(id);
     console.log(`No eligible task. ${open.length} task(s) wait on: ${[...waiting].join(", ")}\nRun: node scripts/loop.mjs --status`);
     process.exit(3);
+  }
+  if (
+    existsSync(".loop/blocked.md") &&
+    blockerApplies(read(".loop/blocked.md"), next, tasks)
+  ) {
+    console.error(`A previous run left a blocker that applies to ${next.id}:\n${read(".loop/blocked.md")}`);
+    process.exit(1);
   }
   if (next.id !== lastId) fails = 0;
   lastId = next.id;
@@ -208,6 +222,7 @@ for (let i = 1; i <= MAX_ITER; i++) {
   }
 
   const before = fingerprint();
+  const blockedBefore = existsSync(".loop/blocked.md") ? read(".loop/blocked.md") : null;
   const doneBefore = new Set(tasks.filter((t) => t.done).map((t) => t.id));
   const agent = callAgent(prompt);
   if (agent.error) console.error(`agent error: ${agent.error.message}`);
@@ -227,8 +242,13 @@ for (let i = 1; i <= MAX_ITER; i++) {
   }
 
   // agent asked for a human
-  if (existsSync(".loop/blocked.md")) {
-    console.error(`\nAgent is blocked:\n${read(".loop/blocked.md")}`);
+  const blockedAfter = existsSync(".loop/blocked.md") ? read(".loop/blocked.md") : null;
+  if (blockedAfter !== blockedBefore) {
+    console.error(
+      blockedAfter
+        ? `\nAgent is blocked:\n${blockedAfter}`
+        : "\nAgent removed .loop/blocked.md; inspect this change before continuing.",
+    );
     log(`BLOCKED ${next.id}`);
     process.exit(1);
   }

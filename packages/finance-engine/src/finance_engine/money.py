@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-=======
 from collections.abc import Iterable
->>>>>>> loop/work
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 CENT = Decimal("0.01")
@@ -35,15 +32,8 @@ def minor_units_to_decimal_string(amount_minor: int) -> str:
 
 
 def decimal_amount_to_string(amount: Decimal) -> str:
-<<<<<<< HEAD
-    if not amount.is_finite():
-        raise ValueError("Money amount must be finite")
-    if amount == ZERO:
-        return "0"
-=======
     if not isinstance(amount, Decimal) or not amount.is_finite():
         raise ValueError("Money amount must be a finite Decimal")
->>>>>>> loop/work
     return format(amount.normalize(), "f")
 
 
@@ -53,8 +43,6 @@ def decimal_to_minor_units(amount: Decimal) -> int:
     return int((amount * ONE_HUNDRED).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
-<<<<<<< HEAD
-=======
 def sum_minor_units(amounts: Iterable[int]) -> int:
     total = 0
     for amount in amounts:
@@ -111,7 +99,6 @@ def percentage_rate(numerator: int, denominator: int) -> Decimal | None:
     )
 
 
->>>>>>> loop/work
 def validate_non_negative(name: str, amount: Decimal) -> None:
     if not amount.is_finite() or amount < ZERO:
         raise ValueError(f"{name} must be a finite, non-negative amount")

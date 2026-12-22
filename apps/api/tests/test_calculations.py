@@ -1,11 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-<<<<<<< HEAD
-=======
 from finadvisor_api import calculations
 from finadvisor_api.ai_client import AIClientError
->>>>>>> loop/work
 from finadvisor_api.auth import get_current_user
 from finadvisor_api.main import app
 from finadvisor_api.models import User
@@ -156,8 +153,6 @@ def test_tax_comparison_marks_unverified_rules_as_estimates() -> None:
     regimes = response.json()["result"]["regimes"]
     assert all(regime["verified"] is False for regime in regimes)
     assert all(regime["verified_by"] is None for regime in regimes)
-<<<<<<< HEAD
-=======
 
 
 def test_explain_endpoint_only_rephrases_supplied_finance_engine_values(
@@ -220,4 +215,3 @@ def test_explain_endpoint_reports_unavailable_ai_provider(
 
     assert response.status_code == 503
     assert response.json()["detail"] == "calc.ai_unavailable"
->>>>>>> loop/work

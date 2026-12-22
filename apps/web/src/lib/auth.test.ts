@@ -15,8 +15,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-<<<<<<< HEAD
-=======
 describe("demo credentials provider", () => {
   it("requests a short-lived read-only demo session from the API", async () => {
     vi.stubEnv("FINADVISOR_API_URL", "https://api.finadvisor.test");
@@ -72,7 +70,6 @@ describe("demo credentials provider", () => {
   });
 });
 
->>>>>>> loop/work
 describe("exchangeOAuthAccount", () => {
   it("exchanges a verified provider access token with the API", async () => {
     vi.stubEnv("FINADVISOR_API_URL", "https://api.finadvisor.test");

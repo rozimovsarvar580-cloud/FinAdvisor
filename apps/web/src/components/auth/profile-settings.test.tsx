@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-import { fireEvent, render, screen } from "@testing-library/react";
-=======
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
->>>>>>> loop/work
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import type { AbstractIntlMessages } from "use-intl";
@@ -101,14 +97,10 @@ describe("profile settings", () => {
     renderProfileSettings();
     await screen.findByText("No social accounts are connected.");
 
-<<<<<<< HEAD
-    fireEvent.change(screen.getByLabelText("Current password"), {
-=======
     const currentPassword = screen.getByLabelText("Current password");
     fireEvent.click(screen.getAllByRole("button", { name: "Show password" })[0]);
     expect(currentPassword.getAttribute("type")).toBe("text");
     fireEvent.change(currentPassword, {
->>>>>>> loop/work
       target: { value: "CurrentPass123!" }
     });
     fireEvent.change(screen.getByLabelText("New password"), {
@@ -174,8 +166,6 @@ describe("profile settings", () => {
       screen.queryByRole("button", { name: "Request deletion" })
     ).toBeNull();
   });
-<<<<<<< HEAD
-=======
 
   it("downloads the account data export", async () => {
     const fetchMock = vi
@@ -234,5 +224,4 @@ describe("profile settings", () => {
     );
     expect(screen.queryByText("TODO(DECISION D16): deletion is scheduled after 30 days. You can cancel before then.")).toBeNull();
   });
->>>>>>> loop/work
 });

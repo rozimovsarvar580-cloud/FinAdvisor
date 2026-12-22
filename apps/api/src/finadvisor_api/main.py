@@ -20,22 +20,12 @@ from redis.exceptions import RedisError
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-<<<<<<< HEAD
-from finadvisor_api.accounting import router as accounting_api_router
-from finadvisor_api.admin_api import router as admin_api_router
-from finadvisor_api.agent import router as agent_router
-from finadvisor_api.analysis import router as analysis_router
-from finadvisor_api.auth import router as auth_router
-from finadvisor_api.billing import router as billing_router
-from finadvisor_api.calculations import router as calculations_router
-from finadvisor_api.chat import router as chat_router
-from finadvisor_api.commission import router as commission_router
-=======
 from finadvisor_api.accounting import reports_router
 from finadvisor_api.accounting import router as accounting_api_router
 from finadvisor_api.admin_api import router as admin_api_router
 from finadvisor_api.advisor import router as advisor_router
 from finadvisor_api.agent import router as agent_router
+from finadvisor_api.ai_status import router as ai_status_router
 from finadvisor_api.analysis import router as analysis_router
 from finadvisor_api.analytics import router as analytics_router
 from finadvisor_api.auth import router as auth_router
@@ -48,7 +38,6 @@ from finadvisor_api.competitor_advice import router as competitor_advice_router
 from finadvisor_api.competitors import router as competitors_router
 from finadvisor_api.config import settings
 from finadvisor_api.database import engine
->>>>>>> loop/work
 from finadvisor_api.documents import router as documents_router
 from finadvisor_api.feedback_advice import router as feedback_advice_router
 from finadvisor_api.feedback_analysis import router as feedback_analysis_router
@@ -139,11 +128,7 @@ app.add_exception_handler(RequestValidationError, handle_validation_exception)
 app.middleware("http")(rate_limit_middleware)
 app.middleware("http")(audit_middleware)
 app.include_router(auth_router)
-<<<<<<< HEAD
-app.include_router(billing_router)
-app.include_router(admin_api_router)
-app.include_router(accounting_api_router)
-=======
+app.include_router(ai_status_router)
 app.include_router(advisor_router)
 app.include_router(advisor_router, prefix="/advisors")
 app.include_router(billing_router)
@@ -155,16 +140,12 @@ app.include_router(team_router)
 app.include_router(weekly_digest_router)
 app.include_router(telegram_router)
 app.include_router(reports_router)
->>>>>>> loop/work
 app.include_router(agent_router)
 app.include_router(analysis_router)
 app.include_router(chat_router)
 app.include_router(commission_router)
-<<<<<<< HEAD
-=======
 app.include_router(competitors_router)
 app.include_router(competitor_advice_router)
->>>>>>> loop/work
 app.include_router(documents_router)
 app.include_router(feedback_import_router)
 app.include_router(feedback_analysis_router)

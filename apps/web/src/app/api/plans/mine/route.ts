@@ -8,8 +8,9 @@ export async function GET(request: Request) {
   }
 
   const apiUrl = process.env.FINADVISOR_API_URL ?? "http://127.0.0.1:8000";
+  const query = new URL(request.url).search;
   try {
-    const response = await fetch(`${apiUrl}/plans/mine`, {
+    const response = await fetch(`${apiUrl}/plans/mine${query}`, {
       headers: { Authorization: authorization },
       cache: "no-store"
     });

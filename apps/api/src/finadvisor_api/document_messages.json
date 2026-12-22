@@ -5,11 +5,7 @@
     "financials": "Financial summary",
     "plan": "Business plan",
     "cover_location": "Location",
-<<<<<<< HEAD
-    "cover_format": "Restaurant format",
-=======
     "cover_format": "Business format",
->>>>>>> loop/work
     "market": "Market overview",
     "operations": "Operations",
     "staffing": "Staffing",
@@ -74,21 +70,13 @@
     },
     "formats": {
       "cafe": "Cafe",
-<<<<<<< HEAD
-      "family": "Family restaurant",
-=======
       "family": "Family dining",
->>>>>>> loop/work
       "fast_casual": "Fast casual",
       "fine_dining": "Fine dining"
     },
     "assumptions": {
       "business_name": "Business name",
-<<<<<<< HEAD
-      "restaurant_format": "Restaurant format",
-=======
       "restaurant_format": "Business format",
->>>>>>> loop/work
       "location": "Location",
       "seats": "Seats",
       "menu_summary": "Menu description",
@@ -198,11 +186,7 @@
     "financials": "Финансовые показатели",
     "plan": "Бизнес-план",
     "cover_location": "Местоположение",
-<<<<<<< HEAD
-    "cover_format": "Формат ресторана",
-=======
     "cover_format": "Формат бизнеса",
->>>>>>> loop/work
     "market": "Обзор рынка",
     "operations": "Операционная модель",
     "staffing": "Персонал",
@@ -267,15 +251,6 @@
     },
     "formats": {
       "cafe": "Кафе",
-<<<<<<< HEAD
-      "family": "Семейный ресторан",
-      "fast_casual": "Быстрое обслуживание",
-      "fine_dining": "Ресторан высокой кухни"
-    },
-    "assumptions": {
-      "business_name": "Название бизнеса",
-      "restaurant_format": "Формат ресторана",
-=======
       "family": "Семейный формат",
       "fast_casual": "Быстрое обслуживание",
       "fine_dining": "Премиальный формат"
@@ -283,7 +258,6 @@
     "assumptions": {
       "business_name": "Название бизнеса",
       "restaurant_format": "Формат бизнеса",
->>>>>>> loop/work
       "location": "Местоположение",
       "seats": "Количество мест",
       "menu_summary": "Описание меню",
@@ -393,11 +367,7 @@
     "financials": "Moliyaviy ko‘rsatkichlar",
     "plan": "Biznes-reja",
     "cover_location": "Joylashuv",
-<<<<<<< HEAD
-    "cover_format": "Restoran formati",
-=======
     "cover_format": "Biznes formati",
->>>>>>> loop/work
     "market": "Bozor tahlili",
     "operations": "Faoliyat modeli",
     "staffing": "Xodimlar",
@@ -462,15 +432,6 @@
     },
     "formats": {
       "cafe": "Kafe",
-<<<<<<< HEAD
-      "family": "Oilaviy restoran",
-      "fast_casual": "Tezkor xizmat",
-      "fine_dining": "Yuqori darajali restoran"
-    },
-    "assumptions": {
-      "business_name": "Biznes nomi",
-      "restaurant_format": "Restoran formati",
-=======
       "family": "Oilaviy xizmat",
       "fast_casual": "Tezkor xizmat",
       "fine_dining": "Premium xizmat"
@@ -478,7 +439,6 @@
     "assumptions": {
       "business_name": "Biznes nomi",
       "restaurant_format": "Biznes formati",
->>>>>>> loop/work
       "location": "Joylashuv",
       "seats": "O‘rinlar soni",
       "menu_summary": "Menyu tavsifi",

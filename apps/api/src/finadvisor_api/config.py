@@ -24,14 +24,11 @@ class Settings:
     email_username: str | None
     email_password: str | None
     email_from: str | None
-<<<<<<< HEAD
-=======
     notifier_provider: str
     telegram_bot_token: str | None
     telegram_bot_username: str | None
     telegram_webhook_secret: str | None
     support_email: str
->>>>>>> loop/work
     resend_api_key: str | None
     payment_provider: str
     payment_public_key: str | None
@@ -162,15 +159,12 @@ def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
         email_username=_optional(values, "EMAIL_USERNAME"),
         email_password=_optional(values, "EMAIL_PASSWORD"),
         email_from=_optional(values, "EMAIL_FROM"),
-<<<<<<< HEAD
-=======
         notifier_provider=notifier_provider,
         telegram_bot_token=_optional(values, "TELEGRAM_BOT_TOKEN"),
         telegram_bot_username=_optional(values, "TELEGRAM_BOT_USERNAME"),
         telegram_webhook_secret=_optional(values, "TELEGRAM_WEBHOOK_SECRET"),
         support_email=values.get("SUPPORT_EMAIL", "hello@finadvisor.uz").strip()
         or "hello@finadvisor.uz",
->>>>>>> loop/work
         resend_api_key=_optional(values, "RESEND_API_KEY"),
         payment_provider=values.get("PAYMENT_PROVIDER", "disabled").strip().lower(),
         payment_public_key=_optional(values, "PAYMENT_PUBLIC_KEY"),

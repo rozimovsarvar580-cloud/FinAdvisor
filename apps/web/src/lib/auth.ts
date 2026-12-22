@@ -8,11 +8,7 @@ import { z } from "zod";
 
 const loginResultSchema = z.object({
   access_token: z.string().min(1),
-<<<<<<< HEAD
-  refresh_token: z.string().min(1),
-=======
   refresh_token: z.string().min(1).nullable(),
->>>>>>> loop/work
   expires_in: z.number().int().positive(),
   is_new: z.boolean().optional(),
   user: z.object({
@@ -20,12 +16,8 @@ const loginResultSchema = z.object({
     email: z.string().email(),
     name: z.string(),
     role: z.enum(["tadbirkor", "buxgalter", "investor", "admin"]),
-<<<<<<< HEAD
-    needs_role: z.boolean().default(false)
-=======
     needs_role: z.boolean().default(false),
     is_demo: z.boolean().default(false)
->>>>>>> loop/work
   })
 });
 
@@ -34,12 +26,8 @@ const currentUserSchema = z.object({
   email: z.string().email(),
   name: z.string(),
   role: z.enum(["tadbirkor", "buxgalter", "investor", "admin"]),
-<<<<<<< HEAD
-  needs_role: z.boolean()
-=======
   needs_role: z.boolean(),
   is_demo: z.boolean().default(false)
->>>>>>> loop/work
 });
 
 type OAuthProvider = "google" | "facebook";
@@ -59,16 +47,10 @@ type OAuthAccountProfile = {
 type FinAdvisorUser = User & {
   role: SessionRole;
   accessToken: string;
-<<<<<<< HEAD
-  refreshToken: string;
-  accessTokenExpires: number;
-  needsRole: boolean;
-=======
   refreshToken: string | null;
   accessTokenExpires: number;
   needsRole: boolean;
   isDemo: boolean;
->>>>>>> loop/work
 };
 
 const refreshFailure = (token: JWT): JWT => ({
@@ -124,10 +106,7 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
     refreshToken: result.refresh_token,
     accessTokenExpires: Date.now() + result.expires_in * 1000,
     needsRole: result.user.needs_role,
-<<<<<<< HEAD
-=======
     isDemo: result.user.is_demo,
->>>>>>> loop/work
     error: undefined
   };
 }
@@ -151,10 +130,7 @@ async function refreshSessionIdentity(token: JWT): Promise<JWT> {
     email: result.email,
     role: result.role,
     needsRole: result.needs_role,
-<<<<<<< HEAD
-=======
     isDemo: result.is_demo,
->>>>>>> loop/work
     error: undefined
   };
 }
@@ -254,12 +230,8 @@ const providers: NextAuthOptions["providers"] = [
         accessToken: result.access_token,
         refreshToken: result.refresh_token,
         accessTokenExpires: Date.now() + result.expires_in * 1000,
-<<<<<<< HEAD
-        needsRole: result.user.needs_role
-=======
         needsRole: result.user.needs_role,
         isDemo: result.user.is_demo
->>>>>>> loop/work
       } satisfies FinAdvisorUser;
     }
   })
@@ -338,10 +310,7 @@ export const authOptions: NextAuthOptions = {
         token.refreshToken = result.refresh_token;
         token.accessTokenExpires = Date.now() + result.expires_in * 1000;
         token.needsRole = result.user.needs_role;
-<<<<<<< HEAD
-=======
         token.isDemo = result.user.is_demo;
->>>>>>> loop/work
         return token;
       }
 
@@ -351,10 +320,7 @@ export const authOptions: NextAuthOptions = {
         token.refreshToken = user.refreshToken;
         token.accessTokenExpires = user.accessTokenExpires;
         token.needsRole = user.needsRole;
-<<<<<<< HEAD
-=======
         token.isDemo = user.isDemo;
->>>>>>> loop/work
       }
 
       if (
@@ -371,10 +337,7 @@ export const authOptions: NextAuthOptions = {
         session.user.role = token.role;
         session.user.name = token.name;
         session.user.email = token.email;
-<<<<<<< HEAD
-=======
         session.user.isDemo = token.isDemo ?? false;
->>>>>>> loop/work
       }
       session.accessToken = token.accessToken;
       session.needsRole = token.needsRole;

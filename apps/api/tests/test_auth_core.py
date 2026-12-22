@@ -12,10 +12,7 @@ from finadvisor_api import auth as auth_module
 from finadvisor_api.database import Base, get_db
 from finadvisor_api.main import app
 from finadvisor_api.models import RefreshToken, User
-<<<<<<< HEAD
-=======
 from finadvisor_api.seed_demo import seed_demo
->>>>>>> loop/work
 
 
 @pytest.fixture
@@ -118,8 +115,6 @@ def test_login_and_refresh_rotate_tokens_and_reject_replay(
     assert profile.json()["email"] == "owner@example.com"
 
 
-<<<<<<< HEAD
-=======
 def test_demo_login_issues_a_session_that_cannot_write(client: TestClient) -> None:
     db_generator = app.dependency_overrides[get_db]()
     db = next(db_generator)
@@ -166,7 +161,6 @@ def test_demo_login_issues_a_session_that_cannot_write(client: TestClient) -> No
     assert calculator.json()["calculation_type"] == "cashflow-forecast"
 
 
->>>>>>> loop/work
 def test_logout_revokes_refresh_token(client: TestClient) -> None:
     tokens = register(client)
 

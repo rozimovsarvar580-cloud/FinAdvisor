@@ -157,11 +157,7 @@ def test_analyze_endpoint_accepts_docx_upload(
 ) -> None:
     content = _docx_bytes(
         "Restaurant market customers team staff financial revenue profit loan funding "
-<<<<<<< HEAD
-        "risk mitigation collateral legal license"
-=======
         "risk mitigation collateral legal license seat utilization food cost"
->>>>>>> loop/work
     )
 
     response = analysis_client.post(
@@ -177,11 +173,7 @@ def test_analyze_endpoint_accepts_docx_upload(
 
     assert response.status_code == 200
     assert response.json()["score"] == 100
-<<<<<<< HEAD
-    assert len(response.json()["criteria"]) == 7
-=======
     assert len(response.json()["criteria"]) == 9
->>>>>>> loop/work
 
 
 def test_analyze_endpoint_returns_criterion_scores_and_grounded_rewrites(
@@ -217,19 +209,11 @@ def test_analyze_endpoint_returns_criterion_scores_and_grounded_rewrites(
 
     assert response.status_code == 200
     body = response.json()
-<<<<<<< HEAD
-    assert body["score"] == 20
-    assert body["criteria"][0] == {
-        "key": "market_analysis",
-        "score": 20,
-        "max_score": 20,
-=======
     assert body["score"] == 16
     assert body["criteria"][0] == {
         "key": "market_analysis",
         "score": 16,
         "max_score": 16,
->>>>>>> loop/work
         "present": True,
     }
     assert {item["key"] for item in body["improvements"]} == set(
@@ -240,8 +224,6 @@ def test_analyze_endpoint_returns_criterion_scores_and_grounded_rewrites(
     assert captured_context["document_text"] == "Restaurant market analysis."
 
 
-<<<<<<< HEAD
-=======
 def test_analyze_endpoint_scrubs_uploaded_pii_before_provider_call(
     monkeypatch: pytest.MonkeyPatch,
     analysis_client: TestClient,
@@ -344,7 +326,6 @@ def test_analyze_endpoint_rejects_guaranteed_results_wording(
     assert response.json()["detail"] == "analysis.invalid_ai_response"
 
 
->>>>>>> loop/work
 def test_analyze_endpoint_rejects_numeric_ai_rewrites(
     monkeypatch: pytest.MonkeyPatch,
     analysis_client: TestClient,

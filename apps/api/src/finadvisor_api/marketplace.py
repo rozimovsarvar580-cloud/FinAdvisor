@@ -9,9 +9,6 @@ from sqlalchemy.orm import Session
 
 from finadvisor_api.auth import _get_current_user, bearer_scheme, get_current_user
 from finadvisor_api.database import get_db
-<<<<<<< HEAD
-from finadvisor_api.models import MarketplaceListing, SavedBusinessPlan, User
-=======
 from finadvisor_api.email_sender import (
     EmailDeliveryError,
     send_investor_contact_request_email,
@@ -26,7 +23,6 @@ from finadvisor_api.models import (
     SavedBusinessPlan,
     User,
 )
->>>>>>> loop/work
 from finadvisor_api.plan_limits import reserve_lifetime_quota
 from finadvisor_api.plan_schemas import PlanGenerateResponse
 from finadvisor_api.schemas import (

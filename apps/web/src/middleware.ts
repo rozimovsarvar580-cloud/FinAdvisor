@@ -11,11 +11,14 @@ export default async function middleware(request: NextRequest) {
   const [, locale, ...segments] = request.nextUrl.pathname.split("/");
   const roleOnboardingRoute =
     segments[0] === "onboarding" && segments[1] === "role";
+  const businessOnboardingRoute =
+    segments[0] === "onboarding" && segments[1] === "business";
   const protectedSection =
     segments[0] === "app" ||
     segments[0] === "dashboard" ||
     segments[0] === "admin" ||
-    roleOnboardingRoute;
+    roleOnboardingRoute ||
+    businessOnboardingRoute;
   if (locale && isSupportedLocale(locale) && protectedSection) {
     const secret = process.env.NEXTAUTH_SECRET || process.env.JWT_SECRET;
     const token = secret ? await getToken({ req: request, secret }) : null;
@@ -36,15 +39,12 @@ export default async function middleware(request: NextRequest) {
       return NextResponse.redirect(onboardingUrl);
     }
     if (token && token.needsRole !== true && roleOnboardingRoute) {
-<<<<<<< HEAD
       const appUrl = request.nextUrl.clone();
       appUrl.pathname = `/${locale}/app`;
       appUrl.search = "";
       return NextResponse.redirect(appUrl);
     }
-    if (segments[0] === "admin" && token.role !== "admin") {
-=======
->>>>>>> loop/work
+    if (businessOnboardingRoute && token.role !== "tadbirkor") {
       const appUrl = request.nextUrl.clone();
       appUrl.pathname = `/${locale}/app`;
       appUrl.search = "";

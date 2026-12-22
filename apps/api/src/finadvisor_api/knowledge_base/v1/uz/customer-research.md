@@ -1,9 +1,3 @@
----
-noteId: "f2f33845fd4611f18c09f59cb7dbbc0b"
-tags: []
-
----
-
 # Mijozlarni o‘rganish usullari
 
 Mijozdan tayyor g‘oyani tasdiqlashni so‘rash o‘rniga, yaqindagi xatti-harakatlari, ehtiyojlari va muqobillari haqida ochiq savollar bering. Bevosita aytilgan fikrlarni talqindan ajrating; suhbatni yozib olish yoki shaxsni aniqlash mumkin bo‘lgan ma’lumotni qayta ishlatishdan oldin ruxsat oling.

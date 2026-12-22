@@ -58,11 +58,7 @@ describe("role onboarding", () => {
   it("offers the three supported roles and persists the selected role", async () => {
     mocks.update.mockResolvedValue({
       needsRole: false,
-<<<<<<< HEAD
-      error: undefined
-=======
       user: { role: "investor" }
->>>>>>> loop/work
     });
     renderForm();
 

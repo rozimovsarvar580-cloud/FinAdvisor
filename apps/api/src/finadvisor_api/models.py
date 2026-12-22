@@ -48,11 +48,8 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(200))
     avatar_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
     role: Mapped[str] = mapped_column(String(24), default="tadbirkor")
-<<<<<<< HEAD
-=======
     is_suspended: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
->>>>>>> loop/work
     subscription_plan: Mapped[str] = mapped_column(
         String(16), default="free", server_default="free"
     )
@@ -64,8 +61,6 @@ class User(Base):
         Boolean, default=False, server_default="false"
     )
     locale: Mapped[str] = mapped_column(String(5), default="uz", server_default="uz")
-<<<<<<< HEAD
-=======
     weekly_digest_opt_in: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default="false"
     )
@@ -81,7 +76,6 @@ class User(Base):
     telegram_link_expires_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
->>>>>>> loop/work
     deletion_requested_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
@@ -368,8 +362,6 @@ class MarketplaceListing(Base):
     )
 
 
-<<<<<<< HEAD
-=======
 class MarketplaceContactRequest(Base):
     __tablename__ = "marketplace_contact_requests"
     __table_args__ = (UniqueConstraint("listing_id", "investor_id", name="uq_marketplace_contact_listing_investor"),)
@@ -445,7 +437,6 @@ class InvestorVerification(Base):
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
->>>>>>> loop/work
 class LedgerEntry(Base):
     __tablename__ = "ledger_entries"
 
@@ -453,12 +444,9 @@ class LedgerEntry(Base):
     owner_id: Mapped[str] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
-<<<<<<< HEAD
-=======
     business_id: Mapped[str | None] = mapped_column(
         ForeignKey("businesses.id", ondelete="SET NULL"), nullable=True, index=True
     )
->>>>>>> loop/work
     entry_date: Mapped[date] = mapped_column(Date, index=True)
     category: Mapped[str] = mapped_column(String(64))
     amount: Mapped[Decimal] = mapped_column(Numeric(20, 2))
@@ -469,8 +457,6 @@ class LedgerEntry(Base):
     )
 
 
-<<<<<<< HEAD
-=======
 class AccountingRecord(Base):
     __tablename__ = "accounting_records"
     __table_args__ = (
@@ -566,7 +552,6 @@ class TeamMembership(Base):
     )
 
 
->>>>>>> loop/work
 class ChatConversation(Base):
     __tablename__ = "chat_conversations"
 
@@ -576,12 +561,9 @@ class ChatConversation(Base):
     owner_id: Mapped[str] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
-<<<<<<< HEAD
-=======
     business_id: Mapped[str | None] = mapped_column(
         ForeignKey("businesses.id", ondelete="SET NULL"), nullable=True, index=True
     )
->>>>>>> loop/work
     title: Mapped[str] = mapped_column(String(200))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
@@ -669,8 +651,6 @@ class PlanAnalysisUsageDaily(Base):
     uploads: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
 
-<<<<<<< HEAD
-=======
 class AdvisorReport(Base):
     __tablename__ = "advisor_reports"
     __table_args__ = (
@@ -910,7 +890,6 @@ class FeedbackItem(Base):
     )
 
 
->>>>>>> loop/work
 class Subscription(Base):
     __tablename__ = "subscriptions"
     __table_args__ = (
@@ -1076,8 +1055,6 @@ class PaymentEvent(Base):
     last_error: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
 
-<<<<<<< HEAD
-=======
 class Referral(Base):
     __tablename__ = "referrals"
     __table_args__ = (
@@ -1157,7 +1134,6 @@ class ReferralReward(Base):
     )
 
 
->>>>>>> loop/work
 class CommissionLedger(Base):
     __tablename__ = "commission_ledger"
     __table_args__ = (

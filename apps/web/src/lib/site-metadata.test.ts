@@ -3,16 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   buildMetadata,
   buildProductStructuredData,
-<<<<<<< HEAD
-  buildSitemapEntries
-} from "./site-metadata";
-=======
   buildSectorMetadata,
   buildSectorStructuredData,
   buildSitemapEntries
 } from "./site-metadata";
 import { getSectorRegistry } from "./sector-registry";
->>>>>>> loop/work
 
 describe("buildMetadata", () => {
   it("includes locale-specific canonical metadata and alternates", () => {
@@ -23,11 +18,7 @@ describe("buildMetadata", () => {
     expect(metadata.alternates?.languages?.en).toContain("/en/pricing");
     expect(metadata.openGraph?.locale).toBe("ru");
     expect(metadata.title).toContain("Управляйте бизнесом уверенно, опираясь на цифры");
-<<<<<<< HEAD
-    expect(metadata.description).toContain("Составьте финансовый план ресторана");
-=======
     expect(metadata.description).toContain("Составьте финансовый план для своего бизнеса");
->>>>>>> loop/work
   });
 });
 
@@ -38,10 +29,6 @@ describe("buildProductStructuredData", () => {
     expect(data["@type"]).toBe("SoftwareApplication");
     expect(data.inLanguage).toBe("uz");
     expect(data.url).toContain("/uz");
-<<<<<<< HEAD
-    expect(data.description).toContain("Restoraningiz uchun moliyaviy reja");
-    expect(data).not.toHaveProperty("offers");
-=======
     expect(data.description).toContain("Biznesingiz uchun moliyaviy reja");
     expect(data).not.toHaveProperty("offers");
   });
@@ -66,7 +53,6 @@ describe("sector landing metadata", () => {
     expect(data["@type"]).toBe("WebPage");
     expect(data.inLanguage).toBe("ru");
     expect(data.breadcrumb["@type"]).toBe("BreadcrumbList");
->>>>>>> loop/work
   });
 });
 

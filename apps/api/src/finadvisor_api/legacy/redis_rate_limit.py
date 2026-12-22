@@ -26,11 +26,5 @@ return count
         effective_limit = self.limit if limit is None else limit
         effective_window = self.window_seconds if window_seconds is None else window_seconds
         redis_key = f"finadvisor:rate:{key}"
-<<<<<<< HEAD
-        count = self.client.incr(redis_key)
-        if count == 1:
-            self.client.expire(redis_key, effective_window)
-=======
         count = self.client.eval(self._INCREMENT_SCRIPT, 1, redis_key, effective_window)
->>>>>>> loop/work
         return count <= effective_limit

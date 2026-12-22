@@ -1,9 +1,3 @@
----
-noteId: "f2f33847fd4611f18c09f59cb7dbbc0b"
-tags: []
-
----
-
 # Marketing asoslari
 
 Mijozlar guruhini, ular hal qilmoqchi bo‘lgan muammoni va biznes taklifini sodda tilda tasvirlang. Mijozlardan olingan dalillar tasdiqlamaguncha auditoriya ehtiyoji va kanal mosligini taxmin sifatida ko‘ring. Auditoriya, xabar, muddat va kuzatiladigan ko‘rsatkich aniq bo‘lgan kichik sinov o‘tkazing.

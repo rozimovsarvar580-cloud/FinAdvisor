@@ -90,8 +90,6 @@ criteria:
       - лицензия
       - разрешение
       - регистрация
-<<<<<<< HEAD
-=======
 sector_addon_weight: 20
 sector_addons:
   restaurant_cafe:
@@ -185,4 +183,3 @@ sector_addons:
     - key: operating_capacity
       weight: 10
       keywords: [operating capacity, delivery capacity, available capacity, faoliyat quvvati, mavjud quvvat, операционная мощность, доступная мощность]
->>>>>>> loop/work

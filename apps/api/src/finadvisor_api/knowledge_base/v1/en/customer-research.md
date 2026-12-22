@@ -1,9 +1,3 @@
----
-noteId: "f2f31131fd4611f18c09f59cb7dbbc0b"
-tags: []
-
----
-
 # Customer research methods
 
 Use open questions about recent behavior, needs, and alternatives rather than asking customers to confirm a preferred idea. Keep notes factual, separate direct quotes from interpretation, and ask permission before recording or reusing identifiable information.

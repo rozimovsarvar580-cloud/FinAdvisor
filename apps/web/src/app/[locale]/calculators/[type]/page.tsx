@@ -1,6 +1,4 @@
-import { notFound } from "next/navigation";
-
-import { CalculatorWorkspace } from "@/components/finadvisor/calculator-workspace";
+import { notFound, redirect } from "next/navigation";
 
 const locales = ["uz", "ru", "en"] as const;
 const calculatorTypes = [
@@ -30,9 +28,5 @@ export default async function CalculatorPage({
     notFound();
   }
 
-  return (
-    <CalculatorWorkspace
-      calculatorType={type as (typeof calculatorTypes)[number]}
-    />
-  );
+  redirect(`/${locale}/app/finadvisor`);
 }

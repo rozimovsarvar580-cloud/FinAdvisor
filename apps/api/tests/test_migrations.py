@@ -3,11 +3,7 @@ from pathlib import Path
 from alembic import command
 from alembic.config import Config
 from alembic.script import ScriptDirectory
-<<<<<<< HEAD
-from sqlalchemy import create_engine, inspect
-=======
 from sqlalchemy import create_engine, inspect, text
->>>>>>> loop/work
 
 
 def test_migrations_form_one_chain_and_upgrade_fresh_sqlite(
@@ -25,11 +21,7 @@ def test_migrations_form_one_chain_and_upgrade_fresh_sqlite(
 
     assert sum(revision.down_revision is None for revision in revisions) == 1
     assert all(not isinstance(revision.down_revision, tuple) for revision in revisions)
-<<<<<<< HEAD
-    assert script.get_heads() == ["20261024_17"]
-=======
     assert script.get_heads() == ["20261216_36"]
->>>>>>> loop/work
 
     engine = create_engine(f"sqlite:///{database_path.as_posix()}")
     try:
@@ -76,8 +68,6 @@ def test_migrations_form_one_chain_and_upgrade_fresh_sqlite(
                     "commission_statements"
                 )
             }
-<<<<<<< HEAD
-=======
             funnel_columns = {
                 column["name"] for column in inspect(connection).get_columns("funnel_events")
             }
@@ -182,7 +172,6 @@ def test_migrations_form_one_chain_and_upgrade_fresh_sqlite(
                 index["name"]
                 for index in inspect(connection).get_indexes("investor_brief_leads")
             }
->>>>>>> loop/work
             assert "provider_checkout_id" in invoice_columns
             assert "uq_invoices_provider_checkout_id" in invoice_constraints
             assert "pending_plan" in subscription_columns
@@ -194,8 +183,6 @@ def test_migrations_form_one_chain_and_upgrade_fresh_sqlite(
             assert {"revenue_date", "device_id"} <= commission_columns
             assert "ix_commission_ledger_user_date" in commission_indexes
             assert "uq_commission_statement_user_period" in statement_constraints
-<<<<<<< HEAD
-=======
             assert {"event", "visitor_id", "user_id", "consented", "created_at"} <= funnel_columns
             assert "ix_funnel_events_event_created" in funnel_indexes
             assert {"id", "visitor_id", "consented", "created_at"} <= consent_columns
@@ -432,6 +419,5 @@ def test_business_migration_backfills_existing_resources(
         assert business.location == "Tashkent"
         assert business.currency == "UZS"
         assert linked_business_ids == [business.id] * 4
->>>>>>> loop/work
     finally:
         engine.dispose()

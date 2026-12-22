@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import { z } from "zod";
 
 import { Card } from "@/components/ui/card";
+import { useWorkspace } from "../workspace/workspace-context";
 import { formatMoney, formatNumber } from "@/lib/format";
 
 const periods = ["day", "week", "month", "year"] as const;
@@ -21,6 +22,7 @@ export function AccountingDashboard() {
   const t = useTranslations("routeCopy.dashboard");
   const locale = useLocale();
   const { data: session } = useSession();
+  const { selectedBusinessId } = useWorkspace();
   const [reports, setReports] = useState<Partial<Record<(typeof periods)[number], Report>>>({});
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
@@ -28,14 +30,18 @@ export function AccountingDashboard() {
   useEffect(() => {
     let active = true;
     try {
-      const cached = JSON.parse(localStorage.getItem(cacheKey) ?? "{}");
+      const selectedCacheKey = `${cacheKey}.${selectedBusinessId ?? "all"}`;
+      const cached = JSON.parse(localStorage.getItem(selectedCacheKey) ?? "{}");
       const parsed = z.record(reportSchema).safeParse(cached);
       if (parsed.success && active) setReports(parsed.data);
     } catch { /* Storage can be unavailable in private browsing. */ }
     const token = session?.accessToken;
     if (!token) { setLoading(false); return () => { active = false; }; }
     void Promise.all(periods.map(async (period) => {
-      const response = await fetch(`/api/reports/${period}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+      const query = selectedBusinessId
+        ? `?business_id=${encodeURIComponent(selectedBusinessId)}`
+        : "";
+      const response = await fetch(`/api/reports/${period}${query}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
       if (!response.ok) throw new Error("report unavailable");
       return reportSchema.parse(await response.json());
     })).then((results) => {
@@ -43,10 +49,10 @@ export function AccountingDashboard() {
       const next = Object.fromEntries(results.map((report) => [report.period, report]));
       setReports(next);
       setOffline(false);
-      try { localStorage.setItem(cacheKey, JSON.stringify(next)); } catch { /* Cache is an optional offline aid. */ }
+      try { localStorage.setItem(`${cacheKey}.${selectedBusinessId ?? "all"}`, JSON.stringify(next)); } catch { /* Cache is an optional offline aid. */ }
     }).catch(() => { if (active) setOffline(true); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [session?.accessToken]);
+  }, [selectedBusinessId, session?.accessToken]);
 
   const visibleReports = periods.map((period) => reports[period]).filter((report): report is Report => Boolean(report));
   const maxRevenue = Math.max(1, ...visibleReports.map((report) => Number(report.revenue)));

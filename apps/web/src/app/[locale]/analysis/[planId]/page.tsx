@@ -10,5 +10,5 @@ export default async function AnalysisPage({
   const { locale } = await params;
   if (!locales.includes(locale as (typeof locales)[number])) notFound();
 
-  redirect(`/${locale}/app/tools/plan-analysis`);
+  redirect(`/${locale}/app/finadvisor`);
 }

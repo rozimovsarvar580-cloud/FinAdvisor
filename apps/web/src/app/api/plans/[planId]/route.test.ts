@@ -1,10 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-<<<<<<< HEAD
-import { PUT } from "./route";
-=======
-import { GET, PUT } from "./route";
->>>>>>> loop/work
+import { DELETE, GET, PATCH, PUT } from "./route";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -12,8 +8,6 @@ afterEach(() => {
 });
 
 describe("saved plan edit proxy", () => {
-<<<<<<< HEAD
-=======
   it("requires authentication to load a saved plan", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
@@ -52,7 +46,6 @@ describe("saved plan edit proxy", () => {
     );
   });
 
->>>>>>> loop/work
   it("requires authentication", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
@@ -103,6 +96,61 @@ describe("saved plan edit proxy", () => {
           "Content-Type": "application/json"
         },
         body: payload,
+        cache: "no-store"
+      })
+    );
+  });
+
+  it("forwards an authenticated plan rename", async () => {
+    vi.stubEnv("FINADVISOR_API_URL", "https://api.finadvisor.test");
+    const fetchMock = vi.fn().mockResolvedValue(
+      Response.json({ id: "plan/one", business_name: "New title" })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const body = JSON.stringify({ title: "New title" });
+
+    const response = await PATCH(
+      new Request("https://web.finadvisor.test/api/plans/plan%2Fone", {
+        method: "PATCH",
+        headers: { Authorization: "Bearer owner-token" },
+        body
+      }),
+      { params: { planId: "plan/one" } }
+    );
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.finadvisor.test/plans/plan%2Fone",
+      expect.objectContaining({
+        method: "PATCH",
+        headers: {
+          Authorization: "Bearer owner-token",
+          "Content-Type": "application/json"
+        },
+        body
+      })
+    );
+  });
+
+  it("forwards an authenticated plan deletion", async () => {
+    vi.stubEnv("FINADVISOR_API_URL", "https://api.finadvisor.test");
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await DELETE(
+      new Request("https://web.finadvisor.test/api/plans/plan-1", {
+        method: "DELETE",
+        headers: { Authorization: "Bearer owner-token" }
+      }),
+      { params: { planId: "plan-1" } }
+    );
+
+    expect(response.status).toBe(204);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.finadvisor.test/plans/plan-1",
+      expect.objectContaining({
+        method: "DELETE",
+        headers: { Authorization: "Bearer owner-token" },
         cache: "no-store"
       })
     );

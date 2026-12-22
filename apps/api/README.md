@@ -22,13 +22,6 @@ starting the service. Apply database migrations from the repository root with
 For a local SQLite development database, run from `apps/api` and set
 `DATABASE_URL` to `sqlite:///./finadvisor.db` before migrating:
 
-<<<<<<< HEAD
-For AI features, copy `apps/api/ai.config.example.json` to
-`apps/api/ai.config.json` and set the server-side provider, API key, and model.
-The backend reads this file before falling back to `OPENAI_API_KEY`; the real
-config file is git-ignored. Do not put the key in the web app or desktop agent.
-AI calls use the `AIProvider` interface with an OpenAI implementation. Provider
-=======
 ```powershell
 $env:DATABASE_URL = "sqlite:///./finadvisor.db"
 alembic -c alembic.ini upgrade head
@@ -50,7 +43,6 @@ The example uses Gemini (`gemini-3.5-flash-lite`). The backend reads this file b
 falling back to `GEMINI_API_KEY` or the legacy `OPENAI_API_KEY`; the real config
 file is git-ignored. Do not put the key in the web app or desktop agent.
 AI calls use the `AIProvider` interface with a Gemini implementation. Provider
->>>>>>> loop/work
 timeouts and retryable failures are mapped to `AIClientError`; retry backoff
 is bounded, and streamed output is not retried after content has been emitted.
 All AI context is sent in an escaped `<untrusted_data>` block, and a system
@@ -58,8 +50,6 @@ policy instructs the model to treat its contents as data rather than
 instructions. Uploaded documents, user messages, and retrieved references must
 remain data and must never be promoted into system instructions.
 
-<<<<<<< HEAD
-=======
 Tavily research can use `TAVILY_API_KEY` as an environment fallback when the
 `research` section is absent from `apps/api/ai.config.json`. The config file,
 when present, remains the first source of provider configuration.
@@ -72,7 +62,6 @@ from official-source evidence. It never edits YAML, sets `verified: true`, or
 sets `verified_by`; a qualified human must review and approve the proposal before
 the versioned YAML is changed.
 
->>>>>>> loop/work
 Authentication routes include `POST /auth/register`, `/auth/login`,
 `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`,
 `/auth/reset-password`, `/auth/verify-email`, `/auth/resend-verification`,
@@ -82,14 +71,11 @@ verified email can link an OAuth account to an existing user. The separate
 `/auth/oauth/provider-token` route validates provider access tokens directly.
 Configure `EMAIL_PROVIDER=console` for development or `smtp` / `resend` for
 delivery, with `EMAIL_FROM`, `NEXTAUTH_URL`, and provider credentials as needed.
-<<<<<<< HEAD
-=======
 
 `POST /investor-brief/download` returns the investor brief as an inline PDF
 generated from `docs/INVESTOR.md`. It requires an explicit email-and-document
 consent and records the email, locale, consent-text version, and request time.
 The request is not a marketing subscription.
->>>>>>> loop/work
 
 `POST /pricing/commission` accepts an annual revenue string and returns a
 progressive commission breakdown calculated by `packages/finance-engine`.
@@ -101,8 +87,6 @@ strings; responses include the formula and input values used. The 2026 tax
 rules are versioned with their source and effective date in the finance-engine
 package.
 
-<<<<<<< HEAD
-=======
 Accounting users with the `buxgalter` role can download CSV or Excel templates
 from `GET /accounting/templates/{sales|expenses|inventory}/{csv|xlsx}` and
 upload them through `POST /accounting/import/{sales|expenses|inventory}` using
@@ -132,7 +116,6 @@ the one-time link token expires after ten minutes. Telegram also receives
 payment-failure, retry, and subscription-ended alerts when selected and linked.
 Without a bot token, Telegram notifications and linking are disabled.
 
->>>>>>> loop/work
 Business owners can save a plan with `POST /plans/generate-and-save` or its
 streaming counterpart, `POST /plans/generate-and-save/stream`. `PUT
 /plans/{plan_id}` updates the narrative summary and sections, records a new
@@ -145,8 +128,6 @@ read-only link token; `DELETE /plans/{plan_id}/share` revokes it. The API stores
 only a hash of the token, and `GET /plans/shared/{token}` returns the current
 plan without owner controls and with caching disabled.
 
-<<<<<<< HEAD
-=======
 The versioned finance-engine sector registry is available through public
 `GET /sectors` and `GET /sectors/{sector_id}`. Authenticated business owners can
 create a sector-specific draft with `POST /plans`, supplying `business_name`,
@@ -170,25 +151,10 @@ form fields, while `/chat/stream` accepts optional `sector_id` and
 `sector_inputs` JSON fields to tailor recommendations without changing the
 prepared-finance-results-only rule.
 
->>>>>>> loop/work
 Plan exports are available at `POST /documents/{plan_id}/pdf` and
 `POST /documents/{plan_id}/excel`, with separate `POST
 /documents/{plan_id}/bank-pack` and `POST /documents/{plan_id}/synergy`
 exports. Send `{ "locale": "uz|ru|en", "plan":
-<<<<<<< HEAD
-{...} }` using the plan response returned by `POST /plans/generate`; exports
-require an authenticated Pro or Business subscription (Agent-Synergy requires
-Business) and are generated on demand, not persisted by this API. The localized PDF
-includes a cover, summary, market, operations, staffing, risk, and financial
-sections, an engine-derived financial chart, and an appendix with assumptions,
-startup costs, payroll, and any loan schedule. Noto Sans is bundled under the
-SIL Open Font License for Uzbek and Cyrillic text. PDF financial values are
-recomputed from the supplied assumptions by the finance engine. The Excel
-workbook uses openpyxl for localized assumption, startup cost, payroll,
-monthly P&L, loan schedule, and break-even sheets. Its 12-month P&L links the
-finance-engine monthly run-rate across the year without modeling growth or
-seasonality; formula-linked summary cells point to engine results.
-=======
 {...} }` using a response from `POST /plans/generate` or
 `POST /plans/generate-sector`; exports require an authenticated Pro or Business
 subscription (Agent-Synergy requires Business) and are generated on demand, not
@@ -205,7 +171,6 @@ exports display prepared finance-engine results without recalculating them.
 The restaurant workbook's 12-month P&L links the finance-engine monthly
 run-rate across the year without modeling growth or seasonality; formula-linked
 summary cells point to engine results.
->>>>>>> loop/work
 
 Billing storage is prepared by the `20261018_11` migration. Subscription and
 invoice amounts are integer minor units in USD; payment records retain their
@@ -231,8 +196,6 @@ invoice events can be retried after checkout data is available. Successful
 payment events must match the stored invoice amount and currency; a later
 failure event cannot downgrade a succeeded payment.
 
-<<<<<<< HEAD
-=======
 Every account has a unique referral code available from `GET /referrals/me`.
 An eligible account can claim one code with `POST /referrals/claim` before
 making a paid purchase; self-referrals, demo accounts, and existing paying
@@ -242,7 +205,6 @@ otherwise their days remain pending until the beneficiary has a paid
 subscription period. The default is seven days per side and remains a
 `TODO(DECISION D17)` placeholder.
 
->>>>>>> loop/work
 Business owners can retrieve their current subscription and up to 50 recent
 invoices with `GET /billing/summary`. `POST /billing/cancel` schedules
 cancellation at the end of the paid period and retains access through that
@@ -295,15 +257,10 @@ filename; PDF, DOCX, XLSX, and UTF-8 TXT are supported. Uploads are limited to
 archives and workbook iteration are separately bounded. Readiness scores use
 the versioned `finadvisor_api/data/bank_checklist.yaml`; missing criteria get
 AI-generated fixes and draft sections in the requested language. Drafts cannot
-<<<<<<< HEAD
-introduce numeric values and invalid provider output is rejected. Configure the
-server-side AI provider as described above when a document is missing criteria.
-=======
 introduce numeric values or guaranteed-results wording, and invalid provider
 output is rejected. Extracted document and sector-input text is scrubbed locally
 for common PII patterns before any provider call. Configure the server-side AI
 provider as described above when a document is missing criteria.
->>>>>>> loop/work
 
 The desktop agent API is available at `/agent`: authenticated operators
 can register devices, list their own devices and command history, and queue

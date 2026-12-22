@@ -60,6 +60,76 @@ engine = `packages/finance-engine`.
 
 ## Review findings
 (The reviewer pass appends tasks here. They run before the stages below.)
+## Review findings
+(The reviewer pass appends tasks here. They run before the stages below.)
+
+## Stage 17 - AI workspace, my businesses, dashboard (PRIORITY)
+Visual reference for every UI task here: `docs/design/ai-workspace.jpeg`. Numbers in the picture are examples only; never hard-code them.
+All new text in uz/ru/en. Desktop, tablet and mobile.
+
+- [x] 17.1 Business data model and API
+  - done: `Business` (owner, name, sector_id, stage idea/running, short description, location, currency) with migration; create, list, read, update, archive endpoints; plans, chat conversations and accounting records can belong to a business; existing data is moved to a default business; a user never sees another user's business; Free/Pro/Business count limits read from `plan_limits.yaml`, add D18 to DECISIONS as a placeholder (Free 1, Pro 3, Business 10), marked `TODO(DECISION D18)`
+  - exists: apps/api/tests/test_businesses_api.py
+  - cmd: {{PY}} -m pytest apps/api/tests/test_businesses_api.py apps/api/tests/test_migrations.py -q
+- [x] 17.2 Theme to match the picture
+  - needs: 1.7
+  - done: dark theme uses deep navy background, violet-to-blue accent, soft card borders and a glow on the main input, as tokens in `globals.css`; D14 in DECISIONS updated; dark is the default in the workspace; light theme stays readable; token guard passes
+  - cmd: node scripts/check-tokens.mjs
+- [x] 17.3 App shell: sidebar and top bar
+  - needs: 17.1, 17.2
+  - done: left sidebar has logo, AI Maslahatchi, Dashboard, Tarix, then "My businesses" list with a "+ Add business" button, and user name with settings at the bottom; top bar has title, breadcrumb, AI status (real, from the API), Upgrade, notifications, help; selecting a business changes the chat and dashboard; choice survives reload; drawer on mobile
+  - exists: apps/web/src/components/workspace/workspace-shell.test.tsx
+  - cmd: cd apps/web && npx vitest run workspace-shell
+- [x] 17.4 After sign up: choose your businesses
+  - needs: 17.1
+  - done: after sign up and role choice the owner is asked "Which businesses do you have or plan to make?"; can add one or several (name, sector cards with search plus Other, stage have/will make, short description); at least one required for owners; then opens the AI interface; works for email and social sign up; returning users are not asked again; accountants and investors skip it
+  - exists: apps/web/src/components/onboarding/business-onboarding.test.tsx
+  - cmd: cd apps/web && npx vitest run business-onboarding
+- [x] 17.5 "Add business" button and dialog
+  - needs: 17.3, 17.4
+  - done: the sidebar "+" opens the same form as 17.4; the new business appears in the sidebar and becomes selected; rename and archive from the item menu; plan limit shows an upgrade message
+  - exists: apps/web/src/components/workspace/add-business-dialog.test.tsx
+  - cmd: cd apps/web && npx vitest run add-business-dialog
+- [x] 17.6 AI interface that looks like the picture
+  - needs: 17.3
+  - done: the signed-in home page has the badge, headline "G‘oyangizni amaliy biznes-rejaga aylantiring", subtitle, large input with placeholder, file attach (PDF/Excel), AI modes, quick analysis, voice, 0/1500 counter, send button (Enter sends, Shift+Enter new line), four suggestion chips, and summary cards below; sending turns the page into a streaming conversation for the selected business; every visible control works (voice is hidden when the browser cannot record speech); no placeholder buttons
+  - exists: apps/web/src/components/workspace/ai-home.test.tsx
+  - cmd: cd apps/web && npx vitest run ai-home
+- [x] 17.7 AI tool calling
+  - needs: 17.1
+  - done: `ai_client.py` supports tool/function calling for both Gemini and OpenAI; a tool registry wraps the existing code (finance engine calculators, loans, payroll, taxes, forecast, plan generation and analysis, bank readiness, market research, competitors, feedback, accounting summary, exports); each call is limited to the current user and business, validated, metered against plan limits and logged; actions that change or send data ask the user to confirm; a tool error gives a clear message; all arithmetic comes from tools, never from the model; tests with a fake provider
+  - max_fails: 6
+  - exists: apps/api/tests/test_ai_tools.py
+  - cmd: {{PY}} -m pytest apps/api/tests/test_ai_tools.py apps/api/tests/test_ai_client.py -q
+- [x] 17.8 Tools are hidden; answers come through the chat
+  - needs: 17.6, 17.7
+  - done: calculators, wizard, advisors, reports and other tools no longer appear in the signed-in navigation or home page; old tool URLs redirect to the AI interface; the AI picks tools itself, asks for missing inputs in plain language, and shows results in the answer as text, tables, charts and download links; settings, billing, team, accounting entry and public pages stay reachable
+  - exists: apps/web/src/components/workspace/tool-result.test.tsx
+  - cmd: cd apps/web && npx vitest run tool-result
+- [x] 17.9 Dashboard data API
+  - needs: 17.1
+  - done: one endpoint per business and one overview of all businesses: 12-month revenue forecast and growth, actual income and expenses, profit, cash flow, startup budget split, break-even, loans, health score with market size, risk and profitability; all computed by code from the user's data with documented formulas; missing data returns an explicit empty state with what is needed, never invented values
+  - exists: apps/api/tests/test_business_dashboard.py
+  - cmd: {{PY}} -m pytest apps/api/tests/test_business_dashboard.py -q
+- [x] 17.10 Dashboard section with diagrams
+  - needs: 17.3, 17.9
+  - done: "Dashboard" page shows EVERY business the user has (overview card and comparison chart) and a detail view per business like the picture: line chart for the forecast, stacked bar for the budget, ring for the health score, bars for income vs expenses, key figures; empty states have a button that asks the AI to fill the gap; charts have tooltips and text alternatives and work on mobile
+  - exists: apps/web/src/components/dashboard/business-dashboard.test.tsx
+  - cmd: cd apps/web && npx vitest run business-dashboard
+- [x] 17.11 History per business
+  - needs: 17.6
+  - done: Tarix lists past conversations and plans of the selected business, with search, open, rename and delete
+  - exists: apps/web/src/components/workspace/history.test.tsx
+  - cmd: cd apps/web && npx vitest run workspace/history
+- [x] 17.12 End-to-end test of the new flow
+  - needs: 17.4, 17.5, 17.8, 17.10, 17.11
+  - done: Playwright: sign up, choose a business, ask the AI a question that uses a tool, add a second business, see both on the dashboard; uses the fake AI provider; passes at 375 and 1280 px
+  - exists: apps/web/tests/e2e/workspace.spec.ts
+  - cmd: cd apps/web && npx playwright test workspace.spec.ts
+- [ ] 17.13 Real AI works end to end
+  - needs: H4, 17.8
+  - done: with the real key in `apps/api/ai.config.json`, `scripts/ai-smoke.py` gets a streamed answer and one successful tool call; wrong key, timeout and quota errors show clear messages in the chat
+  - cmd: {{PY}} scripts/ai-smoke.py
 
 ## Stage 1 - Design system (Midnight Indigo + Amber)
 - [x] 1.1 Component test setup
@@ -713,74 +783,3 @@ Marker: `TODO(DECISION D16)`.
 
 ## D17 Referral reward (placeholder)
 Both sides get 7 free days when the referred business pays for the first time. Marker: `TODO(DECISION D17)`.
-
-## Review findings
-(The reviewer pass appends tasks here. They run before the stages below.)
-
-## Stage 17 - AI workspace, my businesses, dashboard (PRIORITY)
-Visual reference for every UI task here: `docs/design/ai-workspace.jpeg`. Numbers in the picture are examples only; never hard-code them.
-All new text in uz/ru/en. Desktop, tablet and mobile.
-
-- [x] 17.1 Business data model and API
-  - done: `Business` (owner, name, sector_id, stage idea/running, short description, location, currency) with migration; create, list, read, update, archive endpoints; plans, chat conversations and accounting records can belong to a business; existing data is moved to a default business; a user never sees another user's business; Free/Pro/Business count limits read from `plan_limits.yaml`, add D18 to DECISIONS as a placeholder (Free 1, Pro 3, Business 10), marked `TODO(DECISION D18)`
-  - exists: apps/api/tests/test_businesses_api.py
-  - cmd: {{PY}} -m pytest apps/api/tests/test_businesses_api.py apps/api/tests/test_migrations.py -q
-- [x] 17.2 Theme to match the picture
-  - needs: 1.7
-  - done: dark theme uses deep navy background, violet-to-blue accent, soft card borders and a glow on the main input, as tokens in `globals.css`; D14 in DECISIONS updated; dark is the default in the workspace; light theme stays readable; token guard passes
-  - cmd: node scripts/check-tokens.mjs
-- [ ] 17.3 App shell: sidebar and top bar
-  - needs: 17.1, 17.2
-  - done: left sidebar has logo, AI Maslahatchi, Dashboard, Tarix, then "My businesses" list with a "+ Add business" button, and user name with settings at the bottom; top bar has title, breadcrumb, AI status (real, from the API), Upgrade, notifications, help; selecting a business changes the chat and dashboard; choice survives reload; drawer on mobile
-  - exists: apps/web/src/components/workspace/workspace-shell.test.tsx
-  - cmd: cd apps/web && npx vitest run workspace-shell
-- [ ] 17.4 After sign up: choose your businesses
-  - needs: 17.1
-  - done: after sign up and role choice the owner is asked "Which businesses do you have or plan to make?"; can add one or several (name, sector cards with search plus Other, stage have/will make, short description); at least one required for owners; then opens the AI interface; works for email and social sign up; returning users are not asked again; accountants and investors skip it
-  - exists: apps/web/src/components/onboarding/business-onboarding.test.tsx
-  - cmd: cd apps/web && npx vitest run business-onboarding
-- [ ] 17.5 "Add business" button and dialog
-  - needs: 17.3, 17.4
-  - done: the sidebar "+" opens the same form as 17.4; the new business appears in the sidebar and becomes selected; rename and archive from the item menu; plan limit shows an upgrade message
-  - exists: apps/web/src/components/workspace/add-business-dialog.test.tsx
-  - cmd: cd apps/web && npx vitest run add-business-dialog
-- [ ] 17.6 AI interface that looks like the picture
-  - needs: 17.3
-  - done: the signed-in home page has the badge, headline "G‘oyangizni amaliy biznes-rejaga aylantiring", subtitle, large input with placeholder, file attach (PDF/Excel), AI modes, quick analysis, voice, 0/1500 counter, send button (Enter sends, Shift+Enter new line), four suggestion chips, and summary cards below; sending turns the page into a streaming conversation for the selected business; every visible control works (voice is hidden when the browser cannot record speech); no placeholder buttons
-  - exists: apps/web/src/components/workspace/ai-home.test.tsx
-  - cmd: cd apps/web && npx vitest run ai-home
-- [ ] 17.7 AI tool calling
-  - needs: 17.1
-  - done: `ai_client.py` supports tool/function calling for both Gemini and OpenAI; a tool registry wraps the existing code (finance engine calculators, loans, payroll, taxes, forecast, plan generation and analysis, bank readiness, market research, competitors, feedback, accounting summary, exports); each call is limited to the current user and business, validated, metered against plan limits and logged; actions that change or send data ask the user to confirm; a tool error gives a clear message; all arithmetic comes from tools, never from the model; tests with a fake provider
-  - max_fails: 6
-  - exists: apps/api/tests/test_ai_tools.py
-  - cmd: {{PY}} -m pytest apps/api/tests/test_ai_tools.py apps/api/tests/test_ai_client.py -q
-- [ ] 17.8 Tools are hidden; answers come through the chat
-  - needs: 17.6, 17.7
-  - done: calculators, wizard, advisors, reports and other tools no longer appear in the signed-in navigation or home page; old tool URLs redirect to the AI interface; the AI picks tools itself, asks for missing inputs in plain language, and shows results in the answer as text, tables, charts and download links; settings, billing, team, accounting entry and public pages stay reachable
-  - exists: apps/web/src/components/workspace/tool-result.test.tsx
-  - cmd: cd apps/web && npx vitest run tool-result
-- [ ] 17.9 Dashboard data API
-  - needs: 17.1
-  - done: one endpoint per business and one overview of all businesses: 12-month revenue forecast and growth, actual income and expenses, profit, cash flow, startup budget split, break-even, loans, health score with market size, risk and profitability; all computed by code from the user's data with documented formulas; missing data returns an explicit empty state with what is needed, never invented values
-  - exists: apps/api/tests/test_business_dashboard.py
-  - cmd: {{PY}} -m pytest apps/api/tests/test_business_dashboard.py -q
-- [ ] 17.10 Dashboard section with diagrams
-  - needs: 17.3, 17.9
-  - done: "Dashboard" page shows EVERY business the user has (overview card and comparison chart) and a detail view per business like the picture: line chart for the forecast, stacked bar for the budget, ring for the health score, bars for income vs expenses, key figures; empty states have a button that asks the AI to fill the gap; charts have tooltips and text alternatives and work on mobile
-  - exists: apps/web/src/components/dashboard/business-dashboard.test.tsx
-  - cmd: cd apps/web && npx vitest run business-dashboard
-- [ ] 17.11 History per business
-  - needs: 17.6
-  - done: Tarix lists past conversations and plans of the selected business, with search, open, rename and delete
-  - exists: apps/web/src/components/workspace/history.test.tsx
-  - cmd: cd apps/web && npx vitest run workspace/history
-- [ ] 17.12 End-to-end test of the new flow
-  - needs: 17.4, 17.5, 17.8, 17.10, 17.11
-  - done: Playwright: sign up, choose a business, ask the AI a question that uses a tool, add a second business, see both on the dashboard; uses the fake AI provider; passes at 375 and 1280 px
-  - exists: apps/web/tests/e2e/workspace.spec.ts
-  - cmd: cd apps/web && npx playwright test workspace.spec.ts
-- [ ] 17.13 Real AI works end to end
-  - needs: H4, 17.8
-  - done: with the real key in `apps/api/ai.config.json`, `scripts/ai-smoke.py` gets a streamed answer and one successful tool call; wrong key, timeout and quota errors show clear messages in the chat
-  - cmd: {{PY}} scripts/ai-smoke.py

@@ -17,21 +17,14 @@ export function VerifyEmailForm({ token }: { token?: string }) {
     if (!token) {
       return;
     }
-<<<<<<< HEAD
-=======
     const verificationToken = token;
->>>>>>> loop/work
     let active = true;
     async function verifyEmail() {
       try {
         const response = await fetch("/api/auth/verify-email", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-<<<<<<< HEAD
-          body: JSON.stringify({ token })
-=======
           body: JSON.stringify({ token: verificationToken })
->>>>>>> loop/work
         });
         if (active) {
           setStatus(response.ok ? "success" : "error");

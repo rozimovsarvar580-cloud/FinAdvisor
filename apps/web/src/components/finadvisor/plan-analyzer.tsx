@@ -19,16 +19,6 @@ const criterionKeySchema = z.enum([
   "legal"
 ]);
 
-const criterionKeySchema = z.enum([
-  "market_analysis",
-  "financial_projections",
-  "repayment_ability",
-  "risks",
-  "collateral",
-  "team",
-  "legal"
-]);
-
 const analysisSchema = z.object({
   score: z.number().int().min(0).max(100),
   criteria: z.array(

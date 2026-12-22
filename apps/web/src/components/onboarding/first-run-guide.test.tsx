@@ -101,8 +101,8 @@ describe("first-run guide", () => {
     ).toBeDefined();
     expect(
       screen
-        .getAllByRole("link", { name: "Open the loan calculator" })
-        .every((link) => link.getAttribute("href") === "/calculators/loan")
+        .getAllByRole("link", { name: "Ask AI about loan affordability" })
+        .every((link) => link.getAttribute("href") === "/app/finadvisor")
     ).toBe(true);
     expect(
       window.localStorage.getItem("finadvisor:first-run-goal:v1:first-run-user")

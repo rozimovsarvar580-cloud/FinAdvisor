@@ -1,8 +1,3 @@
-<<<<<<< HEAD
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, HTTPException, status
-=======
 from decimal import Decimal
 from typing import Annotated, Any
 
@@ -15,7 +10,6 @@ from finance_engine.cashflow_forecast import (
 )
 from finance_engine.health_check import HealthCheckInput as EngineHealthCheckInput
 from finance_engine.health_check import calculate_health_check
->>>>>>> loop/work
 from finance_engine.loans import (
     LoanSchedule,
     annuity_schedule,
@@ -57,11 +51,9 @@ from pydantic import BaseModel, ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-<<<<<<< HEAD
-=======
 from finadvisor_api.ai_client import AIClientError, generate
->>>>>>> loop/work
 from finadvisor_api.auth import get_current_user
+from finadvisor_api.businesses import require_owned_business
 from finadvisor_api.calc_schemas import (
     AnnuityResponse,
     BreakEvenInput,
@@ -74,11 +66,8 @@ from finadvisor_api.calc_schemas import (
     DscrInput,
     DscrResponse,
     ExplanationResponse,
-<<<<<<< HEAD
-=======
     HealthCheckInput,
     HealthCheckResponse,
->>>>>>> loop/work
     LoanAffordabilityInput,
     LoanAffordabilityResponse,
     LoanInput,
@@ -88,11 +77,8 @@ from finadvisor_api.calc_schemas import (
     PaybackResponse,
     PayrollInput,
     PayrollResponse,
-<<<<<<< HEAD
-=======
     PricingMarginInput,
     PricingMarginResponse,
->>>>>>> loop/work
     RevenueProjectionInput,
     RevenueProjectionResponse,
     ReverseRevenueInput,
@@ -103,9 +89,6 @@ from finadvisor_api.calc_schemas import (
     TaxResponse,
     TaxRulesResponse,
 )
-<<<<<<< HEAD
-from finadvisor_api.models import User
-=======
 from finadvisor_api.database import get_db
 from finadvisor_api.models import (
     AccountingRecord,
@@ -113,14 +96,11 @@ from finadvisor_api.models import (
     SavedBusinessPlan,
     User,
 )
->>>>>>> loop/work
 from finadvisor_api.plan_limits import require_calculator
 
 router = APIRouter(prefix="/calc", tags=["calculations"])
 
 
-<<<<<<< HEAD
-=======
 @router.post("/explain")
 async def rephrase_calculation_explanation(
     payload: CalculationExplanationInput,
@@ -153,7 +133,6 @@ async def rephrase_calculation_explanation(
     return {"text": text}
 
 
->>>>>>> loop/work
 @router.get("/tax-rules", response_model=TaxRulesResponse)
 def tax_rules() -> TaxRulesResponse:
     source_name, rules = tax_rule_provenance()
@@ -172,10 +151,7 @@ def tax_rules() -> TaxRulesResponse:
         ],
     )
 
-<<<<<<< HEAD
-=======
 
->>>>>>> loop/work
 INPUT_MODELS: dict[str, type[BaseModel]] = {
     "annuity": LoanInput,
     "differential": LoanInput,
@@ -544,10 +520,12 @@ def _plan_assumptions(
 def _accounting_actuals(
     db: Session,
     user: User,
+    business_id: str | None = None,
 ) -> tuple[Decimal, Decimal, bool]:
-    ledger_entries = db.scalars(
-        select(LedgerEntry).where(LedgerEntry.owner_id == user.id)
-    ).all()
+    ledger_query = select(LedgerEntry).where(LedgerEntry.owner_id == user.id)
+    if business_id is not None:
+        ledger_query = ledger_query.where(LedgerEntry.business_id == business_id)
+    ledger_entries = db.scalars(ledger_query).all()
     sales: list[Decimal] = []
     expenses: list[Decimal] = []
     for entry in ledger_entries:
@@ -558,12 +536,15 @@ def _accounting_actuals(
         else:
             sales.append(max(amount, Decimal(0)))
 
-    records = db.scalars(
-        select(AccountingRecord).where(
-            AccountingRecord.owner_id == user.id,
-            AccountingRecord.resource.in_(("sales", "expenses")),
+    record_query = select(AccountingRecord).where(
+        AccountingRecord.owner_id == user.id,
+        AccountingRecord.resource.in_(("sales", "expenses")),
+    )
+    if business_id is not None:
+        record_query = record_query.where(
+            AccountingRecord.business_id == business_id
         )
-    ).all()
+    records = db.scalars(record_query).all()
 
     def record_amount(data: dict[str, object], *keys: str) -> Decimal:
         for key in keys:
@@ -599,22 +580,40 @@ def cashflow_forecast(
 ) -> dict[str, Any]:
     require_calculator(user, "cashflow-forecast")
 
+    business_id_value = payload.get("business_id")
+    if business_id_value is not None and not isinstance(business_id_value, str):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="calc.invalid_business",
+        )
+    business_id = business_id_value
+    if business_id is not None:
+        require_owned_business(db, business_id, user.id)
+
     plan: SavedBusinessPlan | None = None
     plan_id = payload.get("plan_id")
     if isinstance(plan_id, str) and plan_id:
-        plan = db.scalar(
-            select(SavedBusinessPlan).where(
-                SavedBusinessPlan.id == plan_id,
-                SavedBusinessPlan.owner_id == user.id,
-            )
+        plan_query = select(SavedBusinessPlan).where(
+            SavedBusinessPlan.id == plan_id,
+            SavedBusinessPlan.owner_id == user.id,
         )
+        if business_id is not None:
+            plan_query = plan_query.where(
+                SavedBusinessPlan.business_id == business_id
+            )
+        plan = db.scalar(plan_query)
         if plan is None:
             raise HTTPException(status_code=404, detail="plans.plan_not_found")
     else:
+        plan_query = select(SavedBusinessPlan).where(
+            SavedBusinessPlan.owner_id == user.id
+        )
+        if business_id is not None:
+            plan_query = plan_query.where(
+                SavedBusinessPlan.business_id == business_id
+            )
         plan = db.scalar(
-            select(SavedBusinessPlan)
-            .where(SavedBusinessPlan.owner_id == user.id)
-            .order_by(SavedBusinessPlan.created_at.desc())
+            plan_query.order_by(SavedBusinessPlan.created_at.desc())
         )
 
     monthly_revenue, monthly_expenses, opening_cash_assumption = _plan_assumptions(plan)
@@ -633,7 +632,9 @@ def cashflow_forecast(
         default=monthly_expenses,
     )
 
-    actual_revenue, actual_expenses, has_accounting = _accounting_actuals(db, user)
+    actual_revenue, actual_expenses, has_accounting = _accounting_actuals(
+        db, user, business_id
+    )
     actual_revenue = _decimal_payload(
         payload,
         "actual_revenue",
@@ -945,45 +946,21 @@ def calculate(
             if not isinstance(validated, LoanAffordabilityInput):
                 raise RuntimeError("Calculation input dispatch is inconsistent")
             schedule_calculator = (
-<<<<<<< HEAD
-                annuity_schedule
-                if validated.method == "annuity"
-                else differential_schedule
-=======
                 annuity_schedule if validated.method == "annuity" else differential_schedule
->>>>>>> loop/work
             )
             schedule = schedule_calculator(
                 validated.principal,
                 validated.annual_interest_rate_percent,
                 validated.term_months,
             )
-<<<<<<< HEAD
-            result = check_loan_affordability(
-                validated.monthly_available_cash, schedule
-            )
-=======
             result = check_loan_affordability(validated.monthly_available_cash, schedule)
->>>>>>> loop/work
             return LoanAffordabilityResponse(
                 calculation_type="loan-affordability",
                 result={
                     "affordable": result.affordable,
-<<<<<<< HEAD
-                    "monthly_available_cash": format(
-                        result.monthly_available_cash, "f"
-                    ),
-                    "maximum_monthly_payment": format(
-                        result.maximum_monthly_payment, "f"
-                    ),
-                    "minimum_monthly_surplus": format(
-                        result.minimum_monthly_surplus, "f"
-                    ),
-=======
                     "monthly_available_cash": format(result.monthly_available_cash, "f"),
                     "maximum_monthly_payment": format(result.maximum_monthly_payment, "f"),
                     "minimum_monthly_surplus": format(result.minimum_monthly_surplus, "f"),
->>>>>>> loop/work
                     "schedule": _loan_response(schedule),
                 },
                 explanation=_explanation(result.formula, result.inputs),
@@ -1026,25 +1003,11 @@ def calculate(
                     "weekly": period_response(result.weekly),
                     "monthly": period_response(result.monthly),
                     "yearly": period_response(result.yearly),
-<<<<<<< HEAD
-                    "break_even_revenue_monthly": format(
-                        result.break_even.break_even_revenue, "f"
-                    ),
-                    "target_revenue_monthly": format(
-                        result.target_revenue.required_revenue, "f"
-                    ),
-                    "sensitivity": [
-                        {
-                            "revenue_change_percent": format(
-                                scenario.revenue_change_percent, "f"
-                            ),
-=======
                     "break_even_revenue_monthly": format(result.break_even.break_even_revenue, "f"),
                     "target_revenue_monthly": format(result.target_revenue.required_revenue, "f"),
                     "sensitivity": [
                         {
                             "revenue_change_percent": format(scenario.revenue_change_percent, "f"),
->>>>>>> loop/work
                             "variable_cost_change_points": format(
                                 scenario.variable_cost_change_points, "f"
                             ),

@@ -564,11 +564,6 @@ export function BillingPage({
                     ))}
                   </ul>
                 ) : (
-<<<<<<< HEAD
-                  <p className="mt-3 text-sm text-muted-foreground">
-                    {t("manage.invoices.empty")}
-                  </p>
-=======
                   <div className="mt-3 space-y-3">
                     <p className="text-sm text-muted-foreground">
                       {t("manage.invoices.empty")}
@@ -579,18 +574,13 @@ export function BillingPage({
                       </a>
                     </Button>
                   </div>
->>>>>>> loop/work
                 )}
               </div>
             </>
           ) : null}
         </Card>
       ) : null}
-<<<<<<< HEAD
-      <Card className="mt-7 p-6 sm:p-8">
-=======
       <Card className="mt-7 p-6 sm:p-8" id="billing-checkout">
->>>>>>> loop/work
         <h2 className="text-xl font-semibold">{t("checkout.title")}</h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
           {t("checkout.description")}

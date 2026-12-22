@@ -62,11 +62,7 @@ describe("plan wizard streaming generation", () => {
     );
 
     await waitFor(() => {
-<<<<<<< HEAD
-      expect(screen.getByLabelText("Restaurant name")).toHaveProperty(
-=======
       expect(screen.getByLabelText("Business name")).toHaveProperty(
->>>>>>> loop/work
         "value",
         "Restored restaurant"
       );
@@ -104,11 +100,8 @@ describe("plan wizard streaming generation", () => {
       },
       assumptions: {
         locale: "en",
-<<<<<<< HEAD
-=======
         sector_id: "restaurant_cafe",
         inputs: { stage: "idea", description: "" },
->>>>>>> loop/work
         business_name: "Test restaurant",
         restaurant_format: "family",
         location: "Tashkent",

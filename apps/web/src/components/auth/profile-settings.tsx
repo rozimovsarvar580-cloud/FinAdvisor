@@ -8,10 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useRouter } from "@/i18n/navigation";
-<<<<<<< HEAD
-=======
 import { PasswordField } from "./password-field";
->>>>>>> loop/work
 
 type UserRole = "tadbirkor" | "buxgalter" | "investor" | "admin";
 type Locale = "uz" | "ru" | "en";
@@ -46,11 +43,8 @@ export function ProfileSettings() {
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [isRequestingDeletion, setIsRequestingDeletion] = useState(false);
-<<<<<<< HEAD
-=======
   const [isCancelingDeletion, setIsCancelingDeletion] = useState(false);
   const [isExportingData, setIsExportingData] = useState(false);
->>>>>>> loop/work
   const [consentToDeletionRequest, setConsentToDeletionRequest] =
     useState(false);
   const [profileMessage, setProfileMessage] = useState("");
@@ -202,8 +196,6 @@ export function ProfileSettings() {
     }
   };
 
-<<<<<<< HEAD
-=======
   const cancelDeletion = async () => {
     setIsCancelingDeletion(true);
     setError("");
@@ -264,7 +256,6 @@ export function ProfileSettings() {
     }
   };
 
->>>>>>> loop/work
   if (isLoading) {
     return (
       <p className="text-sm text-muted-foreground" role="status">
@@ -373,19 +364,11 @@ export function ProfileSettings() {
             <label className="text-sm font-medium" htmlFor="current-password">
               {t("currentPassword")}
             </label>
-<<<<<<< HEAD
-            <Input
-=======
             <PasswordField
->>>>>>> loop/work
               autoComplete="current-password"
               id="current-password"
               onChange={(event) => setCurrentPassword(event.target.value)}
               required
-<<<<<<< HEAD
-              type="password"
-=======
->>>>>>> loop/work
               value={currentPassword}
             />
           </div>
@@ -393,20 +376,12 @@ export function ProfileSettings() {
             <label className="text-sm font-medium" htmlFor="new-password">
               {t("newPassword")}
             </label>
-<<<<<<< HEAD
-            <Input
-=======
             <PasswordField
->>>>>>> loop/work
               autoComplete="new-password"
               id="new-password"
               minLength={8}
               onChange={(event) => setNewPassword(event.target.value)}
               required
-<<<<<<< HEAD
-              type="password"
-=======
->>>>>>> loop/work
               value={newPassword}
             />
           </div>
@@ -417,20 +392,12 @@ export function ProfileSettings() {
             >
               {t("confirmPassword")}
             </label>
-<<<<<<< HEAD
-            <Input
-=======
             <PasswordField
->>>>>>> loop/work
               autoComplete="new-password"
               id="confirm-password"
               minLength={8}
               onChange={(event) => setConfirmPassword(event.target.value)}
               required
-<<<<<<< HEAD
-              type="password"
-=======
->>>>>>> loop/work
               value={confirmPassword}
             />
           </div>
@@ -449,8 +416,6 @@ export function ProfileSettings() {
         </form>
       </section>
 
-<<<<<<< HEAD
-=======
       <section className="rounded-2xl border border-border bg-card p-6">
         <h2 className="text-xl font-semibold">{t("exportDataTitle")}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -467,18 +432,12 @@ export function ProfileSettings() {
         </Button>
       </section>
 
->>>>>>> loop/work
       <section className="rounded-2xl border border-destructive/40 bg-card p-6">
         <h2 className="text-xl font-semibold">{t("deleteAccountTitle")}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           {t("deleteAccountDescription")}
         </p>
         {profile.deletion_requested_at ? (
-<<<<<<< HEAD
-          <p className="mt-4 text-sm text-muted-foreground" role="status">
-            {deletionMessage || t("deletionRequestExists")}
-          </p>
-=======
           <div className="mt-4 space-y-3">
             <p className="text-sm text-muted-foreground" role="status">
               {deletionMessage || t("deletionRequestExists")}
@@ -495,7 +454,6 @@ export function ProfileSettings() {
               {isCancelingDeletion ? t("cancelingDeletion") : t("cancelDeletion")}
             </Button>
           </div>
->>>>>>> loop/work
         ) : (
           <div className="mt-4 space-y-4">
             <label className="flex items-start gap-2 text-sm">

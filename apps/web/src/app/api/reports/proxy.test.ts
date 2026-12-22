@@ -19,4 +19,25 @@ describe("reports proxy", () => {
     expect(await response.json()).toEqual(report);
     expect(fetchMock).toHaveBeenCalledWith("https://api.test/reports/day", expect.objectContaining({ cache: "no-store", headers: { Authorization: "Bearer token" } }));
   });
+
+  it("forwards the selected business filter", async () => {
+    vi.stubEnv("FINADVISOR_API_URL", "https://api.test");
+    const fetchMock = vi.fn().mockResolvedValue(
+      Response.json({ period: "month", revenue: "100" })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await proxyReportRequest(
+      new Request(
+        "https://web.test/api/reports/month?business_id=business%2Fone",
+        { headers: { Authorization: "Bearer token" } }
+      ),
+      "month"
+    );
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.test/reports/month?business_id=business%2Fone",
+      expect.objectContaining({ cache: "no-store" })
+    );
+  });
 });

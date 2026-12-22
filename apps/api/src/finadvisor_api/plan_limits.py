@@ -24,11 +24,6 @@ TIERS = ("free", "pro", "business")
 
 @dataclass(frozen=True)
 class PlanLimits:
-<<<<<<< HEAD
-    saved_plans: int
-    ai_requests_per_day: int
-    plan_analysis_uploads_per_day: int
-=======
     businesses: int
     saved_plans: int
     ai_requests_per_day: int
@@ -36,7 +31,6 @@ class PlanLimits:
     advisor_reports: int
     market_research_briefs: int
     feedback_items_analyzed_per_month: int
->>>>>>> loop/work
     calculators: frozenset[str] | None
     exports: bool
     desktop_agent: bool
@@ -82,12 +76,9 @@ def load_plan_limits() -> dict[str, PlanLimits]:
         else:
             raise ValueError(f"Plan limits calculators for {tier} are invalid")
         parsed[tier] = PlanLimits(
-<<<<<<< HEAD
-=======
             businesses=_non_negative_integer(
                 raw.get("businesses"), f"{tier}.businesses"
             ),
->>>>>>> loop/work
             saved_plans=_non_negative_integer(raw.get("saved_plans"), f"{tier}.saved_plans"),
             ai_requests_per_day=_non_negative_integer(
                 raw.get("ai_requests_per_day"), f"{tier}.ai_requests_per_day"
@@ -96,8 +87,6 @@ def load_plan_limits() -> dict[str, PlanLimits]:
                 raw.get("plan_analysis_uploads_per_day"),
                 f"{tier}.plan_analysis_uploads_per_day",
             ),
-<<<<<<< HEAD
-=======
             advisor_reports=_non_negative_integer(
                 raw.get("advisor_reports"), f"{tier}.advisor_reports"
             ),
@@ -108,7 +97,6 @@ def load_plan_limits() -> dict[str, PlanLimits]:
                 raw.get("feedback_items_analyzed_per_month"),
                 f"{tier}.feedback_items_analyzed_per_month",
             ),
->>>>>>> loop/work
             calculators=calculators,
             exports=_boolean(raw.get("exports"), f"{tier}.exports"),
             desktop_agent=_boolean(raw.get("desktop_agent"), f"{tier}.desktop_agent"),

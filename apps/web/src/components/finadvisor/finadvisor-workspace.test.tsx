@@ -1,23 +1,18 @@
 import type { ReactNode } from "react";
-<<<<<<< HEAD
-import { render, screen } from "@testing-library/react";
-=======
 import { fireEvent, render, screen } from "@testing-library/react";
->>>>>>> loop/work
 import { NextIntlClientProvider } from "next-intl";
 import type { AbstractIntlMessages } from "use-intl";
 import { describe, expect, it, vi } from "vitest";
 
 import enMessages from "@/messages/en.json";
 
-vi.mock("next/dynamic", () => ({ default: () => () => null }));
-<<<<<<< HEAD
-vi.mock("@/i18n/navigation", () => ({
-  Link: ({ children, href }: { children: ReactNode; href: string }) => (
-    <a href={href}>{children}</a>
+vi.mock("@/components/workspace/ai-home", () => ({
+  AIHome: () => (
+    <section aria-label="AI home">
+      <textarea aria-label="AI prompt" id="finadvisor-chat-input" />
+    </section>
   )
 }));
-=======
 vi.mock("@/components/finadvisor/saved-plans", () => ({
   SavedPlans: ({
     onCreatePlan
@@ -31,6 +26,9 @@ vi.mock("@/components/finadvisor/saved-plans", () => ({
       </button>
     </section>
   )
+}));
+vi.mock("@/components/workspace/history", () => ({
+  WorkspaceHistory: () => <section aria-label="Business history" />
 }));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({
@@ -47,7 +45,6 @@ vi.mock("@/i18n/navigation", () => ({
   ),
   useRouter: () => ({ push: vi.fn() })
 }));
->>>>>>> loop/work
 
 import { FinAdvisorWorkspace } from "./finadvisor-workspace";
 
@@ -68,8 +65,6 @@ describe("FinAdvisor workspace", () => {
       )
     ).toBeDefined();
   });
-<<<<<<< HEAD
-=======
 
   it("shows dashboard shortcuts instead of the old form wizard", () => {
     render(
@@ -87,7 +82,7 @@ describe("FinAdvisor workspace", () => {
     expect(screen.queryByRole("tablist")).toBeNull();
   });
 
-  it("shows plans in the main content and can open AI plan creation", () => {
+  it("focuses the AI composer when creating a plan from saved plans", () => {
     render(
       <NextIntlClientProvider
         locale="en"
@@ -99,9 +94,8 @@ describe("FinAdvisor workspace", () => {
 
     expect(screen.getByRole("heading", { name: "Your saved plans" })).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Create new plan" }));
-    expect(
-      screen.getByRole("button", { name: "Close plan builder" })
-    ).toBeDefined();
+    expect(document.activeElement).toBe(
+      screen.getByRole("textbox", { name: "AI prompt" })
+    );
   });
->>>>>>> loop/work
 });
